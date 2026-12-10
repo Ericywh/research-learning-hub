@@ -622,8 +622,8 @@ jobs:
           check "econometrics-core/ch20.html" 'id="motion-did"'
           check "econometrics-core/media/posters/projection.svg" '<svg'
           check "econometrics-core/page-start.js" 'Normal opens start at the heading'
-          check "econometrics-core/index.html" 'page-start.js?v=20261210-top1'
-          check "econometrics-core/ch20.html" 'page-start.js?v=20261210-top1'
+          check "econometrics-core/index.html" 'page-start.js?v=20261210-top2'
+          check "econometrics-core/ch20.html" 'page-start.js?v=20261210-top2'
           check "econometrics-core/course.js" 'econometrics-core-reading-mode-v2'
           echo 'PASS public ninth course and all principal resources.'
 
