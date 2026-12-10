@@ -533,6 +533,10 @@ jobs:
           console.log('PASS both hub cards, 20 chapters, 18 SVG figures, 10 interactive labs, and shared progress key.');
           NODE
 
+      - name: Validate illustrated course reader in Chromium
+        shell: bash
+        run: node scripts/verify-econometrics-core-studio.cjs _site
+
       - name: Upload complete site for Pages
         uses: actions/upload-pages-artifact@v3
         with:
@@ -589,6 +593,14 @@ jobs:
           done
           check "econometrics-core/course.js" 'econometrics-core-progress-v1'
           check "econometrics-core/course.css" 'Editorial reader v2'
+          check "econometrics-core/reader-studio.css" 'Reader Studio v3'
+          check "econometrics-core/reader-studio.js" 'Visual navigation'
+          for theme in algebra calculus probability statistics econometrics course-cover; do
+            check "econometrics-core/art/$theme.svg" '<svg'
+          done
+          check "econometrics-core/ch03.html" 'class="chapter-art"'
+          check "econometrics-core/ch09.html" 'data-theme="probability"'
+          check "econometrics-core/ch18.html" 'data-theme="econometrics"'
           check "econometrics-core/course.js" 'econometrics-core-reading-mode-v2'
           echo 'PASS public ninth course and all principal resources.'
 
