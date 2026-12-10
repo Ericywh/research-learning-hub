@@ -1,0 +1,104 @@
+{
+  "matrix": [
+    "https://www.3blue1brown.com/lessons/linear-transformations/",
+    "3Blue1Brown",
+    "线性变换与矩阵",
+    "看基向量的变化如何决定整个矩阵变换"
+  ],
+  "rank": [
+    "https://www.3blue1brown.com/lessons/determinant/",
+    "3Blue1Brown",
+    "行列式",
+    "理解面积缩放与空间退化"
+  ],
+  "kernel": [
+    "https://www.3blue1brown.com/lessons/inverse-matrices/",
+    "3Blue1Brown",
+    "逆矩阵、列空间与零空间",
+    "从几何角度理解可逆性与被压缩的方向"
+  ],
+  "projection": [
+    "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-16-projection-matrices-and-least-squares/",
+    "MIT OCW · Gilbert Strang",
+    "投影矩阵与最小二乘",
+    "理解投影与回归的联系"
+  ],
+  "eigen": [
+    "https://www.3blue1brown.com/lessons/eigenvalues/",
+    "3Blue1Brown",
+    "特征向量与特征值",
+    "观察哪些方向在变换中保持共线"
+  ],
+  "derivative": [
+    "https://www.3blue1brown.com/lessons/derivatives/",
+    "3Blue1Brown",
+    "导数的直觉",
+    "从割线变化理解切线斜率"
+  ],
+  "taylor": [
+    "https://www.3blue1brown.com/lessons/taylor-series/",
+    "3Blue1Brown",
+    "Taylor 级数",
+    "观察局部近似的形成"
+  ],
+  "conditional-prob": [
+    "https://ocw.mit.edu/courses/14-310x-data-analysis-for-social-scientists-spring-2023/resources/14310x-lecture-6_mp4/",
+    "MIT OCW · Sara Ellison",
+    "联合、边际与条件分布",
+    "比较条件化前后的参考集合"
+  ],
+  "conditional-mean": [
+    "https://ocw.mit.edu/courses/14-310x-data-analysis-for-social-scientists-spring-2023/resources/14310x-lecture-9_mp4/",
+    "MIT OCW",
+    "期望、方差与回归导论",
+    "理解条件均值的统计背景"
+  ],
+  "clt": [
+    "https://ocw.mit.edu/courses/14-310x-data-analysis-for-social-scientists-spring-2023/resources/14310x-lecture-11_mp4/",
+    "MIT OCW",
+    "样本均值与中心极限定理",
+    "从抽样分布过渡到估计"
+  ],
+  "bias-variance": [
+    "https://ocw.mit.edu/courses/14-310x-data-analysis-for-social-scientists-spring-2023/resources/14310x-lecture-12_mp4/",
+    "MIT OCW",
+    "评估与推导估计量",
+    "学习估计量评价与推导"
+  ],
+  "ci": [
+    "https://ocw.mit.edu/courses/14-310x-data-analysis-for-social-scientists-spring-2023/resources/14310x-lecture-13_mp4/",
+    "MIT OCW",
+    "置信区间、假设检验与功效",
+    "理解区间和检验的抽样逻辑"
+  ],
+  "ols-assumption": [
+    "https://ocw.mit.edu/courses/14-310x-data-analysis-for-social-scientists-spring-2023/resources/14310x-lecture-17_mp4/",
+    "MIT OCW",
+    "线性模型",
+    "从总体模型与样本估计理解回归"
+  ],
+  "fwl": [
+    "https://ocw.mit.edu/courses/14-310x-data-analysis-for-social-scientists-spring-2023/resources/14310x-lecture-18_mp4/",
+    "MIT OCW",
+    "多元回归模型",
+    "多解释变量模型的专业讲解"
+  ],
+  "endogeneity": [
+    "https://ocw.mit.edu/courses/14-310x-data-analysis-for-social-scientists-spring-2023/resources/14310x-lecture-20_mp4/",
+    "MIT OCW",
+    "遗漏变量偏误",
+    "观察遗漏因素如何影响系数"
+  ],
+  "two-stage": [
+    "https://ocw.mit.edu/courses/14-310x-data-analysis-for-social-scientists-spring-2023/resources/14310x-lecture-21_mp4/",
+    "MIT OCW",
+    "内生性与工具变量",
+    "结合工具变量的研究设计和估计方法"
+  ],
+  "counterfactual": [
+    "https://ocw.mit.edu/courses/14-310x-data-analysis-for-social-scientists-spring-2023/resources/14310x-lecture-14_mp4/",
+    "MIT OCW",
+    "因果关系",
+    "学习识别因果关系的研究逻辑"
+  ]
+}

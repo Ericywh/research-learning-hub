@@ -537,6 +537,10 @@ jobs:
         shell: bash
         run: node scripts/verify-econometrics-core-studio.cjs _site
 
+      - name: Validate animated mathematics lessons in Chromium
+        shell: bash
+        run: node scripts/verify-econometrics-core-motion.cjs _site
+
       - name: Upload complete site for Pages
         uses: actions/upload-pages-artifact@v3
         with:
@@ -601,6 +605,18 @@ jobs:
           check "econometrics-core/ch03.html" 'class="chapter-art"'
           check "econometrics-core/ch09.html" 'data-theme="probability"'
           check "econometrics-core/ch18.html" 'data-theme="econometrics"'
+          check "econometrics-core/motion.html" '30个核心知识点'
+          check "econometrics-core/media/motion-engine.js" 'Original browser animation lessons'
+          check "econometrics-core/media/motion.css" 'Animation lessons'
+          check "econometrics-core/media/catalog.json" 'two-stage'
+          for part in part1 part2 part3 part4 part5a part5b; do
+            check "econometrics-core/media/$part.js" 'M.add'
+          done
+          check "econometrics-core/ch02.html" 'id="motion-kernel"'
+          check "econometrics-core/ch09.html" 'id="motion-conditional-mean"'
+          check "econometrics-core/ch18.html" 'id="motion-two-stage"'
+          check "econometrics-core/ch20.html" 'id="motion-did"'
+          check "econometrics-core/media/posters/projection.svg" '<svg'
           check "econometrics-core/course.js" 'econometrics-core-reading-mode-v2'
           echo 'PASS public ninth course and all principal resources.'
 
