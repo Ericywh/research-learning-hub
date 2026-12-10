@@ -3,3 +3,28 @@ function update(){document.querySelectorAll("[data-chapter-card]").forEach(a=>{l
 update();$("#mark-complete")?.addEventListener("click",()=>{if(!n)return;done.has(n)?done.delete(n):done.add(n);let ok=write(done);update();if(!ok&&status)status.textContent="当前浏览器禁止本地存储；标记仅在本次页面中有效。"});
 let search=$("#chapter-search");if(search)search.addEventListener("input",()=>{let q=search.value.trim().toLowerCase(),count=0;document.querySelectorAll(".course-group").forEach(g=>{let visible=0;g.querySelectorAll("[data-chapter-card]").forEach(a=>{let show=!q||(a.textContent+" "+a.dataset.keywords).toLowerCase().includes(q);a.hidden=!show;if(show){visible++;count++}});g.hidden=!visible});$("#search-result").textContent=q?"匹配 "+count+" 章":"共20章"});
 window.addEventListener("message",e=>{if(e.origin!==location.origin||!e.data||e.data.type!=="econ-lab-height")return;for(const frame of document.querySelectorAll(".lab-frame"))if(frame.contentWindow===e.source){let h=Number(e.data.height);if(Number.isFinite(h))frame.height=String(Math.max(480,Math.min(2200,Math.ceil(h)+8)))}})})();
+
+/* Reading depth is independent of completion marks; the choice lasts
+   only within the current browser tab. Default to the complete text. */
+(()=>{
+ "use strict";
+ const controls=[...document.querySelectorAll("[data-reading-mode]")];
+ if(!controls.length)return;
+ const explanation=document.querySelector("#reading-mode-description");
+ const modeKey="econometrics-core-reading-mode-v2";
+ function apply(mode,remember=true){
+   const quick=mode==="intuition";
+   document.body.classList.toggle("quick-read",quick);
+   controls.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.readingMode===(quick?"intuition":"full"))));
+   if(explanation)explanation.textContent=quick
+    ?"仅展示直白解释、例子、图示、交互实验与自检；可随时切回完整正文。"
+    :"直白解释、专业定义与推导全部显示。";
+   if(remember){try{sessionStorage.setItem(modeKey,quick?"intuition":"full")}catch{}}
+ }
+ let initial="full";
+ try{if(sessionStorage.getItem(modeKey)==="intuition")initial="intuition"}catch{}
+ const requested=new URLSearchParams(location.search).get("mode");
+ if(requested==="full"||requested==="intuition")initial=requested;
+ apply(initial);
+ controls.forEach(b=>b.addEventListener("click",()=>apply(b.dataset.readingMode)));
+})();

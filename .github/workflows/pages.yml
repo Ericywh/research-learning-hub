@@ -497,7 +497,33 @@ jobs:
           requireText('_site/index.html','data-progress-id="econometrics-core"');
           requireText('_site/study/index.html','data-course-progress="econometrics-core"');
           requireText(p+'index.html','data-chapter-card="20"');
-          for(let i=1;i<=20;i++)requireText(p+'ch'+String(i).padStart(2,'0')+'.html','data-chapter="'+i+'"');
+          const notes=JSON.parse(requireText(p+'intuition-notes.json'));
+          let total=0;
+          if(notes.length!==20)throw Error('Expected 20 chapter note sets');
+          for(let i=1;i<=20;i++){
+            const page=requireText(p+'ch'+String(i).padStart(2,'0')+'.html','data-chapter="'+i+'"');
+            const count=(page.match(/data-intuition-section="/g)||[]).length;
+            if(count!==notes[i-1].notes.length || !page.includes('class="chapter-heading"') || !page.includes('data-reading-mode="intuition"') || !page.includes('data-reading-mode="full"'))
+              throw Error('Missing reader components or notes in chapter '+i);
+            total+=count;
+          }
+          if(total!==74)throw Error('Expected 74 intuition notes');
+          if((requireText(p+'source.md').match(/\*\*直白理解｜/g)||[]).length!==74)throw Error('Source notes do not match reader');
+          requireText(p+'course.css','Editorial reader v2');
+          requireText(p+'course.css','body.quick-read .prose>p');
+          requireText(p+'index.html','74处直白解释');
+          // Exercise both reading modes without altering the completion key.
+          const vm=require('node:vm'),classes=new Set(),progress=new Map([['econometrics-core-progress-v1','[1,2]']]),tab=new Map(),message={textContent:''};
+          const buttons=['full','intuition'].map(mode=>({dataset:{readingMode:mode},attrs:{},setAttribute(k,v){this.attrs[k]=v},addEventListener(event,fn){if(event==='click')this.click=fn}}));
+          const storage=map=>({getItem:k=>map.get(k)||null,setItem:(k,v)=>map.set(k,String(v))});
+          const context={document:{body:{dataset:{chapter:'9'},classList:{toggle(k,on){on?classes.add(k):classes.delete(k)}}},querySelector:s=>s==='#reading-mode-description'?message:null,querySelectorAll:s=>s==='[data-reading-mode]'?buttons:[]},window:{addEventListener(){}},localStorage:storage(progress),sessionStorage:storage(tab),location:{search:'',origin:'https://example.invalid'},URLSearchParams};
+          vm.runInNewContext(requireText(p+'course.js','econometrics-core-reading-mode-v2'),context,{timeout:3000});
+          if(classes.has('quick-read')||buttons[0].attrs['aria-pressed']!=='true')throw Error('Full reading mode did not initialize');
+          buttons[1].click();
+          if(!classes.has('quick-read')||buttons[1].attrs['aria-pressed']!=='true'||tab.get('econometrics-core-reading-mode-v2')!=='intuition')throw Error('Intuition reading mode failed');
+          buttons[0].click();
+          if(classes.has('quick-read')||buttons[0].attrs['aria-pressed']!=='true'||progress.get('econometrics-core-progress-v1')!=='[1,2]')throw Error('Full mode restore or progress isolation failed');
+          console.log('PASS 74 intuition notes, complete source, reader styling and mode switching.');
           const labs=requireText(p+'labs.html','id="e10"');
           if((labs.match(/<section class="panel" id="e\d+"/g)||[]).length!==10)throw Error('Expected 10 dynamic labs');
           if(fs.readdirSync(p+'figures').filter(f=>/^fig\d\d\.svg$/.test(f)).length!==18)throw Error('Expected 18 figures');
@@ -555,14 +581,15 @@ jobs:
           check "econometrics-core/" 'data-chapter-card="20"'
           for n in $(seq 1 20); do
             printf -v ch '%02d' "$n"
-            check "econometrics-core/ch${ch}.html" "data-chapter=\"$n\""
+            check "econometrics-core/ch${ch}.html" "data-intuition-section=\"$n.1\""
           done
           check "econometrics-core/labs.html" 'id="e10"'
           for n in 01 02 03 04 05 07 08 09 10 11 13 14 15 16 17 18 19 20; do
             check "econometrics-core/figures/fig${n}.svg" '<svg'
           done
           check "econometrics-core/course.js" 'econometrics-core-progress-v1'
-          check "econometrics-core/course.css" '.reader-grid'
+          check "econometrics-core/course.css" 'Editorial reader v2'
+          check "econometrics-core/course.js" 'econometrics-core-reading-mode-v2'
           echo 'PASS public ninth course and all principal resources.'
 
   verify-public-cssci:
