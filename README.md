@@ -41,3 +41,7 @@ GitHub Pages：`Settings → Pages → Deploy from a branch → main → /docs`�
 ## DID课程复现
 
 [课程目录](docs/psm-did/index.html) · [运行说明](docs/psm-did/analysis/README.md) · [评审修正](docs/psm-did/REVIEW_RESPONSE.md) · [验证记录](docs/psm-did/VALIDATION.md)
+
+## 数学与计量基础专题（新增）
+
+[计量经济学的核心数学与统计基础](docs/econometrics-core/) · [在线课程](https://ericywh.github.io/research-learning-hub/econometrics-core/)：五篇20章讲义、18幅数学图示、10项交互实验、折叠自检答案、视频资源及本地学习记录。作为独立基础专题补充既有八门长期课程，不替换原有目录或学习进度。
