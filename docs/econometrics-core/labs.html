@@ -24,7 +24,18 @@ p.readout{background:var(--t);border:1px solid var(--b);border-left:3px solid va
 p.task{padding:11px 13px;background:#fff9ec;border:1px solid #efdfbf;border-radius:9px;color:#785e32;font-size:13px;line-height:1.75}
 html.embed-lab body{background:#fff}html.embed-lab .panel{padding:14px 12px 12px;box-shadow:none;border:0;border-radius:0;margin:0}html.embed-lab .panel:before{display:none}html.embed-lab .panel h2{font-size:17px}html.embed-lab .control{padding:10px 10px;gap:10px}html.embed-lab p.task,html.embed-lab p.readout{font-size:12.5px}
 @media(max-width:600px){header{padding:24px 16px}header h1{font-size:27px}header p{font-size:12px}main{padding:12px 10px}.panel{padding:18px 13px 15px;border-radius:13px}.panel h2{font-size:19px}.control{padding:10px;gap:8px}.control label{min-width:120px}.control button{font-size:12px}nav a{font-size:11px;padding:6px 9px}html.embed-lab .panel{padding:10px 9px}}
-</style><script>if(/^e(?:[1-9]|10)$/.test(new URLSearchParams(location.search).get("lab")||""))document.documentElement.classList.add("embed-lab");</script></head><body><header><small class="tag">教材配套 · 离线数值演示</small><h1>数学与计量 · 动态实验室</h1><p>10项动态实验｜所有图形及模拟结果在浏览器本地计算。移动滑块或点击播放，观察参数变化对数学结构及估计结果的影响。</p><p>蓝色表示观测/数学函数，绿色表示模型或目标，橙色表示误差或反事实。数据均为构造或模拟，不代表实际研究证据。</p></header><main><p class="course-return" style="margin:0 0 12px;font-size:14px"><a href="./">← 返回课程目录</a> · <a href="appendix-b.html">计算实验与Python代码</a></p>
+html[data-embedded-lab="e1"] .panel:not(#e1),html[data-embedded-lab="e2"] .panel:not(#e2),html[data-embedded-lab="e3"] .panel:not(#e3),html[data-embedded-lab="e4"] .panel:not(#e4),html[data-embedded-lab="e5"] .panel:not(#e5),html[data-embedded-lab="e6"] .panel:not(#e6),html[data-embedded-lab="e7"] .panel:not(#e7),html[data-embedded-lab="e8"] .panel:not(#e8),html[data-embedded-lab="e9"] .panel:not(#e9),html[data-embedded-lab="e10"] .panel:not(#e10){display:none!important}
+html.embed-lab .course-return{display:none!important}html.embed-lab{overflow-anchor:none}
+</style><script>(function(){
+  const id=new URLSearchParams(location.search).get("lab")||"";
+  if(!/^e(?:[1-9]|10)$/.test(id))return;
+  document.documentElement.classList.add("embed-lab");
+  document.documentElement.dataset.embeddedLab=id;
+  // Old iframe URLs included #eN. Strip that redundant fragment before the browser can seek it.
+  if(location.hash==="#"+id){
+    try{history.replaceState(history.state,"",location.pathname+location.search)}catch(_){}
+  }
+})();</script><script src="page-start.js?v=20261210-top1"></script></head><body><header><small class="tag">教材配套 · 离线数值演示</small><h1>数学与计量 · 动态实验室</h1><p>10项动态实验｜所有图形及模拟结果在浏览器本地计算。移动滑块或点击播放，观察参数变化对数学结构及估计结果的影响。</p><p>蓝色表示观测/数学函数，绿色表示模型或目标，橙色表示误差或反事实。数据均为构造或模拟，不代表实际研究证据。</p></header><main><p class="course-return" style="margin:0 0 12px;font-size:14px"><a href="./">← 返回课程目录</a> · <a href="appendix-b.html">计算实验与Python代码</a></p>
 <nav id="nav" aria-label="实验目录"></nav>
 <section class="panel" id="e1" data-theme="algebra"><small class="tag">第1—2章</small><h2>01 矩阵映射与秩</h2><p class="desc">矩阵 A 的两列分别为 (1,0) 和 (cos θ, sin θ)。原单位方形变为两列张成的平行四边形；面积等于 |det A|。当两列共线时，二维空间被压缩到一条直线。</p><div class="control"><label>第二列方向 θ：<output id="v1"></output><input id="s1" type="range" min="0" max="180" step="1" value="65"></label><button class="auto" data-slider="s1">播放变化</button><button id="rank1">设为秩亏</button></div><div class="plot-scroll"><canvas id="c1" width="900" height="320" aria-label="矩阵线性变换和行列式"></canvas></div><p class="readout" id="r1"></p><p class="task">观察：θ 从 90° 移向 0° 时，秩在哪个点真正下降？为什么“接近共线”仍不等于“完全共线”？</p></section>
 <section class="panel" id="e2" data-theme="algebra"><small class="tag">第3章</small><h2>02 最小二乘与正交投影</h2><p class="desc">y=(1,3)，x=(1,2)。在直线 span(x) 上移动近似点 bx；目标是让平方误差 Q(b)=(1−b)²+(3−2b)² 最小。右图同时显示目标函数。</p><div class="control"><label>系数 b：<output id="v2"></output><input id="s2" type="range" min="0" max="2.1" step="0.01" value="0.8"></label><button class="auto" data-slider="s2">播放变化</button><button id="best2">设为最优 1.4</button></div><div class="plot-scroll"><canvas id="c2" width="900" height="320" aria-label="最小二乘投影和误差平方函数"></canvas></div><p class="readout" id="r2"></p><p class="task">观察：在 Q(b) 最小处，残差 e 与 x 的内积为什么为0？</p></section>
@@ -80,4 +91,26 @@ function change(id,val){$(id).value=val;functions[id]()}
 $('rank1').onclick=()=>change('s1',0);$('best2').onclick=()=>change('s2',1.4);$('flat3').onclick=()=>change('s3',0);$('best7').onclick=()=>{$('s7a').value=.8;$('s7b').value=1;render7()};$('pt10').onclick=()=>change('s10a',0);
 const autos=new Map();document.querySelectorAll('.auto').forEach(btn=>{btn.onclick=()=>{if(autos.has(btn)){clearInterval(autos.get(btn));autos.delete(btn);btn.textContent=btn.dataset.original;return}btn.dataset.original=btn.textContent;btn.textContent='暂停播放';const slider=$(btn.dataset.slider);let direction=1;const interval=btn.dataset.slider==='s8'?360:btn.dataset.slider==='s5'?180:90;autos.set(btn,setInterval(()=>{let step=+slider.step*(btn.dataset.slider==='s1'?2:btn.dataset.slider==='s2'?3:1);let next=+slider.value+step*direction;if(next>+slider.max){next=+slider.max;direction=-1}if(next<+slider.min){next=+slider.min;direction=1}change(slider.id,next)},interval))}});
 [render1,render2,render3,render4,render5,render6,render7,render8,render9,render10].forEach(fn=>fn());
-</script><script>(function(){let id=new URLSearchParams(location.search).get("lab");if(!/^e(?:[1-9]|10)$/.test(id||""))return;document.querySelector(".course-return")?.remove();document.querySelectorAll(".panel").forEach(p=>p.hidden=p.id!==id);document.querySelectorAll("button[data-play]").forEach(b=>{if(b.closest(".panel")?.hidden)b.disabled=true});function notify(){if(parent!==window&&location.origin!=="null")parent.postMessage({type:"econ-lab-height",height:document.body.scrollHeight},location.origin)}if(typeof ResizeObserver==="function")new ResizeObserver(notify).observe(document.body);window.addEventListener("load",notify);window.addEventListener("resize",notify);notify()})();</script></body></html>
+</script><script>(function(){
+  const id=new URLSearchParams(location.search).get("lab");
+  if(!/^e(?:[1-9]|10)$/.test(id||""))return;
+  document.querySelector(".course-return")?.remove();
+  document.querySelectorAll(".panel").forEach(p=>p.hidden=p.id!==id);
+  const panel=document.getElementById(id), main=document.querySelector("main");
+  if(!panel||!main||parent===window||location.origin==="null")return;
+  let lastHeight=-1,pending=false;
+  // Measure actual content, not body.scrollHeight (which is at least the iframe viewport height).
+  // This prevents a resize feedback loop that could grow the frame and shift the outer page.
+  function measure(){
+    pending=false;
+    const h=Math.ceil(Math.max(main.getBoundingClientRect().height,panel.getBoundingClientRect().bottom-main.getBoundingClientRect().top));
+    if(!Number.isFinite(h)||h<=0||h===lastHeight)return;
+    lastHeight=h;
+    parent.postMessage({type:"econ-lab-height",height:h},location.origin);
+  }
+  function notify(){if(!pending){pending=true;requestAnimationFrame(measure)}}
+  if(typeof ResizeObserver==="function")new ResizeObserver(notify).observe(panel);
+  window.addEventListener("load",notify);window.addEventListener("resize",notify);notify();
+  function user(){parent.postMessage({type:"econ-lab-user-interaction"},location.origin)}
+  for(const event of ["wheel","touchstart","pointerdown","keydown"])window.addEventListener(event,user,{capture:true,passive:true});
+})();</script></body></html>

@@ -541,6 +541,10 @@ jobs:
         shell: bash
         run: node scripts/verify-econometrics-core-motion.cjs _site
 
+      - name: Verify course page starts at top without disrupting anchors
+        shell: bash
+        run: node scripts/verify-econometrics-core-entry.cjs _site
+
       - name: Upload complete site for Pages
         uses: actions/upload-pages-artifact@v3
         with:
@@ -617,6 +621,9 @@ jobs:
           check "econometrics-core/ch18.html" 'id="motion-two-stage"'
           check "econometrics-core/ch20.html" 'id="motion-did"'
           check "econometrics-core/media/posters/projection.svg" '<svg'
+          check "econometrics-core/page-start.js" 'Normal opens start at the heading'
+          check "econometrics-core/index.html" 'page-start.js?v=20261210-top1'
+          check "econometrics-core/ch20.html" 'page-start.js?v=20261210-top1'
           check "econometrics-core/course.js" 'econometrics-core-reading-mode-v2'
           echo 'PASS public ninth course and all principal resources.'
 
