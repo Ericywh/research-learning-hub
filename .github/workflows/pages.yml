@@ -481,6 +481,32 @@ jobs:
           print('Injected local reading markers into', count, 'additional HTML pages')
           PY
 
+
+      - name: Verify mathematical foundations course in generated site
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs=require('node:fs');
+          const p='_site/econometrics-core/';
+          function requireText(file, marker) {
+            if(!fs.existsSync(file)) throw Error('Missing '+file);
+            const text=fs.readFileSync(file,'utf8');
+            if(marker&&!text.includes(marker)) throw Error('Missing marker in '+file+': '+marker);
+            return text;
+          }
+          requireText('_site/index.html','data-progress-id="econometrics-core"');
+          requireText('_site/study/index.html','data-course-progress="econometrics-core"');
+          requireText(p+'index.html','data-chapter-card="20"');
+          for(let i=1;i<=20;i++)requireText(p+'ch'+String(i).padStart(2,'0')+'.html','data-chapter="'+i+'"');
+          const labs=requireText(p+'labs.html','id="e10"');
+          if((labs.match(/<section class="panel" id="e\d+"/g)||[]).length!==10)throw Error('Expected 10 dynamic labs');
+          if(fs.readdirSync(p+'figures').filter(f=>/^fig\d\d\.svg$/.test(f)).length!==18)throw Error('Expected 18 figures');
+          requireText(p+'course.js','econometrics-core-progress-v1');
+          requireText('_site/assets/home-progress.js','econometrics-core-progress-v1');
+          requireText('_site/assets/study-reference-portal.js','econometrics-core-progress-v1');
+          console.log('PASS both hub cards, 20 chapters, 18 SVG figures, 10 interactive labs, and shared progress key.');
+          NODE
+
       - name: Upload complete site for Pages
         uses: actions/upload-pages-artifact@v3
         with:
@@ -497,6 +523,47 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
 
+
+
+  verify-public-econometrics-core:
+    name: Verify public mathematical foundations course
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check both course cards, all chapters, figures and labs over HTTPS
+        shell: bash
+        env:
+          DEPLOY_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          base="https://ericywh.github.io/research-learning-hub/"
+          check() {
+            local path="$1" marker="$2" status=""
+            for attempt in $(seq 1 6); do
+              status=$(curl -LsS --connect-timeout 10 --max-time 30 -o /tmp/econ-core-page -w '%{http_code}' "${base}${path}?deploy=${DEPLOY_SHA}" || true)
+              if [[ "$status" == "200" ]] && grep -Fq "$marker" /tmp/econ-core-page; then
+                echo "PASS HTTP 200: ${path:-homepage}"
+                return 0
+              fi
+              sleep 3
+            done
+            echo "::error::Course verification failed for ${path:-homepage}: HTTP $status, marker $marker"
+            return 1
+          }
+          check "" 'data-progress-id="econometrics-core"'
+          check "study/" 'data-course-progress="econometrics-core"'
+          check "econometrics-core/" 'data-chapter-card="20"'
+          for n in $(seq 1 20); do
+            printf -v ch '%02d' "$n"
+            check "econometrics-core/ch${ch}.html" "data-chapter=\"$n\""
+          done
+          check "econometrics-core/labs.html" 'id="e10"'
+          for n in 01 02 03 04 05 07 08 09 10 11 13 14 15 16 17 18 19 20; do
+            check "econometrics-core/figures/fig${n}.svg" '<svg'
+          done
+          check "econometrics-core/course.js" 'econometrics-core-progress-v1'
+          check "econometrics-core/course.css" '.reader-grid'
+          echo 'PASS public ninth course and all principal resources.'
 
   verify-public-cssci:
     name: Verify public CSSCI pages

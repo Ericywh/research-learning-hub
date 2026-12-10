@@ -1,14 +1,14 @@
 # 研究学习中心 · Research Learning Hub
 
-这是八门长期课程的**公开展示仓库**，所有公开课文均保留独立目录，并通过统一入口导航。
+这是九门长期课程的**公开展示仓库**，所有公开课文均保留独立目录，并通过统一入口导航。
 
 **网站首页**：https://ericywh.github.io/research-learning-hub/  
-**八门课程索引**：https://ericywh.github.io/research-learning-hub/study/#courses
+**九门课程索引**：https://ericywh.github.io/research-learning-hub/study/#courses
 
-## 八门公开课程
+## 九门公开课程
 
 | 课程 | 目录 | 说明 |
-|---|---|---|
+| 计量经济学的核心数学与统计基础 | [`docs/econometrics-core/`](docs/econometrics-core/) | 20章完整讲义、18幅数学图示、10项交互实验与本地学习进度 |
 | 每日10分钟数学微课程 | `docs/math/` | 六章73节，按实际交付标记进度 |
 | 计量经济学120天系统课程 | `docs/econometrics/` | 十章120节，Stata与Python |
 | 统计与实证研究前沿日报 | `docs/frontier/` | 研究前沿与文献分析 |
@@ -35,7 +35,7 @@ GitHub Pages：`Settings → Pages → Deploy from a branch → main → /docs`�
 
 ## 仓库名称与发布目标
 
-本公开仓库现名为 `Ericywh/research-learning-hub`，正式站点为 https://ericywh.github.io/research-learning-hub/ 。后续八门课程的公开课文均在此仓库 `main` 分支的 `docs/` 中按既有目录发布、维护对应索引和导航；保留独立私人备份仓库 `Ericywh/research-learning-archive`，不将私人笔记、受限论文或数据公开上传。项目网址更名后，旧的 `/math-microcourse/` GitHub Pages 地址不应再被当成正式发布入口。
+本公开仓库现名为 `Ericywh/research-learning-hub`，正式站点为 https://ericywh.github.io/research-learning-hub/ 。后续九门课程的公开课文均在此仓库 `main` 分支的 `docs/` 中按既有目录发布、维护对应索引和导航；保留独立私人备份仓库 `Ericywh/research-learning-archive`，不将私人笔记、受限论文或数据公开上传。项目网址更名后，旧的 `/math-microcourse/` GitHub Pages 地址不应再被当成正式发布入口。
 
 
 ## DID课程复现
@@ -44,4 +44,4 @@ GitHub Pages：`Settings → Pages → Deploy from a branch → main → /docs`�
 
 ## 数学与计量基础专题（新增）
 
-[计量经济学的核心数学与统计基础](docs/econometrics-core/) · [在线课程](https://ericywh.github.io/research-learning-hub/econometrics-core/)：五篇20章讲义、18幅数学图示、10项交互实验、折叠自检答案、视频资源及本地学习记录。作为独立基础专题补充既有八门长期课程，不替换原有目录或学习进度。
+[计量经济学的核心数学与统计基础](docs/econometrics-core/) · [在线课程](https://ericywh.github.io/research-learning-hub/econometrics-core/)：五篇20章讲义、18幅数学图示、10项交互实验、折叠自检答案、视频资源及本地学习记录。作为独立基础专题补充既有九门长期课程，不替换原有目录或学习进度。

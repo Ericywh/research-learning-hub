@@ -8,10 +8,13 @@ const searchClose=document.getElementById("search-close"), searchForm=document.g
 const sort=document.getElementById("course-sort"), status=document.getElementById("filter-status"), empty=document.getElementById("no-results");
 let active="all";
 const ROOT="rlh:read:v1:";
-const totals={math:73,econometrics:36,psm:10,frontier:23,cssci:16,classics:8,speaking:48,english:168};
+const totals={"econometrics-core":20,math:73,econometrics:36,psm:10,frontier:23,cssci:16,classics:8,speaking:48,english:168};
 const prefixes={math:ROOT+"math/lessons/",psm:ROOT+"psm-did/",frontier:ROOT+"frontier/",cssci:ROOT+"cssci/lessons/",classics:ROOT+"economic-classics/lessons/"};
 function stored(prefix,acceptedValue="1"){const keys=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(prefix)&&localStorage.getItem(k)===acceptedValue)keys.push(k)}}catch(_){}return keys}
 function count(id){
+ if(id==="econometrics-core"){
+  try{const values=JSON.parse(localStorage.getItem("econometrics-core-progress-v1")||"[]");return Array.isArray(values)?new Set(values.filter(n=>Number.isInteger(n)&&n>=1&&n<=20)).size:0}catch(_){return 0}
+ }
  if(prefixes[id])return Math.min(totals[id],stored(prefixes[id]).length);
  if(id==="econometrics"){
   const ids=new Set();

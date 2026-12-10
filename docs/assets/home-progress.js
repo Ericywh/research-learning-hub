@@ -4,6 +4,7 @@
   "use strict";
   const READ = "rlh:read:v1:";
   const configs = {
+    "econometrics-core": { total:20, unit:"章", kind:"core", key:"econometrics-core-progress-v1" },
     math: { total:73, unit:"节", kind:"read", prefix:READ+"math/lessons/" },
     econometrics: { total:120, unit:"节", kind:"econ", key:"research-learning-hub:econometrics:completed:v1" },
     psm: { total:10, unit:"节", kind:"read", prefix:READ+"psm-did/chapter-" },
@@ -15,6 +16,10 @@
   };
   function readCount(config) {
     try {
+      if (config.kind === "core") {
+        const values=JSON.parse(localStorage.getItem(config.key)||"[]");
+        return Array.isArray(values)?new Set(values.filter(n=>Number.isInteger(n)&&n>=1&&n<=20)).size:0;
+      }
       if (config.kind === "speaking") {
         const units=JSON.parse(localStorage.getItem(config.key)||"{}").units||{};
         return Array.from({length:48},(_,i)=>i+1).filter(n=>units[n]?.complete===true).length;
@@ -48,7 +53,7 @@
       if (value) value.textContent = pct + "%";
       if (fill) fill.style.width = pct + "%";
       if (track) track.setAttribute("aria-valuenow", String(pct));
-      if (detail) detail.textContent = (config.kind === "speaking" || config.kind === "econ" ? "已完成 " : "已阅读 ") + done + " / " + config.total + " " + config.unit;
+      if (detail) detail.textContent = (config.kind === "speaking" || config.kind === "econ" || config.kind === "core" ? "已完成 " : "已阅读 ") + done + " / " + config.total + " " + config.unit;
     });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", render);
