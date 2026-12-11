@@ -18,13 +18,24 @@
 }
 .example-head a { font-weight: 500; text-decoration: none }
 .example-head a:hover { text-decoration: underline }
-.worked-example h3 {
+.worked-example > h3 {
   color: var(--ink);
   font: 740 clamp(19px, 2vw, 22px)/1.55 var(--heading);
   margin: 7px 0;
   text-wrap: pretty;
 }
-.worked-example .example-plain { margin: 8px 0 14px; color: var(--accent-ink) }
+.worked-example .example-plain {
+  margin: 2px 0 16px;
+  padding-left: 13px;
+  border-left: 3px solid var(--theme-border);
+  color: var(--accent-ink);
+  font-size: .96em;
+}
+.worked-example .intuition-note > p:last-child { margin-bottom: 0 }
+.worked-example .intuition-kicker, .worked-example .example-head { font-size: 14px }
+.worked-example .supplement { margin-top: 14px; font-size: 15px; color: #475569 }
+.worked-example .supplement summary { color: var(--accent-ink); cursor: pointer; font-weight: 600 }
+.worked-example .supplement p { margin: 9px 0 }
 .worked-example ol { list-style: none; margin: 0; padding: 0; counter-reset: step }
 .worked-example li {
   counter-increment: step;
@@ -83,7 +94,7 @@
 .examples-list .motion-library-card .eyebrow { font-size: 13px; letter-spacing: .02em; text-transform: none }
 .examples-list .motion-library-card h3 { margin: 8px 0; font-size: 17px; line-height: 1.55 }
 .examples-list .motion-library-card p { font-size: 14px; line-height: 1.75; color: #475569; margin-bottom: 14px }
-.examples-list .motion-library-card small { margin-top: auto; font-size: 13px }
+.examples-list .motion-library-card small { margin-top: auto; font-size: 14px; line-height: 1.65 }
 .examples-list .actions a { font-size: 13px }
 @media(max-width: 600px) {
   .worked-example { font-size: 16px; line-height: 1.85; margin: 22px 0 28px }

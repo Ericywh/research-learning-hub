@@ -17,8 +17,8 @@ window.addEventListener("message",e=>{if(e.origin!==location.origin||!e.data||e.
    document.body.classList.toggle("quick-read",quick);
    controls.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.readingMode===(quick?"intuition":"full"))));
    if(explanation)explanation.textContent=quick
-    ?"仅展示直白解释、例子、图示、交互实验与自检；可随时切回完整正文。"
-    :"直白解释、专业定义与推导全部显示。";
+    ?"先读白话解释，再看分步例题。保留图示、实验与自检。"
+    :"先用白话讲清概念，再举例说明，随后给出定义与推导。";
    if(remember){try{sessionStorage.setItem(modeKey,quick?"intuition":"full")}catch{}}
  }
  let initial="full";
