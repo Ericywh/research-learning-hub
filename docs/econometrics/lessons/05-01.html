@@ -1,16 +1,41 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第5章·第1节｜ATE、ATT与LATE · DAY 51</title><meta name="description" content="ATE、ATT与LATE：理论公式、数据、双软件代码和练习答案。"><style>body{margin:0;background:#f6f9fa;color:#243a49;font:16px/1.9 system-ui,"Noto Sans SC",sans-serif}main{max-width:1050px;margin:0 auto;padding:25px}.hero{background:linear-gradient(120deg,#163c50,#236d72);border-radius:15px;padding:33px;color:#fff}.hero h1,.hero p{color:#fff}.hero h1{font-size:clamp(24px,4vw,38px)}.badge{background:#e7f1d5;color:#29484b;border-radius:13px;padding:5px 10px;font-size:12px}.paper{background:#fff;border:1px solid #d9e6e9;border-radius:12px;padding:26px;margin:17px 0}.paper h2{color:#264957;font-size:21px}.equation{padding:15px;background:#f0f6f6;overflow:auto}details{border:1px solid #d0dfe2;border-radius:9px;margin:12px 0;overflow:hidden}summary{cursor:pointer;background:#ebf3f4;padding:12px}pre{overflow:auto;background:#173044;color:#f1f9fc;margin:0;padding:17px;line-height:1.6}pre code{white-space:pre;font:12px/1.7 monospace}a{color:#14717b}@media(max-width:600px){main{padding:12px}.paper,.hero{padding:20px}}</style><meta name="course-status" content="taught"><script defer src="../math-typography.js?v=20261104d"></script></head><body><aside class="archive-note" style="margin:20px auto;padding:18px;max-width:940px;background:#fff8e6;border-left:4px solid #b98c3b"><strong>本课保留原稿，尚未逐课实质重写。</strong><p>历史“已授课”为展示状态，不代表本次审校通过。旧文可能包含评审指出的占位代码或重复练习，请优先学习对应新模块：<a href="../v2/modules/M18.html">M18</a>　</p><a href="../archive/2026-10-27/lessons/05-01.html">未经修改的历史档案</a> · <a href="../v2/review.html">修订范围</a><p><a href="../v2/concepts.html">术语不熟悉？先读基础概念讲解册</a></p></aside><main><p><a href="../index.html">← 返回计量经济学120天课程目录</a></p><div class="hero"><small>DAY 51 / 120 · CHAPTER 5</small><h1>第5章·第1节｜ATE、ATT与LATE</h1><span class="badge">已授课</span><p>七模块课程正文 · Stata + Python · 约10—15分钟</p></div><article><section class="paper" id="s1"><h2>一、通俗理解</h2><p>本课研究《ATE、ATT与LATE》的核心问题。ATE、ATT和LATE对应不同的目标人群，不能把某个局部处理效应直接解释成总体平均处理效应。理解这一问题时，不应从软件命令倒推出研究设计，而应先确定研究对象、估计量和数据提供的变异。识别假设、比较对象和统计推断构成解释结果的共同基础。判断统计关联是否可以上升为因果解释，必须给出额外可辩护的识别条件。</p><p>直觉上先问“相对于哪个对照，改变了什么、未观测因素是否可比”，再写回归方程。即使数据非常多或结果显著，也不能省略这一步。对于方法不匹配的公开示例，宁可明确使用教学模拟，也不能伪装为可信的现实因果证据。</p></section>
-<section class="paper" id="s2"><h2>二、核心理论与公式</h2><p>本节重要的数学表达式如下。ATE、ATT和LATE对应不同的目标人群，不能把某个局部处理效应直接解释成总体平均处理效应。式中的下标、参数和条件必须由数据结构与研究目的界定。涉及潜在结果时，要区分可观察结果和反事实；涉及协方差或条件均值时，应明确是总体假设还是样本估计。任何公式只有在相应外生性、满秩、时间结构或连续性条件下才具备预期的识别意义。</p><div class="equation">\begin{equation}
-ATT=E[Y(1)-Y(0)\mid D=1]
-\end{equation}</div><p>检验与估计所需的矩条件、概率模型或识别假设要与这里的对象一致：完全共线性影响参数可识别性；异方差主要影响常规协方差估计；内生性则可能破坏OLS的一致性。不要以为使用HC1就能同时解决这些问题。</p></section>
-<section class="paper" id="s3"><h2>三、实证案例与数据</h2><p>使用Stata官方1978年汽车教学数据auto.dta。价格price、重量weight、油耗mpg、进口标记foreign及必要的长度length。原始数据不是随机政策试验，解释以条件关联与诊断为主。教学时先检查观测单位、变量类型、缺失与筛选规则，确保Stata和Python的有效样本一致。公开数据由Stata Press提供，可以在链接下载，其中没有编造真实政策、论文或因果效应估计结果。 <a href="https://www.stata-press.com/data/r19/auto.dta">官方公开数据文件</a>。</p><p>按照预先确定的口径筛选样本。对处理变量，必须说明其赋值规则与时点；对连续自变量，必须说明量纲；对面板数据，必须说明主体、时间与缺失结构。分析没有实际运行，因此本页只给出计算流程，不填写未经验证的回归系数或p值。</p></section>
-<section class="paper" id="s4"><h2>四、Stata与Python实现</h2><p>以下Stata和Python采用相同数据文件或相同透明模拟公式，目的是让估计流程可以复核。不能将未实际执行的程序输出标记为“已运行”。</p><h3>Stata</h3><details><summary>展开 Stata 完整代码</summary><pre><code class="language-stata">use &quot;https://www.stata-press.com/data/r19/auto.dta&quot;, clear
-keep if !missing(price,weight,mpg,foreign)
-regress price weight mpg i.foreign, vce(robust)
-count</code></pre></details><h3>Python</h3><details><summary>展开 Python 完整代码</summary><pre><code class="language-python">import pandas as pd,statsmodels.formula.api as smf
-df=pd.read_stata(&quot;https://www.stata-press.com/data/r19/auto.dta&quot;,convert_categoricals=False)
-df=df[[&quot;price&quot;,&quot;weight&quot;,&quot;mpg&quot;,&quot;foreign&quot;]].dropna()
-r=smf.ols(&quot;price ~ weight + mpg + C(foreign)&quot;,df).fit(cov_type=&quot;HC1&quot;,use_t=True)
-print(&quot;N:&quot;,len(df));print(r.summary())</code></pre></details><p>这是公共数据的OLS基线；高级因果识别方法尚需与可观测处理机制匹配的数据和专用估计器，不能用OLS代替。若两端自由度、小样本修正或处理变量定义不同，应先核对这些选择，再比较系数和标准误；不能为了获得更小p值而选择软件。</p></section>
-<section class="paper" id="s5"><h2>五、初学者避坑</h2><p>误区一：把“ATE、ATT与LATE”当成所有数据都适用的默认模型。ATE、ATT和LATE对应不同的目标人群，不能把某个局部处理效应直接解释成总体平均处理效应。误区二：仅根据p值判断假设成立。研究设计的关键条件往往不能由一个显著性检验直接证明。误区三：忽略样本和标准误口径。这是公共数据的OLS基线；高级因果识别方法尚需与可观测处理机制匹配的数据和专用估计器，不能用OLS代替。应逐项记录样本量、变量单位、基准组、模型估计方法以及置信区间的计算约定。</p></section>
-<section class="paper" id="s6"><h2>六、今日练习</h2><p><strong>概念题：</strong>请说明本课《ATE、ATT与LATE》针对的核心统计对象，并指出一个不能只依靠显著性结果验证的条件。</p><details><summary>查看概念题答案</summary><p>ATE、ATT和LATE对应不同的目标人群，不能把某个局部处理效应直接解释成总体平均处理效应。相应模型还需要关于数据生成机制、可比性或外生性的条件，显著性本身不会验证这些条件。</p></details><p><strong>计算或应用题：</strong>某项教学示例中斜率估计为2、HC1标准误为0.5，求t值并解释局限。</p><details><summary>查看计算题答案</summary><p>t=4；在所用模型下给出零系数的统计检验证据，不证明遗漏变量不存在，也不意味着因果识别成功。</p></details></section>
-<section class="paper" id="s7"><h2>七、学习进度</h2><p><strong>第5章·第1节｜ATE、ATT与LATE（全课程第51课 / 共120课）</strong>，课程网站状态：<strong>已授课</strong>。本课正文、公式、Stata与Python示例及练习答案已在GitHub归档。</p><p>下一课：<a href="05-02.html">第5章·第2节｜IV完整应用案例</a>（全课程第52课）。具体软件结果以实际运行核验为准，不补造未经执行的估计数值。</p></section></article></main></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第5章·第1节｜ATE、ATT与LATE · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="把免费体检扩到所有人，能沿用参加者的收益吗？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="05-01">
+<main><div class="hero lesson-hero"><h1>第5章·第1节｜ATE、ATT与LATE</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>把免费体检扩到所有人，能沿用参加者的收益吗？</h2>
+<p>一家保险机构准备为慢病客户提供免费体检。财务部门想知道全员参加的平均收益，运营部门想知道现有参加者受益多少，渠道部门则关心额外邀请能改变哪些人的行为。三方问的都是“体检有用吗”，预算表里却要填三个不同的数。先用一份能看见所有潜在结果的构造例把人群分开。</p><p class="caption">本节用构造情境演算。数字用于展示比较方法。</p><h3>先把每个人的两种选择写在同一行</h3><p>以一年内减少的病假天数衡量收益。令 Y(0) 是未体检的病假天数，Y(1) 是体检后的病假天数，收益定义为 Y(0) − Y(1)，正数代表少请假。表中列出一百人的假想完整信息。实地跟踪时，每个人只能观察到其中一种结果。</p>
+<div class="gridbox" tabindex="0" role="region" aria-label="数据表"><table><thead><tr><th>对邀请的反应</th><th>人数</th><th>不体检天数</th><th>体检天数</th><th>减少天数</th></tr></thead><tbody><tr><td>有没有邀请都去</td><td>20</td><td>12</td><td>8</td><td>4</td></tr><tr><td>只在收到邀请时去</td><td>30</td><td>9</td><td>7</td><td>2</td></tr><tr><td>收到邀请也不去</td><td>50</td><td>5</td><td>4</td><td>1</td></tr></tbody></table></div>
+<p>全体平均处理效应 ATE 让每人占同样的权重。若从全不参加转为全部参加，每人平均少请多少天假？将三类人的收益按人数加起来，再除以 100。</p>
+<p class="identity">ATE = (20 × 4 + 30 × 2 + 50 × 1) / 100 = 1.90 天</p></section>
+<section class="paper" id="s2"><h2>谁才是“已处理者”</h2>
+<p>设每类人恰有一半收到邀请。实际参加者包括 20 位一直会去的人和 15 位被邀请打动的人。参加者平均处理效应 ATT 的分母随之变成 35。未参加的 65 人不进入这个平均数。</p>
+<p class="identity">ATT = (20 × 4 + 15 × 2) / 35 ≈ 3.14 天</p>
+<p>如果给所有人发邀请，参加人数增至 50，新的 ATT 变成 140 / 50 = 2.80 天。每个人的体检收益都没变，新增参加者把平均收益拉低了。用今天的参加者预测扩面收益时，最先要考虑的就是这批新增客户。</p></section>
+<section class="paper" id="s3"><h2>把邀请当作改变行为的工具</h2>
+<p>两种邀请状态之间，只有中间一类人改变了体检选择。他们的平均收益是 2 天，这就是相对于这项邀请的局部平均处理效应 LATE。换成接送服务，受影响的人可能不同。</p>
+<p>真实数据里无法给每个人贴上“会被邀请打动”的标签。若邀请随机、确实提高参加率、只通过体检影响病假，且不会让本来想去的人放弃参加，在没有相互干扰等条件下，下一节的比值可以从组均值恢复这个局部平均数。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 参加者平均少请假</h2>
+<p>100 人中 20 人总会体检，平均少请假 4 天。另 30 人受邀才去，平均少请假 2 天。各类邀请比例相同，按期望人数加权，看看扩大邀请怎样改变参加者构成。</p><div class="equation">\begin{equation}ATT(x)=\frac{80+60x}{20+30x}\end{equation}</div><p class="caption">取 x 为收到邀请的比例。在这个演算中，x = 0.5 时，参加者平均少请假约为 3.14286 天。</p><div class="sweep" data-grid="[0.0,0.05,10,[4.0,3.8604651163,3.7391304348,3.6326530612,3.5384615385,3.4545454545,3.3793103448,3.3114754098,3.25,3.1940298507,3.1428571429,3.095890411,3.0526315789,3.0126582278,2.9756097561,2.9411764706,2.9090909091,2.8791208791,2.8510638298,2.824742268,2.8]]">
+<div class="sweephead"><label for="dial">收到邀请的比例 <b class="dx">0.5</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>参加者平均少请假</span><strong class="dy">3.1429</strong> 天</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="参加者平均少请假随收到邀请的比例变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="20" value="10" step="1">
+<div class="ticks"><span>0</span><span>拖动或使用方向键</span><span>1</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“收到邀请的比例”的一个取值，核对两种软件算出的参加者平均少请假。</p><h3>Stata</h3><pre><code class="language-stata">local x = 0.5
+display (80+(60*(`x')))/(20+(30*(`x')))</code></pre><h3>Python</h3><pre><code class="language-python">x = 0.5
+y = (80+60*x)/(20+30*x)
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>若第一类人和第二类人全部收到邀请，第三类人也收到邀请，实际参加者平均收益是多少？每名目标客户由邀请额外获得多少收益？</p><details class="solution"><summary>查看答案与推理</summary><p>参加者有 50 人，平均收益为 2.80 天。与无人收到邀请相比，只有中间 30 人新增参加，共减少 60 天病假，摊到全体目标客户为 0.60 天。后一个数更适合计算每发出一封邀请带来的平均收益。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p>相关专题　<a href="../v2/modules/M18.html">M18 · LATE、弱工具与稳健推断</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-05.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/05-01.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/05-01.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="04-13.html">← 中介效应与机制分析</a><a href="05-02.html">IV完整应用案例 →</a></nav></section>
+</main></body></html>

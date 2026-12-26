@@ -1,221 +1,119 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="course-status" content="taught"><meta name="course-revision" content="2026-10-29-lesson22-visual-polish">
-<title>第2章·第15节｜工资影响因素综合实操｜全课程第22课</title>
-<link rel="stylesheet" href="../v2/course.css"><script defer src="../v2/course.js"></script>
-
-<style>
-main{max-width:1060px;margin:auto;padding:1.3rem}.hero{padding:2.4rem 2rem}
-.lesson-nav{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.2rem 0}.lesson-nav a{border:1px solid #bfd3d3;border-radius:999px;padding:.42rem .8rem;text-decoration:none;background:#f3f8f7;color:#173e49;font-size:.87rem}
-.paper{scroll-margin-top:1rem}.paper p{line-height:1.88}.paper details{margin:1rem 0}.paper pre{overflow:auto;white-space:pre;line-height:1.55;padding:1.2rem;background:#132a34;color:#e8f4f4;border-radius:.6rem}.paper code{font-size:.87rem}
-.formula{overflow-x:auto;font-size:1.05rem;padding:1.2rem;background:#f3f7f7;border-left:4px solid #a88240;margin:1rem 0}.meta{font-variant-numeric:tabular-nums}.diagram{margin:1.5rem 0;overflow-x:auto}.diagram svg{min-width:620px;max-width:100%}.diagram figcaption{font-size:.8rem;color:#65717a}.paper ol li{margin:.8rem 0;line-height:1.7}.paper a{overflow-wrap:anywhere}
-
-/* lesson-hero-visual-v1 · lesson-scoped layer; does not change shared course CSS */
-main{max-width:1120px;padding-top:1.6rem}
-.lesson-hero{display:grid;grid-template-columns:minmax(0,1.26fr) minmax(290px,.74fr);gap:30px;align-items:center;min-height:360px;padding:48px 44px;background:radial-gradient(circle at 3% 100%,#d5f3e6bb,transparent 32%),linear-gradient(121deg,#f9fffc 5%,#edf5fc 55%,#f0ecfc)}
-.lesson-hero::after{right:-70px;top:-84px;width:250px;height:250px}
-.hero-copy{min-width:0;position:relative;z-index:1}
-.lesson-eyebrow{margin:0;color:#387b82;font:750 11px/1.4 ui-sans-serif,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase}
-.lesson-hero h1{font-size:clamp(31px,3.7vw,48px);max-width:690px;margin:16px 0 20px;letter-spacing:-.035em}
-.hero-badges{display:flex;flex-wrap:wrap;gap:9px}
-.lesson-hero .badge{font-size:12px;padding:6px 12px}
-.lesson-hero .meta{line-height:1.6;font-weight:650}
-.hero-copy>p:last-child{font-size:13px;line-height:1.85;color:#54718b;margin-top:17px}
-.hero-copy>p:last-child a{font-weight:700}
-.hero-art{padding:20px;border-radius:22px;color:#e7f7ff;box-shadow:0 18px 36px #233d6928, inset 0 1px #ffffff40;background:radial-gradient(circle at 100% 0%,#4b8d9b8a,transparent 42%),linear-gradient(145deg,#173e5b,#29446e 65%,#504d80);overflow:hidden}
-.hero-art-header{display:flex;align-items:center;justify-content:space-between;gap:8px;font:750 10px/1.4 ui-sans-serif,system-ui,sans-serif;letter-spacing:.12em;color:#c9e4ed}
-.hero-art-header span:last-child{display:inline-flex;align-items:center;gap:6px;color:#e6ddba;letter-spacing:.06em}
-.hero-art-header span:last-child::before{content:"";width:7px;height:7px;border-radius:50%;background:#c5e5bd;box-shadow:0 0 0 4px #c5e5bd1e}
-.hero-art svg{display:block;width:100%;height:auto;margin:14px auto 0;max-width:360px}
-.hero-art-footer{margin:0;color:#c8dbea;font-size:11px;text-align:center;letter-spacing:.02em}
-.lesson-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:-8px 2px 22px}
-.lesson-fact{display:flex;align-items:center;gap:14px;min-width:0;padding:17px 19px;background:#ffffffdb;border:1px solid #dce7f0;border-radius:17px;box-shadow:0 6px 20px #2c4a720b}
-.lesson-fact-icon{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:12px;background:linear-gradient(145deg,#d9f0e9,#e3ecfa);color:#28617f;font:700 16px/1 Georgia,serif}
-.lesson-fact b{display:block;color:#284760;line-height:1.35;font-size:14px;overflow-wrap:anywhere}
-.lesson-fact small{display:block;color:#6b8194;font-size:11px;margin:0 0 4px}
-.lesson-nav{position:sticky;top:83px;z-index:24;display:flex;justify-content:center;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding:10px;margin:16px auto 24px;background:#f9fcffed;border:1px solid #dfeaf1;border-radius:16px;box-shadow:0 8px 24px #304c6813;backdrop-filter:blur(12px)}
-.lesson-nav a{flex:0 0 auto;white-space:nowrap;background:transparent;color:#3f6380;border-color:transparent;border-radius:10px;font-size:12px;font-weight:650;padding:8px 10px;transition:background .16s,border-color .16s,transform .16s}
-.lesson-nav a:hover{background:#e5f3f0;border-color:#beddd8;transform:translateY(-1px)}
-.reading-scope{display:flex;gap:10px;align-items:center;margin:12px auto 24px;padding:11px 16px;border-left:3px solid #4c9a9a;border-radius:0 12px 12px 0;background:#ecf7f3b8;color:#537083;font-size:12px;line-height:1.8}
-.reading-scope::before{content:"◈";color:#22827f;font-size:17px}
-section.paper{position:relative;margin:23px auto;padding:30px 38px 36px;border-radius:20px}
-section.paper::before{content:attr(data-note);display:inline-block;margin-bottom:13px;color:#47848c;font-size:10px;font-weight:800;letter-spacing:.17em}
-section.paper>h2{margin-bottom:19px;padding-bottom:17px}
-section.paper>h2::before{height:22px;border-radius:6px;background:linear-gradient(180deg,#1caaa0,#727ac7)}
-section.paper p{line-height:1.95}
-section.paper>p:first-of-type{margin-top:0}
-#s2 .formula{position:relative;border-left:5px solid #7185c4;background:radial-gradient(circle at 100% 0%,#ebeaff,transparent 36%),linear-gradient(125deg,#eff8fc,#f6f4fe);border-radius:15px;padding:23px;box-shadow:inset 0 1px #fff}
-.diagram{max-width:860px;margin:22px auto;border:1px solid #d1e4e1;border-radius:18px;padding:20px;background:linear-gradient(110deg,#f1fbf7,#eef5fc)}
-.code-panel{border:1px solid #d9e5ed;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px #1c355516}
-.code-panel>summary{font-size:14px;font-weight:750;background:linear-gradient(110deg,#e6f4f2,#edf0fb);padding:16px 21px}
-.code-panel>summary::marker{color:#248e89}
-.code-panel>button[data-copy]{margin:12px 20px 14px;font-size:12px;padding:7px 12px}
-.code-panel pre{max-height:620px;margin:0;border-radius:0;line-height:1.8}
-#s5 ol{display:grid;grid-template-columns:1fr;gap:12px;padding:0;list-style:none;counter-reset:pitfall}
-#s5 ol li{counter-increment:pitfall;position:relative;margin:0;padding:18px 20px 18px 61px;border-radius:15px;border:1px solid #eee1d5;background:linear-gradient(110deg,#fffaf4,#fff);line-height:1.8}
-#s5 ol li::before{content:counter(pitfall,decimal-leading-zero);position:absolute;left:17px;top:17px;display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:#f6e5cf;color:#9b622d;font-weight:800;font-size:12px}
-.exercise-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.exercise-card{border:1px solid #d7e4ef;border-radius:17px;padding:21px;background:linear-gradient(145deg,#f9fcff,#f2f7fe);box-shadow:0 6px 20px #35567c0b}
-.exercise-type{display:inline-flex;align-items:center;margin:0 0 12px;padding:5px 10px;border-radius:999px;color:#29637d;background:#e0eff6;font-size:11px;font-weight:800}
-.exercise-card>p{line-height:1.9;margin:0 0 15px}
-.exercise-card details.exercise-answer{border:1px solid #bedcd8;border-radius:12px;background:#fff;margin:12px 0 0}
-.exercise-card details.exercise-answer summary{font-size:12px;padding:11px 15px;background:#e7f5f1;color:#286969}
-.exercise-card details.exercise-answer p{margin:0;padding:14px;font-size:13px;line-height:1.8;color:#36566c}
-.lesson-progress-panel{padding:19px 21px;margin:4px 0 24px;border:1px solid #d5e8e6;border-radius:17px;background:linear-gradient(118deg,#eff9f6,#edf3fb)}
-.lesson-progress-title{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#345b6d;font-size:13px;font-weight:750}
-.lesson-progress-title strong{font:700 21px/1.3 Georgia,serif;color:#286d77}
-.lesson-progress-track{height:10px;background:#dce7ee;border-radius:100px;overflow:hidden;margin:11px 0 8px}
-.lesson-progress-track span{display:block;height:100%;border-radius:100px;background:linear-gradient(90deg,#23a399,#5d7ecc)}
-.lesson-progress-panel small{color:#637f90;font-size:11px}
-.lesson-bottom-nav{max-width:860px;margin:24px auto;justify-content:space-between}
-.lesson-bottom-nav a{box-shadow:0 5px 16px #35547b11}
-body[data-econ-dark="true"] .lesson-hero{background:linear-gradient(120deg,#172c3d,#1c2945 65%,#2b2540)}
-body[data-econ-dark="true"] .lesson-eyebrow{color:#9bdad7}
-body[data-econ-dark="true"] .hero-copy>p:last-child{color:#b9d0e0}
-body[data-econ-dark="true"] .lesson-fact,body[data-econ-dark="true"] .lesson-nav{background:#192a3eec;border-color:#344b61}
-body[data-econ-dark="true"] .lesson-fact b{color:#d5e6f4}
-body[data-econ-dark="true"] .lesson-fact small,body[data-econ-dark="true"] .reading-scope{color:#b4c7d8}
-body[data-econ-dark="true"] .lesson-fact-icon{background:#28455a;color:#d4eefa}
-body[data-econ-dark="true"] .lesson-nav a{color:#c7dbea}
-body[data-econ-dark="true"] .lesson-nav a:hover{background:#24465b}
-body[data-econ-dark="true"] .reading-scope{background:#1c3641}
-body[data-econ-dark="true"] #s2 .formula{background:linear-gradient(110deg,#1b3047,#292844)}
-body[data-econ-dark="true"] #s5 ol li{background:#2c303c;border-color:#50515c;color:#d4dfe9}
-body[data-econ-dark="true"] #s5 ol li::before{background:#594535;color:#f2d1ad}
-body[data-econ-dark="true"] .exercise-card{background:#1e3045;border-color:#3b536b;color:#d9e8f5}
-body[data-econ-dark="true"] .exercise-card details.exercise-answer{background:#192c3c;border-color:#3f6064}
-body[data-econ-dark="true"] .exercise-card details.exercise-answer p{color:#d7e8f3}
-body[data-econ-dark="true"] .lesson-progress-panel{background:#203447;border-color:#37556c}
-body[data-econ-dark="true"] .lesson-progress-title,body[data-econ-dark="true"] .lesson-progress-title strong{color:#d7eaf6}
-body[data-econ-dark="true"] .lesson-progress-track{background:#3b5065}
-@media(max-width:900px){.lesson-hero{gap:20px;padding:32px}.lesson-hero h1{font-size:36px}.hero-art{padding:16px}}
-@media(max-width:720px){.lesson-hero{grid-template-columns:1fr;gap:22px}.hero-art{max-width:480px;width:100%}.lesson-facts{grid-template-columns:1fr;gap:9px}.lesson-fact{padding:11px 14px}.lesson-fact-icon{height:36px;flex-basis:36px}.lesson-nav{position:static;justify-content:flex-start}.exercise-grid{grid-template-columns:1fr}section.paper{padding:25px 22px}.lesson-progress-panel{padding:16px}}
-@media(max-width:460px){.lesson-hero{padding:27px 20px}.lesson-hero h1{font-size:31px}.hero-art svg{max-height:220px}.lesson-fact{gap:10px}section.paper{padding:21px 17px}.lesson-nav{margin:14px 0 20px}.reading-scope{font-size:11px;padding:10px}}
-@media print{.lesson-hero,.lesson-fact,.lesson-nav,.exercise-card,.lesson-progress-panel{background:white!important;box-shadow:none!important;color:black!important}.lesson-nav,.hero-art{display:none!important}.exercise-answer{display:block!important}.exercise-answer>summary{display:none}.exercise-answer>p{display:block!important}.lesson-facts{break-inside:avoid}}
-
-</style><script defer src="../math-typography.js?v=20261104d"></script></head><body>
-<header><a href="../course-archive.html">← 历史课程目录</a><a href="../v2/">36模块强化路径</a><a href="../archive/2026-10-27/">旧版课程档案</a></header>
-<main><div class="hero lesson-hero"><div class="hero-copy"><p class="lesson-eyebrow">ECONOMETRICS · CHAPTER 02 · APPLIED LAB</p><div class="hero-badges"><span class="badge">已授课</span><span class="badge">2026-10-29</span></div>
-<h1>第2章·第15节｜工资影响因素综合实操</h1>
-<p class="meta">全课程第22课 / 共120课 · 10—15分钟 · NLSW88真实公开教学数据 · Stata与Python</p>
-<p>原120课编号与标题保持不变。本页为正式聊天授课后的七模块完整讲义；<a href="../archive/2026-10-27/lessons/02-15.html">查看原网页历史档案</a>。</p></div><div class="hero-art" aria-hidden="true">
-<div class="hero-art-header"><span>MODEL WORKFLOW</span><span>OLS · HC1</span></div>
-<svg viewBox="0 0 360 235" xmlns="http://www.w3.org/2000/svg">
-<defs><linearGradient id="lesson22flow" x1="0" x2="1"><stop stop-color="#63d4c0"/><stop offset="1" stop-color="#c4c8ff"/></linearGradient></defs>
-<g stroke="#ffffff25" stroke-width="1"><path d="M0 27H360M0 73H360M0 119H360M0 165H360M0 211H360M39 0V235M110 0V235M181 0V235M252 0V235M323 0V235"/></g>
-<g fill="#ffffff1a" stroke="#ffffff60"><rect x="10" y="28" width="126" height="159" rx="17"/><rect x="158" y="44" width="183" height="65" rx="15"/><rect x="158" y="127" width="183" height="60" rx="15"/></g>
-<g fill="#c8e6e8" font-family="system-ui,sans-serif" font-size="10" font-weight="650" letter-spacing="1"><text x="24" y="51">VARIABLES</text><text x="173" y="65">MODEL</text><text x="173" y="147">INFERENCE</text></g>
-<g font-family="system-ui,sans-serif" fill="#f1fbff" font-size="14" font-weight="650"><text x="24" y="82">grade</text><text x="24" y="113">ttl_exp</text><text x="24" y="144">tenure</text><text x="24" y="174">union · race</text><text x="173" y="91" font-size="22">ln(wage) ~ X</text><text x="173" y="174" font-size="21">HC1 / Wald</text></g>
-<path d="M138 105H155M148 98L155 105L148 112" stroke="url(#lesson22flow)" stroke-width="3" stroke-linecap="round" fill="none"/>
-<path d="M247 112V124M241 119L247 125L253 119" stroke="url(#lesson22flow)" stroke-width="2.8" stroke-linecap="round" fill="none"/>
-<circle cx="333" cy="28" r="4" fill="#7fe7d3"/><path d="M10 201H350" stroke="#ffffff35" stroke-width="1.2"/>
-<text x="180" y="221" text-anchor="middle" fill="#d2e9ef" font-size="10" font-family="system-ui,sans-serif">同一样本 · 双软件 · 可复现教学</text>
-</svg>
-<p class="hero-art-footer">分析流程示意，不表示真实回归结果</p>
-</div></div>
-
-<div class="lesson-facts" aria-label="课程概览">
-  <div class="lesson-fact"><span class="lesson-fact-icon" aria-hidden="true">01</span><div><small>研究数据</small><b>NLSW88 · 公开教学数据</b></div></div>
-  <div class="lesson-fact"><span class="lesson-fact-icon" aria-hidden="true">02</span><div><small>本课方法</small><b>OLS · HC1 · 联合检验</b></div></div>
-  <div class="lesson-fact"><span class="lesson-fact-icon" aria-hidden="true">03</span><div><small>实操环境</small><b>Stata + Python</b></div></div>
-</div>
-<nav class="lesson-nav" aria-label="七模块快速导航"><a href="#s1">1 · 通俗理解</a><a href="#s2">2 · 核心理论与公式</a><a href="#s3">3 · 实证案例与数据</a><a href="#s4">4 · Stata与Python实现</a><a href="#s5">5 · 初学者避坑</a><a href="#s6">6 · 今日练习</a><a href="#s7">7 · 学习进度</a></nav>
-<p class="reading-scope">2026-10-29 · 全课程第22课 / 共120课 · 10—15分钟 · 真实公开教学数据 · Stata/Python双软件</p>
-<section class="paper" id="s1" data-note="MODULE 01 / 07"><h2>一、通俗理解</h2>
-<p>为什么同样工作一小时，不同劳动者的工资会不同？教育年限、累计工作经验、当前岗位任职年限，以及工会身份、婚姻状态等，都可能与工资有关。但这些变量往往彼此相关：教育较多者的职业经历可能不同，工会成员也可能集中在特定行业。因此，仅把工资对教育做一元回归，与同时控制其他可观测特征的多元回归，回答的不是完全相同的问题。</p>
-<p>本课把前14节知识合并成一次完整实操：明确研究问题，筛选样本，定义变量，估计两个OLS模型，使用稳健标准误，并解释系数、置信区间和联合检验。这里研究的是<strong>条件统计关联</strong>，不是教育、工会或婚姻对工资的因果效应。</p>
-</section>
-<section class="paper" id="s2" data-note="MODULE 02 / 07"><h2>二、核心理论与公式</h2>
-<p>设 \(wage_i\) 为正的小时工资，\(grade_i\) 为已完成教育年级，\(ttl\_exp_i\) 为累计工作经验年数，\(tenure_i\) 为现岗位任职年数，\(union_i\) 和 \(married_i\) 为0/1变量；\(D_{2i},D_{3i}\) 表示种族类别2和3，类别1作为参照组。完整模型为：</p>
-<div class="formula">\begin{equation}
-\ln(wage_i)=\beta_0+\beta_1grade_i+\beta_2ttl\_exp_i+\beta_3tenure_i+\gamma_1union_i+\gamma_2married_i+\delta_2D_{2i}+\delta_3D_{3i}+u_i.
-\end{equation}</div>
-<p>在其他解释变量保持不变时，\(\beta_1\) 是教育年级增加一单位对应的<strong>条件平均对数工资差</strong>；对应条件几何平均工资的精确百分比差为：</p>
-<div class="formula">\begin{equation}
-100\bigl(e^{\beta_1}-1\bigr)\%,\qquad \text{当 }|\beta_1|\text{ 较小时近似为 }100\beta_1\%.
-\end{equation}</div>
-<p>OLS需设计矩阵满列秩；若要把系数解释为结构性因果效应，还需有可信的外生性和识别论证。HC1稳健协方差针对异方差下的渐近推断，并不修复内生性；在独立抽样及适当矩条件下使用更为合理。</p>
-</section>
-<section class="paper" id="s3" data-note="MODULE 03 / 07"><h2>三、实证案例与数据</h2>
-<p>使用Stata官方教学数据 <strong>NLSW88（1988年美国青年女性纵向调查摘录）</strong>，原始文件有2,246条记录、17个变量。数据是经处理的调查摘录，Stata提醒其示例数据可能为教学目的修改，<strong>不应据此作现实政策推断</strong>。本课只保留 \(wage&gt;0\) 且 \(grade\)、\(ttl\_exp\)、\(tenure\)、\(union\)、\(married\)、\(race\) 均非缺失的观测。最终样本量由代码实际输出，不预填数值。</p>
-<p>数据文件：<a href="https://www.stata-press.com/data/r19/nlsw88.dta" rel="noopener noreferrer">Stata Press NLSW88</a>；<a href="https://www.stata-press.com/data/r19/r.html" rel="noopener noreferrer">官方示例数据说明</a>。两个软件读取同一网址，避免因版本或缺失值处理不同导致样本不一致。</p>
-</section>
-<figure class="diagram"><svg viewBox="0 0 860 136" role="img" aria-label="实证分析流程：完整样本、对数工资、两种OLS模型、HC1稳健推断、解释边界"><title>工资影响因素综合实操工作流</title><g fill="#173e49" font-size="17" text-anchor="middle"><rect x="8" y="25" width="146" height="68" rx="12" fill="#e5f1ef"/><rect x="183" y="25" width="146" height="68" rx="12" fill="#e5f1ef"/><rect x="358" y="25" width="146" height="68" rx="12" fill="#e5f1ef"/><rect x="533" y="25" width="146" height="68" rx="12" fill="#e5f1ef"/><rect x="708" y="25" width="146" height="68" rx="12" fill="#e5f1ef"/><text x="81" y="53">完整样本</text><text x="81" y="76" font-size="14">wage &gt; 0</text><text x="256" y="53">对数变换</text><text x="256" y="76" font-size="14">ln(wage)</text><text x="431" y="53">两个OLS</text><text x="431" y="76" font-size="14">相同样本</text><text x="606" y="53">HC1稳健推断</text><text x="606" y="76" font-size="14">SE / CI / Wald</text><text x="781" y="53">解释边界</text><text x="781" y="76" font-size="14">关联 ≠ 因果</text></g><g stroke="#b58b42" stroke-width="3" fill="none"><path d="M157 59h23m-8 -6 8 6 -8 6M332 59h23m-8 -6 8 6 -8 6M507 59h23m-8 -6 8 6 -8 6M682 59h23m-8 -6 8 6 -8 6"/></g></svg><figcaption>教学流程示意图，不是估计结果。</figcaption></figure><section class="paper" id="s4" data-note="MODULE 04 / 07"><h2>四、Stata与Python实现</h2>
-<p>先在同一完整样本上估计 \(\ln(wage)\) 对 \(grade\) 的简单回归，再加入经验、任职年限、工会、婚姻与种族类别。Stata的 &lt;code&gt;vce(robust)&lt;/code&gt; 与Python的 &lt;code&gt;cov_type=&quot;HC1&quot;&lt;/code&gt; 在相同设计矩阵和样本下采用可比的HC1类标准误。比较教育系数、稳健标准误、置信区间与 \(R^2\)，再联合检验工会和婚姻两个系数是否为零。代码未经本次运行，以下不报告任何估计数值。</p>
-<details class="code-panel"><summary>Stata · 展开可复制代码</summary><button type="button" data-copy>复制代码</button><pre><code>version 17.0
-clear all
-set more off
-
-* 两种软件均读取同一版本的公开教学数据
-use &quot;https://www.stata-press.com/data/r19/nlsw88.dta&quot;, clear
-
-* 完整样本：工资严格为正，所有解释变量非缺失
-keep if wage &gt; 0 &amp; !missing(wage, grade, ttl_exp, tenure, union, married, race)
-gen double lnwage = ln(wage)
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第2章·第15节｜工资影响因素综合实操 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="教育系数下降，究竟换了人还是换了模型？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="02-15">
+<main><div class="hero lesson-hero"><h1>第2章·第15节｜工资影响因素综合实操</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>教育系数下降，究竟换了人还是换了模型？</h2>
+<p>同事先用教育解释工资，再加入工作经验、现职工龄、工会、婚姻和种族类别。他发现教育系数从 0.09482 降至 0.07368，于是把差额全部归因于新增控制变量。请先遮住系数，只看两列样本量。</p><p class="caption">实作准备　将 <a href="https://www.stata-press.com/data/r19/nlsw88.dta">nlsw88.dta</a> 保存到工作目录。先保存手头数据，在新会话中运行本节代码。</p></section>
+<section class="paper" id="s2"><h2>从数据到模型</h2>
+<h3>第一步，逐项查清谁进入了回归</h3>
+<p>使用 Stata Press 的<a href="https://www.stata-press.com/data/r19/nlsw88.dta">nlsw88.dta</a>。这是经整理的 1988 年美国女性调查教学摘录，共 2,246 人。此处只分析这份文件中的横截面关联。记录标识 idcode 唯一，小时工资 wage 均为正，因变量为其自然对数。</p>
+<div class="gridbox" tabindex="0" role="region" aria-label="数据表"><table><thead><tr><th>字段</th><th>在本题中的含义与处理</th><th>缺失人数</th></tr></thead><tbody><tr><td>grade</td><td>已完成教育年级，按相差一年解释</td><td>2</td></tr><tr><td>ttl_exp</td><td>累计工作经验，单位为年</td><td>0</td></tr><tr><td>tenure</td><td>现职工龄，单位为年</td><td>15</td></tr><tr><td>union</td><td>工会会员为 1，非会员为 0</td><td>368</td></tr><tr><td>married</td><td>已婚为 1，其余为 0</td><td>0</td></tr><tr><td>race</td><td>沿用文件的三个类别，以编码 1 为参照</td><td>0</td></tr></tbody></table></div>
+<p>只用工资和教育，有 2,244 人。进一步要求工会和工龄都有记录，不能直接再减 368 和 15，因为有 5 人两项都缺。去重后再少 378 人，完整记录为 1,866 人。将未记录的工会状态填成 0，会把“不了解”当成“非会员”。</p>
+<h3>被删掉的人与留下的人相似吗</h3>
+<p>原文件中，工会状态有记录者的平均小时工资约为 7.57 美元，缺失者约为 8.80 美元。这项差异值得追查问卷跳答和就业类型。单凭它不能断定偏差方向，也不能假设筛选无关紧要。</p>
+<p class="prompt"><strong>与前文对照</strong>　<a href="02-05.html">第2章第5节</a>只要求工资、教育、经验、工龄和年龄完整，故有 2,229 人。本节控制项改了，还要用工会等字段。不要直接把两处系数之差归给某一个变量。</p></section>
+<section class="paper" id="s3"><h2>在 Stata 中保留三列可以逐项核对的估计</h2>
+<p>先在教育可用的全部样本上跑简单回归，存作 basic。再固定完整样本，原样重跑一次，存作 short。最后才在这批人上增加控制项，存作 full。要看新增控制项与系数变化的关系，应比较最后两列。</p>
+<pre class="worked"><code class="language-stata">version 19
+use "nlsw88.dta", clear
+isid idcode
 count
-summarize wage grade ttl_exp tenure
+assert wage &gt; 0 &amp; !missing(wage)
+generate double ly = ln(wage)
+misstable summarize grade ttl_exp tenure union married race
+regress ly grade, vce(robust)
+estimates store basic
+keep if !missing(ly,grade,ttl_exp,tenure,union,married,race)
+count
 tabulate race
-
-* 两个模型都使用同一批样本，HC1类稳健标准误
-regress lnwage grade, vce(robust)
-estimates store m1
-regress lnwage grade ttl_exp tenure union married i.race, vce(robust)
-estimates store m2
-
-* 教育年限增加1年的条件对数工资关联
-display &quot;grade系数对应的精确百分比 = &quot; 100*(exp(_b[grade])-1)
-* 联合检验工会、婚姻两个系数为零
+regress ly grade, vce(robust)
+estimates store short
+regress ly grade ttl_exp tenure union married ib1.race, vce(robust)
+estimates store full
 test union married
-estimates table m1 m2, b(%9.4f) se(%9.4f)</code></pre></details>
-<details class="code-panel"><summary>Python · 展开可复制代码</summary><button type="button" data-copy>复制代码</button><pre><code>import numpy as np
+display 100*(exp(_b[grade])-1)
+estimates table basic short full, b(%8.5f) se(%8.5f) stats(N r2)</code></pre>
+<h3>暂停三次，检查运行中间结果</h3>
+<p><strong>第一次 count。</strong> 应有 2,246 行。isid 检查编号是否唯一且无缺失。断言同时检查工资为正且非缺失，因为在 Stata 中，数值缺失也会通过单独的“大于零”判断。</p>
+<p><strong>第二次 count。</strong> 应有 1,866 行。race 的三类人数分别是 1,346、496、24。ib1.race 选第一类为基准，实际入模两列。第三类记录较少，读它的系数时尤其要检查区间。</p>
+<p><strong>运行 test 后。</strong> 它使用最近估计的 full，检验工会和婚姻两项系数是否同时为零。若提前运行另一条回归，test 所指的模型就会改变。最后一行把三次保存的结果并排显示。</p>
+<p class="caption">这里代码基于 Stata 19。keep 只筛选当前内存中的数据，没有覆盖原文件。若只想复核结果，可直接跳至<a href="02-15.html">第2章第15节</a>。</p><h3>用 Python 独立复算，怎样保证比较公平？</h3><p>请从同一份原始文件重新读入。保留数值编码，再把 race 明确设为类别。工会、婚姻本身为 0 和 1，直接当指示列。公式默认含截距。运行前先核实当前目录中的文件名和<a href="02-15.html">第2章第15节</a>一致。</p>
+<pre class="worked"><code class="language-python">import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
-
-# 与Stata读取完全相同的公开教学数据版本
-url = &quot;https://www.stata-press.com/data/r19/nlsw88.dta&quot;
-df = pd.read_stata(url, convert_categoricals=False)
-cols = [&quot;wage&quot;, &quot;grade&quot;, &quot;ttl_exp&quot;, &quot;tenure&quot;, &quot;union&quot;, &quot;married&quot;, &quot;race&quot;]
-
-# 工资为正且所有建模变量非缺失：与Stata保持相同口径
-df = df.loc[df[&quot;wage&quot;] &gt; 0, cols].dropna().copy()
-df[&quot;lnwage&quot;] = np.log(df[&quot;wage&quot;])
-print(&quot;完整样本量：&quot;, len(df))
-print(df[[&quot;wage&quot;, &quot;grade&quot;, &quot;ttl_exp&quot;, &quot;tenure&quot;]].describe())
-
-# race=1为基准组；union、married为0/1变量
-m1 = smf.ols(&quot;lnwage ~ grade&quot;, data=df).fit(cov_type=&quot;HC1&quot;)
-m2 = smf.ols(
-    &quot;lnwage ~ grade + ttl_exp + tenure + union + married + &quot;
-    &quot;C(race, Treatment(reference=1))&quot;, data=df
-).fit(cov_type=&quot;HC1&quot;)
-
-for name, fit in [(&quot;单变量模型&quot;, m1), (&quot;多变量模型&quot;, m2)]:
-    print(&quot;\n&quot;, name, &quot;N=&quot;, int(fit.nobs))
-    print(fit.summary())
-    print(&quot;95%稳健置信区间：\n&quot;, fit.conf_int())
-
-print(&quot;grade精确百分比：&quot;, 100*(np.exp(m2.params[&quot;grade&quot;])-1))
-print(&quot;union、married联合Wald检验：&quot;, m2.f_test(&quot;union = 0, married = 0&quot;))</code></pre></details>
-<p>阅读输出时先核对两个模型的样本量是否一致，再区分“控制变量后系数变化”和“发现遗漏变量偏误”这两个不同判断。后者需要更强的模型与识别假设。</p>
-</section>
-<section class="paper" id="s5" data-note="MODULE 05 / 07"><h2>五、初学者避坑</h2>
-<ol><li><strong>样本选择</strong>：本数据仅涉及调查中的女性，并且分析只包括有正工资、关键变量完整的观测。不能推广到全部劳动者；就业选择与缺失机制也可能影响解释。</li><li><strong>系数解释</strong>：\(\ln(wage)\) 的系数不是工资金额变化。对二元变量也应使用 \(100(e^{\hat\gamma}-1)\%\) 解释条件几何平均工资的比例差；若解释算术平均工资，需要额外分布或再转换假设。</li><li><strong>推断与因果</strong>：HC1允许一定形式的异方差，但不能消除能力、家庭背景、行业选择等未观测混杂。显著性不等于经济重要性，\(R^2\) 较高也不等于识别成功。</li></ol>
-</section>
-<section class="paper" id="s6" data-note="MODULE 06 / 07"><h2>六、今日练习</h2>
-<div class="exercise-grid">
-<article class="exercise-card"><span class="exercise-type">CONCEPT · 概念题</span><p><strong>概念题</strong>：将 \(ttl\_exp\) 和 \(tenure\) 加入回归后，\(grade\) 的估计系数发生变化，是否足以证明原模型存在教育的因果偏误？</p><details class="exercise-answer"><summary>查看参考答案</summary><p><strong>答案</strong>：不足以。系数变化说明控制变量改变了条件比较；是否构成因果偏误还取决于这些变量的角色、外生性、选择机制与正确设定。工作经验甚至可能是教育影响工资的中介，控制后目标效应也会改变。</p></details></article>
-<article class="exercise-card"><span class="exercise-type">APPLICATION · 计算题</span><p><strong>计算题</strong>：假设某次回归得到教育系数 \(\hat\beta_1=0.08\)（纯假设，不是NLSW88结果），教育年级多一年对应的条件几何平均工资精确百分比差是多少？</p><details class="exercise-answer"><summary>查看参考答案</summary><p><strong>答案</strong>：\(100(e^{0.08}-1)\%\approx8.33\%\)；线性近似为8%，不应写成工资必然上涨8.33%。</p></details></article>
-</div>
-
-
-
-
-</section>
-<section class="paper" id="s7" data-note="MODULE 07 / 07"><h2>七、学习进度</h2>
-<div class="lesson-progress-panel"><div class="lesson-progress-title"><span>120天系统课程 · 已授课进度</span><strong>22 / 120</strong></div><div class="lesson-progress-track" role="progressbar" aria-label="正式聊天已授课进度" aria-valuemin="0" aria-valuemax="120" aria-valuenow="22"><span style="width:18.333333%"></span></div><small>已完成约 18.3% · 本课不计为新增授课</small></div>
-<p>本课：第2章·第15节《工资影响因素综合实操》，全课程第22课 / 共120课；2026-10-29正式聊天授课。第2章15节已全部讲授；原第2章第9节《虚拟变量》仍有私人Notion历史补档事项，不影响课次顺序。</p>
-<p>原纲下一课：<strong>第3章·第1节《内生性及其统计后果》</strong>（全课程第23课）。下一课将区分“控制后仍存在关联”与“满足识别假设后的因果估计”。</p>
-</section>
-<p class="paper"><strong>验证边界：</strong>本页数据来源与字段由公开文档核对，Stata/Python代码在本次更新中未实际运行，不报告估计数值。网页构建及部署状态另行验证。</p>
-<nav class="lesson-nav lesson-bottom-nav"><a href="02-14.html">← 第21课 多重共线性</a><a href="../course-archive.html">查看历史课程目录</a><a href="03-01.html">第23课 内生性及其统计后果 →</a></nav>
+d = pd.read_stata("nlsw88.dta", convert_categoricals=False)
+assert d.idcode.is_unique and d.wage.gt(0).all()
+d["ly"] = np.log(d["wage"].astype("float64"))
+cols = ["ly","grade","ttl_exp","tenure","union","married","race"]
+q = d.dropna(subset=["ly","grade"])
+h = d.dropna(subset=cols)
+assert (len(d),len(q),len(h)) == (2246,2244,1866)
+def fit(formula, frame):
+    m = smf.ols(formula, frame, missing="raise")
+    return m.fit(cov_type="HC1", use_t=True)
+m0 = fit("ly ~ grade", q)
+m1 = fit("ly ~ grade", h)
+rhs = "grade + ttl_exp + tenure + union + married + C(race)"
+m2 = fit("ly ~ " + rhs, h)
+for m in (m0, m1, m2):
+    print(m.nobs, m.params["grade"], m.bse["grade"])
+print(100 * np.expm1(m2.params["grade"]))
+print(100 * np.expm1(m2.conf_int().loc["grade"]))
+print(m2.f_test("union=0, married=0"))</code></pre>
+<h3>三处看似细小的设置</h3>
+<p><strong>取对数前转成双精度。</strong> 源文件用单精度保存 wage。先转成 float64，再计算对数，可以减少不同软件在中间运算中的舍入差异。转换无法恢复源文件已经舍掉的小数。</p>
+<p><strong>C(race) 与 ib1.race 对齐。</strong> 本文件的数值类别按 1、2、3 排列。若删去 C，程序会把编号当成连续数，强制第 1 到 2 类、第 2 到 3 类的拟合对数工资差相同。</p>
+<p><strong>HC1 和 use_t=True 各管一件事。</strong> 前者指定协方差估计，后者在区间和单项检验中使用 t 参考分布。expm1(x) 计算 exp(x) − 1，这里也分别换算了区间的两个端点。</p><h3>把教育系数的变化拆成两笔</h3><div class="gridbox" tabindex="0" role="region" aria-label="数据表"><table><thead><tr><th>核对项</th><th>① 可用样本</th><th>② 固定样本</th><th>③ 加入控制</th></tr></thead><tbody><tr><td>教育系数</td><td>0.09482</td><td>0.09275</td><td>0.07368</td></tr><tr><td>HC1 标准误</td><td>0.00421</td><td>0.00402</td><td>0.00405</td></tr><tr><td>几何均值相对差</td><td>9.95%</td><td>9.72%</td><td>7.65%</td></tr><tr><td>样本量</td><td>2,244</td><td>1,866</td><td>1,866</td></tr><tr><td>R²</td><td>0.1730</td><td>0.2114</td><td>0.3648</td></tr></tbody></table></div>
+<p class="caption">①② 仅含截距和教育。③ 再加入经验、现职工龄、工会、婚姻与两个类别指示项。Stata 和 Python 的结果在表列精度下一致。计算差额时使用未取整值。</p>
+<h3>先固定模型，再固定人</h3>
+<p>从①到②，同一条简单回归少了 378 人，教育系数下降约 0.00208。从②到③，仍是这 1,866 人，增加控制项后再降约 0.01906。两项相加为 0.02114。这一分解按给定顺序描述结果，不代表两个独立的因果效应。</p>
+<p>第③列的条件教育斜率为 0.07368，95% 区间为 0.06573 至 0.08163。把三个数分别取指数、减 1 并乘 100，得到几何均值相对差 7.65%，区间约为 6.79% 至 8.51%。把 0.07368 直接读成每小时多挣 0.07368 美元会弄错单位。</p>
+<h3>工会与婚姻需要一起留下吗</h3>
+<p>第③列中，工会系数约为 0.1563，婚姻系数约为 −0.0241。联合检验给出 F(2, 1858) = 26.82，p &lt; 0.001。拒绝两项同时为零，不能推出两项各自都显著。婚姻一项的 p 约为 0.251。是否控制它，还应依据研究目的与时间顺序。</p>
+<p>教育可能改变工作经历和岗位选择，家庭背景也可能同时影响教育与工资。完整记录又经过筛选。因此这里能报告的是样本内条件关联，不能向某位受访者承诺多读一年会带来相同涨薪。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 几何均值相对变化</h2>
+<p>假设其他变量固定，受教育年限多一年。比较负 0.08 和正 0.08 的换算结果，再判断直接乘 100 近似得如何。</p><div class="equation">\begin{equation}100[\exp(x)-1]\end{equation}</div><p class="caption">取 x 为教育系数。在这个演算中，x = 0.074 时，几何均值相对变化约为 7.68068 %。</p><div class="sweep" data-grid="[-0.1,0.001,174,[-9.5162581964,-9.4257291976,-9.3351096246,-9.2443993867,-9.1535983931,-9.0627065532,-8.9717237759,-8.8806499704,-8.7894850455,-8.6982289101,-8.6068814729,-8.5154426426,-8.4239123277,-8.3322904367,-8.240576878,-8.1487715599,-8.0568743905,-7.964885278,-7.8728041304,-7.7806308555,-7.6883653613,-7.5960075555,-7.5035573456,-7.4110146394,-7.3183793441,-7.2256513671,-7.1328306159,-7.0399169974,-6.9469104189,-6.8538107872,-6.7606180094,-6.6673319922,-6.5739526423,-6.4804798663,-6.3869135708,-6.2932536623,-6.1995000469,-6.1056526311,-6.0117113209,-5.9176760224,-5.8235466416,-5.7293230843,-5.6350052563,-5.5405930633,-5.446086411,-5.3514852047,-5.2567893498,-5.1619987518,-5.0671133157,-4.9721329468,-4.8770575499,-4.7818870301,-4.6866212922,-4.591260241,-4.4958037809,-4.4002518167,-4.3046042527,-4.2088609933,-4.1130219428,-4.0170870052,-3.9210560848,-3.8249290854,-3.7287059109,-3.6323864651,-3.5359706517,-3.4394583742,-3.3428495362,-3.2461440411,-3.1493417921,-3.0524426924,-2.9554466451,-2.8583535533,-2.7611633199,-2.6638758476,-2.5664910391,-2.4690087972,-2.3714290242,-2.2737516227,-2.1759764949,-2.0781035431,-1.9801326693,-1.8820637757,-1.7838967642,-1.6856315365,-1.5872679945,-1.4888060397,-1.3902455737,-1.291586498,-1.1928287138,-1.0939721225,-0.9950166251,-0.8959621227,-0.7968085163,-0.6975557067,-0.5982035946,-0.4987520807,-0.3992010656,-0.2995504497,-0.1998001333,-0.0999500167,0.0,0.1000500167,0.2002001334,0.3004504503,0.4008010677,0.5012520859,0.6018036054,0.7024557267,0.8032085504,0.9040621774,1.0050167084,1.1060722445,1.2072288866,1.308486736,1.4098458938,1.5113064616,1.6128685406,1.7145322325,1.816297639,1.9181648617,2.0201340027,2.1222051638,2.224378447,2.3266539547,2.4290317891,2.5315120524,2.6340948473,2.7367802763,2.8395684421,2.9424594475,3.0454533954,3.1485503887,3.2517505305,3.3550539241,3.4584606728,3.56197088,3.6655846491,3.7693020838,3.8731232878,3.977048365,4.0810774192,4.1852105545,4.2894478751,4.3937894851,4.4982354888,4.6027859909,4.7074410957,4.812200908,4.9170655324,5.022035074,5.1271096376,5.2322893283,5.3375742513,5.4429645119,5.5484602155,5.6540614675,5.7597683737,5.8655810396,5.971499571,6.077524074,6.1836546545,6.2898914187,6.3962344728,6.5026839231,6.6092398762,6.7159024384,6.8226717166,6.9295478175,7.0365308479,7.1436209148,7.2508181254,7.3581225868,7.4655344064,7.5730536915,7.6806805496,7.7884150885,7.8962574157,8.0042076393,8.112265867,8.220432207,8.3287067675,8.4370896567,8.545580983,8.6541808548,8.7628893809,8.8717066698,8.9806328305,9.0896679718,9.1988122028,9.3080656326,9.4174283705,9.5269005258,9.6364822081,9.7461735268,9.8559745917,9.9658855126,10.0759063994,10.1860373621,10.2962785109,10.4066299559,10.5170918076,10.6276641763,10.7383471728,10.8491409076,10.9600454916,11.0710610356,11.1821876507,11.2934254479,11.4047745386,11.5162350341,11.6278070459,11.7394906854,11.8512860645,11.9631932949,12.0752124884,12.1873437572,12.2995872133,12.4119429691,12.5244111367,12.6369918288,12.7496851579,12.8624912367,12.975410178,13.0884420947,13.2015870999,13.3148453067,13.4282168283,13.5417017781,13.6553002697,13.7690124166,13.8828383325,13.9967781312,14.1108319267,14.2249998331,14.3392819645,14.4536784351,14.5681893595,14.682814852,14.7975550274,14.9124100004,15.0273798857,15.1424647985,15.2576648537,15.3729801666,15.4884108525,15.6039570268,15.7196188051,15.835396303,15.9512896363,16.0672989209,16.1834242728,16.2996658082,16.4160236432,16.5324978943,16.6490886778,16.7657961105,16.882620309,16.9995613901,17.1166194708,17.2337946681,17.3510870992,17.4684968814,17.5860241321,17.7036689688,17.8214315093,17.9393118711,18.0573101723,18.1754265308,18.2936610648,18.4120138924,18.530485132,18.6490749022,18.7677833214,18.8866105084,19.005556582,19.1246216612,19.2438058651,19.3631093127,19.4825321235,19.6020744168,19.7217363122,19.8415179293,19.961419388,20.0814408081,20.2015823096,20.3218440128,20.4422260378,20.562728505,20.683351535,20.8040952483,20.9249597657,21.0459452081,21.1670516965,21.2882793519,21.4096282956,21.531098649,21.6526905334,21.7744040706,21.8962393822,22.01819659,22.140275816]]">
+<div class="sweephead"><label for="dial">教育系数 <b class="dx">0.074</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>几何均值相对变化</span><strong class="dy">7.6807</strong> %</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="几何均值相对变化随教育系数变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="300" value="174" step="1">
+<div class="ticks"><span>-0.1</span><span>拖动或使用方向键</span><span>0.2</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“教育系数”的一个取值，核对两种软件算出的几何均值相对变化。</p><h3>Stata</h3><pre><code class="language-stata">local x = 0.074
+display 100*(exp((`x'))-1)</code></pre><h3>Python</h3><pre><code class="language-python">from math import exp
+x = 0.074
+y = 100*(exp(x)-1)
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>为什么分母自由度为 1,858？若把 race 当作一列连续变量，自由度和模型施加的限制分别有什么变化？</p><details class="solution"><summary>查看答案与推理</summary><p>按实际独立列数扣除自由度　完整模型有截距 1 列、教育 1 列、经验和工龄 2 列、工会和婚姻 2 列、类别指示项 2 列，共 8 列。1,866 − 8 = 1,858。改用连续编号时少估一个参数，自由度变成 1,859，但强行要求类别 1 到 2 与类别 2 到 3 的拟合对数工资差相同。</p></details><h3 id="project">章末应用 · 续保短信的系数，为什么从负变正？</h3><p>回到第一章的 200 份到期保单。每人一份，所有客户均收到必要通知。业务员在到期前 7 天决定是否加发一条短信，观察每位客户到期后 30 天内有没有续保。现在请把运营部门的分组表改写成回归。</p>
+<div class="gridbox" tabindex="0" role="region" aria-label="数据表"><table><thead><tr><th>客户类型</th><th>未加发人数</th><th>其中续保</th><th>加发人数</th><th>其中续保</th></tr></thead><tbody><tr><td>新客户</td><td>20</td><td>10</td><td>80</td><td>48</td></tr><tr><td>老客户</td><td>80</td><td>64</td><td>20</td><td>18</td></tr><tr><td>合计</td><td>100</td><td>74</td><td>100</td><td>66</td></tr></tbody></table></div>
+<p class="caption">第一章的固定构造数据，无真实客户信息。新客户首次面临续保。以下用 Y 表示续保、S 表示加发、O 表示老客户，条件满足取 1，否则取 0。计算时以加发组减未加发组。</p>
+<h3>任务一　先写出三个模型</h3>
+<p>只用 S 拟合 Y，截距和斜率各是多少？再加入 O，看看可否用两个平行的变化把四格续保率都准确写出来。最后增加 S 与 O 的乘积，写出老客户中加发组与未加发组的拟合续保率之差。</p>
+<div class="equation">\begin{equation}\widehat Y  = a + bS + cO + dSO\end{equation}</div>
+<p>结果只有 0 和 1，为什么每组的平均值就是续保率？试把两种客户各自的续保率写在纸上，再把 S、O 的四种组合逐一代入，解出 a、b、c、d。</p>
+<h3>任务二　解释符号反转</h3>
+<p>把老客户指标 O 当作因变量，用 S 做一次一元回归。它的斜率是多少？能否用<a href="02-06.html">第2章第6节</a>的分解式，在不重算总体续保人数的情况下，从调整后的短信系数推出原始系数？</p>
+<h3>任务三　向负责人解释下一步</h3>
+<p>负责人希望你据此预测“下月给一百人加发，能多续保多少份”。如果业务员知道谁曾表达退保意向，数据表里却没记录，你会怎样回复？再设计一种只改变额外短信、保留必要通知的比较办法。</p>
+<p class="prompt"><strong>先写后看</strong>　记下各模型中的短信系数或系数组合，并附上单位。完成后再展开案例解析。</p><details class="solution"><summary>案例解析 · 同一批客户，三个模型各自比较了谁？</summary><p>一个组里有多少人续保，组内的 1 加起来就是多少。除以总人数，均值自然是续保率。以 0/1 结果做线性回归，称为线性概率模型。这里用四格样本均值就能解出全部系数。</p>
+<div class="gridbox" tabindex="0" role="region" aria-label="数据表"><table><thead><tr><th>客户类型</th><th>未加发 S = 0</th><th>加发 S = 1</th><th>加发减未加发</th></tr></thead><tbody><tr><td>新客户 O = 0</td><td>10 / 20 = 0.50</td><td>48 / 80 = 0.60</td><td>+10 个百分点</td></tr><tr><td>老客户 O = 1</td><td>64 / 80 = 0.80</td><td>18 / 20 = 0.90</td><td>+10 个百分点</td></tr><tr><td>按各组原构成合并</td><td>74 / 100 = 0.74</td><td>66 / 100 = 0.66</td><td>−8 个百分点</td></tr></tbody></table></div>
+<h3>从四个格子还原系数</h3>
+<p>一元模型是 Ŷ = 0.74 − 0.08S。加入客户类型后，拟合式变成 Ŷ = 0.50 + 0.10S + 0.30O。再放入交互项，新客户的差为 b = 0.10，老客户的差为 b + d = 0.10。两者相减，d = 0。这里四个组均值都拟合准确，组内个人仍有残差。</p>
+<p>加发组只有 20% 是老客户，未加发组却有 80%。因此 O 对 S 的回归斜率为 −0.60。在加发状态相同的客户中，老客户的续保率高出 30 个百分点，构成变化就带来负 18 个百分点。</p>
+<p class="derive">$$-0.08 = 0.10 + 0.30 \times  (-0.60)$$</p>
+<h3>先看估计精度，再谈决策</h3>
+<p>把表格展开成 200 行，按独立观测演算，含交互项的 d 估计为零，但 HC1 标准误约为 0.150，95% 区间约为 −29.55 至 29.55 个百分点。点估计相同，不足以断定两类客户的真实反应相同。</p>
+<p>可以向负责人报告，两个客户组内都观察到 10 个百分点的正差，但退保意向可能同时影响短信分配和续保。下月可在同一客户类型内随机分配额外短信，保留全部必要通知，按最初分组比较相同观察期的续保率。在取得这种证据前，不能承诺每百人多续保 10 份。</p>
+<p class="caption">本题只比较实际出现的四组。将线性概率模型用于其他连续变量时，需留意预测可能超出 0 至 1。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p><a href="https://www.stata.com/manuals/rtest.pdf">Stata · 联合检验</a></p><p>相关专题　<a href="../v2/modules/M13.html">M13 · 遗漏变量、测量误差与联立性</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-02.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/02-15.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/02-15.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="02-14.html">← 多重共线性</a><a href="03-01.html">内生性及其统计后果 →</a></nav></section>
 </main></body></html>

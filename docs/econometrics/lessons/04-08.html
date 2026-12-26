@@ -1,39 +1,40 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="course-revision" content="2026-10-27-v2"><meta name="course-status" content="taught"><title>第4章·第8节｜多期DID</title><link rel="stylesheet" href="../v2/course.css"><script defer src="../v2/course.js"></script><script defer src="../math-typography.js?v=20261104d"></script></head><body><header><a href="../">← 计量经济学120天课程</a><a href="../v2/">36模块新主线</a></header><main><div class="hero"><span class="badge">已授课</span><h1>第4章·第8节｜多期DID</h1><p class="meta">原全课程第45课 / 120 · 原日期：无可核实日期 · 本次实质修订2026-10-27</p><p>本页现采用M29 交错处理与组别时间ATT核心讲义，保留原网址、编号及标题。<a href="../archive/2026-10-27/lessons/04-08.html">阅读修订前原稿</a>。</p></div><section class="paper" id="s1"><div class="concept-primer" data-concept-primer="2026-10-28"><h3>先把概念讲清楚，再读公式</h3><p>本课可分两次学习：先读以下解释和例子；能说清含义后，再读原理与公式，代码可以第三次再做。暂时看不懂公式，不必跳过概念直接复制命令。</p><h4>队列与交错处理</h4><p>队列是首次接受处理时间相同的一组单位；交错处理指不同队列在不同时间开始处理。</p><p class="concept-example"><strong>具体例子：</strong>甲市2020年、乙市2022年实施政策，甲市到2022年已受处理，不能无条件当乙市未处理反事实。</p><h4>处理效应</h4><p>比较潜在结果Y(1)与Y(0)的差。ATE平均全体，ATT平均实际处理者，LATE平均特定工具影响的依从者。</p><p class="concept-example"><strong>具体例子：</strong>培训可能对自愿报名者更有效，所以ATT不必等于ATE。不能仅因都叫“平均效应”就互换。</p><h4>平行趋势</h4><p>若没有处理，处理组和对照组的平均结果变化应可比较。它不是要求政策前水平相同。</p><p class="concept-example"><strong>具体例子：</strong>处理组8到13，对照组6到8，DID为(13−8)−(8−6)=3；若处理组本来就涨得更快，该3不能直接归于政策。</p><details><summary>符号查阅（不要求一次学完）</summary><p>n表示样本量，i给观测编号；Σ表示对观测加总，E[·]表示总体期望，竖线“|”表示给定条件。β、θ通常是未知总体参数，b、带帽符号通常是样本估计。撇号′表示矩阵转置，⁻¹表示逆矩阵，√n表示样本量的平方根；→p与→d分别表示概率收敛和依分布收敛，不能当作普通等号。</p></details><p><a href="../v2/concepts.html">打开基础概念讲解册</a>，可查其他术语。<a href="../v2/concepts.html#c55">队列与交错处理</a>　<a href="../v2/concepts.html#c26">处理效应</a>　<a href="../v2/concepts.html#c53">平行趋势</a>　</p><p><strong>读下面正文时：</strong>先找“研究什么量”，再找“需要什么前提”，最后看“怎样计算”。公式表达的是前面文字的关系；软件命令不能替代这些前提。</p></div><h2>1 · 核心问题与推导</h2><p>不同时间实施政策时，TWFE可能用已处理队列作其他队列的对照。效应随队列或暴露时间异质时，比较会污染目标，甚至出现负隐含权重。组别时间方法先定义ATT(g,t)，以从未处理或尚未处理者为对照，估计单元后透明聚合。本课实验用从未处理组与g−1基期构造简单组别时间差分，帮助理解目标量；它不等于完整CS-DID的双重稳健估计和影响函数推断。</p></section><section class="paper" id="s2"><h2>2 · 公式与统计前提</h2><div class="formula">\begin{equation}
-\mathrm{ATT}(g,t)=\mathbb E[Y_t-Y_{g-1}\mid G=g]-\mathbb E[Y_t-Y_{g-1}\mid G=\infty]
-\end{equation}</div><p>尚未处理对照要排除预期窗口；不同聚合权重对应不同目标，不能无说明地混用。</p></section><section class="paper" id="s3"><h2>3 · 图示与研究含义</h2><div class="diagram"><svg viewBox="0 0 680 100" role="img" aria-label="从识别到推断的学习路径"><title>识别先于估计，推断依赖统计条件</title><g fill="#173e49" font-size="20"><text x="20" y="55">目标量</text><text x="160" y="55">识别假设</text><text x="335" y="55">估计/优化</text><text x="520" y="55">方差与检验</text></g><path d="M95 50H145M255 50H320M445 50H505" stroke="#b98c3b" stroke-width="3"/></svg></div><p>图为概念示意；数值结论以运行代码和明确的数据来源为准。</p></section><section class="paper" id="s4"><h2>4 · 可复现实验：Stata与Python</h2><p>数据性质：固定种子的随机教学模拟，非真实研究数据。两种软件随机流不同，不要求逐行结果相同。Python已运行状态见<a href="../v2/validation.json">核验记录</a>；Stata尚未运行验证。</p><details><summary>Python · 展开代码</summary><p><a download href="../v2/labs/staggered.py">下载完整脚本</a></p><button type="button" data-copy>复制代码</button><pre><code># Teaching experiment, synthetic data unless explicitly stated. Seed 20261027.
-import numpy as np
-rng=np.random.default_rng(20261027);N=900;T=9
-cohort=np.repeat([3,5,99],N//3);a=rng.normal(size=N)
-y=np.zeros((N,T))
-for t in range(T):y[:,t]=a+.3*t+np.where(t&gt;=cohort,1+.4*(t-cohort),0)+rng.normal(size=N)
-rows=[]
-for g in [3,5]:
-    for t in range(g,T):
-        delta=y[:,t]-y[:,g-1]
-        att=delta[cohort==g].mean()-delta[cohort==99].mean()
-        rows.append((g,t,att,1+.4*(t-g)));print(&#x27;g,t,ATT,true&#x27;,rows[-1])
-print(&#x27;Never-treated control, no covariates. Educational ATT(g,t), not full CS-DID inference.&#x27;)
-</code></pre></details><details><summary>Stata · 展开代码</summary><p><a download href="../v2/labs/staggered.do">下载完整脚本</a></p><button type="button" data-copy>复制代码</button><pre><code>version 17.0
-clear all
-set more off
-set seed 20261027
-* Synthetic teaching data. Stata and NumPy RNG streams differ.
-set obs 900
-gen long id=_n
-gen int g=cond(id&lt;=300,3,cond(id&lt;=600,5,99))
-gen double a=rnormal()
-expand 9
-bysort id: gen long t=_n-1
-gen double y=a+.3*t+cond(t&gt;=g,1+.4*(t-g),0)+rnormal()
-xtset id t
-foreach cohort in 3 5 {
-    local base=`cohort&#x27;-1
-    by id: egen double ybase=max(cond(t==`base&#x27;,y,.))
-    gen double change=y-ybase
-    forvalues period=`cohort&#x27;/8 {
-        regress change i.g if t==`period&#x27; &amp; (g==`cohort&#x27; | g==99), vce(robust)
-    }
-    drop ybase change
-}
-* Simple ATT(g,t) with never-treated controls, not full CS-DID inference.
-</code></pre></details></section><section class="paper" id="s5"><h2>5 · 专属练习与参考答案</h2><p>为什么早处理者可能不是晚处理者的合适对照？</p><details><summary>展开答案与依据</summary><p>其变化已包含自身处理效应与动态调整，不能代表无处理趋势。</p></details></section><section class="paper" id="s6"><h2>6 · 学习验收</h2><p>独立解释本模块公式中的随机对象、目标量与关键条件；运行实验，改变一个前提并说明结果为何改变。只阅读或运行命令不等于掌握。</p><label><input type="checkbox" data-module-check="M29"> 已完成 M29 的推导、实验与练习</label></section><section class="paper" id="s7"><h2>7 · 原120课映射与资料</h2><p>原课编号、标题与历史授课日期保留。下列为主题映射，合并模块并不表示每节旧课均已独立重写。</p><a class="maplink" href="../v2/../lessons/04-08.html">原课 04-08</a><a class="maplink" href="../v2/../lessons/05-05.html">原课 05-05</a><a class="maplink" href="../v2/../lessons/05-06.html">原课 05-06</a><a class="maplink" href="../v2/../lessons/07-05.html">原课 07-05</a><p><a href="../v2/review.html">评审回应与修订范围</a> · <a href="../v2/mapping.html">完整120课映射</a> · <a href="../v2/sources.html">原始文献与软件文档</a></p></section></main><script defer src="../study-progress.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第4章·第8节｜多期DID · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="分批上线时，先上线的地区还能当对照吗？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="04-08">
+<main><div class="hero lesson-hero"><h1>第4章·第8节｜多期DID</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>分批上线时，先上线的地区还能当对照吗？</h2>
+<p>甲地先上线，乙地一年后跟进，丙地始终采用旧流程。若甲地的提速作用还在扩大，用甲地替乙地描述“没有上线会怎样”，会把哪一段变化也减掉？把三个地区放进同一张表就能看到。</p><p class="caption">本节用构造情境演算。数字用于展示比较方法。</p><h3>按首次上线时间分组</h3><p>构造下表，数值是每期平均结案天数。设没有新流程时，三个地区每年都因公共系统改造而缩短一天。甲在第 1 年首次处理，乙在第 2 年首次处理。上线后持续使用，不发生退出。</p>
+<div class="gridbox" tabindex="0" role="region" aria-label="数据表"><table><thead><tr><th>地区</th><th>第 0 年</th><th>第 1 年</th><th>第 2 年</th></tr></thead><tbody><tr><td>甲，早上线</td><td>20</td><td>17</td><td>13</td></tr><tr><td>乙，晚上线</td><td>16</td><td>15</td><td>12</td></tr><tr><td>丙，始终未上</td><td>14</td><td>13</td><td>12</td></tr></tbody></table></div>
+<p>甲在第 1 年从 20 降到 17，丙从 14 降到 13，首年作用为 −3 − (−1) = −2。甲到第 2 年相对第 0 年少 7 天，丙少 2 天，累计至该时点的水平差为 −5 天。乙在上线首年与丙比较则是 −3 − (−1) = −2 天。</p></section>
+<section class="paper" id="s2"><h2>同一个乙地，换对照就能翻转符号</h2>
+<p>若把甲当成乙在第 1 到第 2 年的对照，甲又快了 4 天。乙只快 3 天。两者相减得到 +1 天，看起来乙反而变慢。问题在于甲的 −4 天中，除了共同进步 −1 天，还有处理效应从 −2 加深到 −5 的额外 −3 天。</p>
+<p class="identity">用已处理组作对照的差分 = 乙的首期作用 − 甲的作用变化 = −2 − (−3) = 1</p>
+<p>简单的双向固定效应回归在分批实施时可能混入这样的比较。当作用因组别或处理时长而变，一项总系数就很难对应想要的平均效应。</p></section>
+<section class="paper" id="s3"><h2>先估组别和时期，再决定怎么合并</h2>
+<p>用 ATT(g,t) 表示首次在 g 期处理的一组，在 t 期的平均处理效应。给每个格子标明基期及当时仍未处理、且未提前反应的可比对象。每次比较都需要相应的平行趋势和共同支持。后期若没有合适对照，应标为缺乏识别依据。</p>
+<p>甲、乙在第 2 年的作用分别为 −5、−2。按组等权得 −3.5 天。若目标人群中甲占 80%，则是 −4.4 天。若想比较上线第一年的体验，就应对齐两组各自首年，得到 −2 天。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 以早上线组为对照时的估计</h2>
+<p>乙地首期真实作用为负 2 天。若甲地已上线且作用仍在加深，以甲地作对照就会减去这段动态变化。横轴为甲地当期作用减去上期作用。</p><div class="equation">\begin{equation}\hat\tau=-2-x\end{equation}</div><p class="caption">取 x 为早上线地区的效应变化。在这个演算中，x = -3 时，以早上线组为对照时的估计约为 1 天。</p><div class="sweep" data-grid="[-6.0,0.5,6,[4.0,3.5,3.0,2.5,2.0,1.5,1.0,0.5,0.0,-0.5,-1.0,-1.5,-2.0,-2.5,-3.0,-3.5,-4.0,-4.5,-5.0]]">
+<div class="sweephead"><label for="dial">早上线地区的效应变化 <b class="dx">-3</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>以早上线组为对照时的估计</span><strong class="dy">1</strong> 天</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="以早上线组为对照时的估计随早上线地区的效应变化变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="18" value="6" step="1">
+<div class="ticks"><span>-6</span><span>拖动或使用方向键</span><span>3</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“早上线地区的效应变化”的一个取值，核对两种软件算出的以早上线组为对照时的估计。</p><h3>Stata</h3><pre><code class="language-stata">local x = -3
+display (-2)-(`x')</code></pre><h3>Python</h3><pre><code class="language-python">x = -3
+y = -2-x
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>若丙在第 2 年也上线，哪一个原来的比较还能保留？在没有其他地区或额外假设时，第 2 年为什么难以估计？</p><details class="solution"><summary>查看答案与推理</summary><p>若丙此前没有提前反应，甲在第 1 年与丙比较仍可保留，乙当时也未上线。第 2 年三地都已接受处理，缺少能直接提供未处理变化的组。把甲机械地改作对照会再次混入它自身的动态效果。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p><a href="https://arxiv.org/abs/1803.08807">双向固定效应与异质性</a> · <a href="https://arxiv.org/abs/1803.09015">多期 DID 的组别与时期效应</a></p><p>相关专题　<a href="../v2/modules/M29.html">M29 · 交错处理与组别时间ATT</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-04.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/04-08.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/04-08.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="04-07.html">← 平行趋势与事件研究</a><a href="04-09.html">断点回归（RDD） →</a></nav></section>
+</main></body></html>

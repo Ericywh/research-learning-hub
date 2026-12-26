@@ -1,35 +1,40 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="course-revision" content="2026-10-27-v2"><meta name="course-status" content="taught"><title>第6章·第4节｜平稳性与单位根</title><link rel="stylesheet" href="../v2/course.css"><script defer src="../v2/course.js"></script><script defer src="../math-typography.js?v=20261104d"></script></head><body><header><a href="../">← 计量经济学120天课程</a><a href="../v2/">36模块新主线</a></header><main><div class="hero"><span class="badge">已授课</span><h1>第6章·第4节｜平稳性与单位根</h1><p class="meta">原全课程第69课 / 120 · 原日期：无可核实日期 · 本次实质修订2026-10-27</p><p>本页现采用M33 单位根、协整与误差修正核心讲义，保留原网址、编号及标题。<a href="../archive/2026-10-27/lessons/06-04.html">阅读修订前原稿</a>。</p></div><section class="paper" id="s1"><div class="concept-primer" data-concept-primer="2026-10-28"><h3>先把概念讲清楚，再读公式</h3><p>本课可分两次学习：先读以下解释和例子；能说清含义后，再读原理与公式，代码可以第三次再做。暂时看不懂公式，不必跳过概念直接复制命令。</p><h4>平稳、单位根与协整</h4><p>平稳过程的分布特征不随时间任意漂移；随机游走常有单位根。协整指非平稳序列存在平稳线性组合。</p><p class="concept-example"><strong>具体例子：</strong>若x为随机游走而y=2x+平稳噪声，则y−2x可平稳；两个独立随机游走高R²不等于存在协整。</p><h4>抽样分布</h4><p>固定总体及抽样规则，反复抽取同样大小样本，每次计算估计量，所有可能结果形成的分布。</p><p class="concept-example"><strong>具体例子：</strong>把1000次样本均值画直方图，画的是均值的抽样分布，不是1000个人工资的分布。</p><h4>外生性</h4><p>解释变量与误差之间满足特定正交或条件均值限制。不同模型要求不同，不是“变量来自系统外面”的日常说法。</p><p class="concept-example"><strong>具体例子：</strong>若能力影响工资，又与教育相关，遗漏能力后E[u｜教育]可能不为零。仅换稳健SE不能解决。</p><details><summary>符号查阅（不要求一次学完）</summary><p>n表示样本量，i给观测编号；Σ表示对观测加总，E[·]表示总体期望，竖线“|”表示给定条件。β、θ通常是未知总体参数，b、带帽符号通常是样本估计。撇号′表示矩阵转置，⁻¹表示逆矩阵，√n表示样本量的平方根；→p与→d分别表示概率收敛和依分布收敛，不能当作普通等号。</p></details><p><a href="../v2/concepts.html">打开基础概念讲解册</a>，可查其他术语。<a href="../v2/concepts.html#c59">平稳、单位根与协整</a>　<a href="../v2/concepts.html#c17">抽样分布</a>　<a href="../v2/concepts.html#c9">外生性</a>　</p><p><strong>读下面正文时：</strong>先找“研究什么量”，再找“需要什么前提”，最后看“怎样计算”。公式表达的是前面文字的关系；软件命令不能替代这些前提。</p></div><h2>1 · 核心问题与推导</h2><p>随机游走冲击永久累积，两个独立随机游走也可能出现高R²和显著t值。ADF在适当确定项与滞后差分下检验单位根，常数、趋势设定影响临界值。协整要求多个非平稳序列存在平稳线性组合，单序列自回归不是协整检验。Engle–Granger残差检验使用专用分布，不能将估计残差直接套普通ADF临界值。协整下ECM将短期差分与滞后长期偏离连接起来。</p></section><section class="paper" id="s2"><h2>2 · 公式与统计前提</h2><div class="formula">\begin{equation}
-\Delta y_t=\alpha(y_{t-1}-\theta x_{t-1})+\sum_j\phi_j\Delta y_{t-j}+\sum_j\psi_j\Delta x_{t-j}+\varepsilon_t
-\end{equation}</div><p>不拒绝单位根可能源于低功效，结构突变和滞后选择会影响结果。HAC不能修复伪回归。</p></section><section class="paper" id="s3"><h2>3 · 图示与研究含义</h2><div class="diagram"><svg viewBox="0 0 680 100" role="img" aria-label="从识别到推断的学习路径"><title>识别先于估计，推断依赖统计条件</title><g fill="#173e49" font-size="20"><text x="20" y="55">目标量</text><text x="160" y="55">识别假设</text><text x="335" y="55">估计/优化</text><text x="520" y="55">方差与检验</text></g><path d="M95 50H145M255 50H320M445 50H505" stroke="#b98c3b" stroke-width="3"/></svg></div><p>图为概念示意；数值结论以运行代码和明确的数据来源为准。</p></section><section class="paper" id="s4"><h2>4 · 可复现实验：Stata与Python</h2><p>数据性质：固定种子的随机教学模拟，非真实研究数据。两种软件随机流不同，不要求逐行结果相同。Python已运行状态见<a href="../v2/validation.json">核验记录</a>；Stata尚未运行验证。</p><details><summary>Python · 展开代码</summary><p><a download href="../v2/labs/timeseries.py">下载完整脚本</a></p><button type="button" data-copy>复制代码</button><pre><code># Teaching experiment, synthetic data unless explicitly stated. Seed 20261027.
-import numpy as np
-from statsmodels.tsa.stattools import adfuller,coint
-import statsmodels.api as sm
-rng=np.random.default_rng(20261027);n=800
-x=rng.normal(size=n).cumsum();e=np.zeros(n)
-for t in range(1,n):e[t]=.5*e[t-1]+rng.normal()
-y=2*x+e
-print(&#x27;ADF x&#x27;,adfuller(x,regression=&#x27;c&#x27;,autolag=&#x27;AIC&#x27;)[:2])
-print(&#x27;EG cointegration&#x27;,coint(y,x,trend=&#x27;c&#x27;,autolag=&#x27;aic&#x27;)[:2])
-long=sm.OLS(y,sm.add_constant(x)).fit();ec=long.resid[:-1]
-fit=sm.OLS(np.diff(y),np.column_stack([np.ones(n-1),ec,np.diff(x)])).fit(cov_type=&#x27;HAC&#x27;,cov_kwds={&#x27;maxlags&#x27;:4})
-print(&#x27;ECM const, adjustment, short-run&#x27;,fit.params)
-</code></pre></details><details><summary>Stata · 展开代码</summary><p><a download href="../v2/labs/timeseries.do">下载完整脚本</a></p><button type="button" data-copy>复制代码</button><pre><code>version 17.0
-clear all
-set more off
-set seed 20261027
-* Synthetic teaching data. Stata and NumPy RNG streams differ.
-set obs 800
-gen long t=_n
-tsset t
-gen double x=rnormal()
-replace x=x[_n-1]+rnormal() if _n&gt;1
-gen double e=rnormal() in 1
-replace e=.5*e[_n-1]+rnormal() if _n&gt;1
-gen double y=2*x+e
-dfuller x, lags(4)
-regress y x
-predict double ec, residuals
-newey D.y L.ec D.x, lag(4)
-* Do NOT use ordinary dfuller ec critical values as an Engle-Granger test.
-* Python companion uses coint() with residual-based cointegration critical values.
-</code></pre></details></section><section class="paper" id="s5"><h2>5 · 专属练习与参考答案</h2><p>y、x均I(1)，y−2x为I(0)，说明什么？</p><details><summary>展开答案与依据</summary><p>以(1,−2)协整。ECM调整系数为负在适当稳定条件下表示长期偏离被向均衡修正。</p></details></section><section class="paper" id="s6"><h2>6 · 学习验收</h2><p>独立解释本模块公式中的随机对象、目标量与关键条件；运行实验，改变一个前提并说明结果为何改变。只阅读或运行命令不等于掌握。</p><label><input type="checkbox" data-module-check="M33"> 已完成 M33 的推导、实验与练习</label></section><section class="paper" id="s7"><h2>7 · 原120课映射与资料</h2><p>原课编号、标题与历史授课日期保留。下列为主题映射，合并模块并不表示每节旧课均已独立重写。</p><a class="maplink" href="../v2/../lessons/06-04.html">原课 06-04</a><a class="maplink" href="../v2/../lessons/06-05.html">原课 06-05</a><a class="maplink" href="../v2/../lessons/07-07.html">原课 07-07</a><p><a href="../v2/review.html">评审回应与修订范围</a> · <a href="../v2/mapping.html">完整120课映射</a> · <a href="../v2/sources.html">原始文献与软件文档</a></p></section></main><script defer src="../study-progress.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第6章·第4节｜平稳性与单位根 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="本月意外多出 10 件理赔，半年后还剩几件？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="06-04">
+<main><div class="hero lesson-hero"><h1>第6章·第4节｜平稳性与单位根</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>本月意外多出 10 件理赔，半年后还剩几件？</h2>
+<p>观察两条都在上升的月度理赔序列。一条随保单数量稳定增加，异常月份过后又回到原有趋势。另一条每次受到冲击都从新的水平继续走。两条线短期内可能很像，未来的预测区间却相差很大。</p><p class="caption">本节用构造情境演算。数字用于展示比较方法。</p><h3>先问冲击的影响会不会消退</h3><p>将月度理赔量扣除既定基准后记作 Xₜ。用一阶自回归模型，当前值等于上期值乘以 ρ，再加一个均值为零、与过去独立的同方差新冲击。先用构造参数看本期多出的 10 件在未来条件均值中还剩多少。</p>
+<p class="identity">Xₜ = ρXₜ₋₁ + uₜ，冲击在 h 期后的贡献 = 10 × ρʰ</p>
+<div class="gridbox" tabindex="0" role="region" aria-label="数据表"><table><thead><tr><th>ρ</th><th>一个月后</th><th>三个月后</th><th>六个月后</th></tr></thead><tbody><tr><td>0.5</td><td>5.00</td><td>1.25</td><td>0.16</td></tr><tr><td>0.9</td><td>9.00</td><td>7.29</td><td>5.31</td></tr><tr><td>1</td><td>10.00</td><td>10.00</td><td>10.00</td></tr></tbody></table></div>
+<p>弱平稳要求均值和有限方差不随日期改变，两期协方差只取决于相隔多久。当 ρ 的绝对值小于 1，且从平稳分布出发时，上式可以满足这些要求。若从任意固定值出发，还要区分初始过渡和长期状态。</p></section>
+<section class="paper" id="s2"><h2>为什么 1 是一道分界线</h2>
+<p>设新冲击方差为 4，平稳方差为 V。上期值与新冲击独立，取方差得 V = ρ²V + 4。代 ρ = 0.9 得 V ≈ 21.05。当 ρ = 1 时，这个方程不可能有有限解。从固定起点经过 t 期，累计 t 个冲击，方差增至 4t。这就是随机游走的单位根情形。</p>
+<p>如果只是每月固定多 2 件，扣掉确定性趋势后剩余部分可能平稳。若每次冲击都会永久改变水平，一阶差分才可能把随机游走变回平稳的增量。两种处理会改变后续系数的含义。</p></section>
+<section class="paper" id="s3"><h2>怎样读增广迪基–富勒检验</h2>
+<p>在原式两边减去上期值，得到 ΔXₜ = (ρ − 1)Xₜ₋₁ + uₜ。增广检验允许加入若干滞后差分以处理序列相关，并按研究背景决定常数与时间趋势。原假设为单位根，需使用相应的非标准临界值。</p>
+<p>短样本中，0.98 和 1 很难区分。未拒绝单位根时，还应检查口径断点、季节性、保单暴露量和滞后设置。保单翻倍本身就可能使件数上升，可以另看每千份保单的报案率。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 六个月后冲击贡献</h2>
+<p>设本月意外多出 10 件理赔，后续新冲击的条件均值为零。调节上个月偏离量传递到本月的系数。比较正负系数在六个月后的贡献，并思考换成奇数月会怎样。</p><div class="equation">\begin{equation}C_6=10\rho^6\end{equation}</div><p class="caption">取 x 为持续性系数。在这个演算中，x = 0.9 时，六个月后冲击贡献约为 5.31441 件。</p><div class="sweep" data-grid="[-1.0,0.05,38,[10.0,7.3509189062,5.31441,3.7714951562,2.62144,1.7797851562,1.17649,0.7541889063,0.46656,0.2768064063,0.15625,0.0830376563,0.04096,0.0183826562,0.00729,0.0024414062,0.00064,0.0001139062,1e-05,1.563e-07,0.0,1.563e-07,1e-05,0.0001139062,0.00064,0.0024414062,0.00729,0.0183826562,0.04096,0.0830376563,0.15625,0.2768064063,0.46656,0.7541889063,1.17649,1.7797851562,2.62144,3.7714951562,5.31441,7.3509189062,10.0]]">
+<div class="sweephead"><label for="dial">持续性系数 <b class="dx">0.9</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>六个月后冲击贡献</span><strong class="dy">5.3144</strong> 件</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="六个月后冲击贡献随持续性系数变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="40" value="38" step="1">
+<div class="ticks"><span>-1</span><span>拖动或使用方向键</span><span>1</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“持续性系数”的一个取值，核对两种软件算出的六个月后冲击贡献。</p><h3>Stata</h3><pre><code class="language-stata">local x = 0.9
+display 10*((`x')^6)</code></pre><h3>Python</h3><pre><code class="language-python">x = 0.9
+y = 10*x**6
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>若 ρ = −0.5，本月多出的 10 件到下月和再下一月各贡献多少？负号能说明不平稳吗？</p><details class="solution"><summary>查看答案与推理</summary><p>贡献分别为 −5 和 +2.5 件，符号交替而幅度递减。在其余条件不变时，决定冲击能否消退的是 ρ 的绝对值，负号本身不足以否定平稳。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p>相关专题　<a href="../v2/modules/M33.html">M33 · 单位根、协整与误差修正</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-06.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/06-04.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/06-04.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="06-03.html">← 动态面板与GMM</a><a href="06-05.html">协整与误差修正 →</a></nav></section>
+</main></body></html>

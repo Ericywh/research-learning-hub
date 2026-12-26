@@ -1,20 +1,39 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第7章·第4节｜聚类标准误 · DAY 78</title><meta name="description" content="聚类标准误：理论公式、数据、双软件代码和练习答案。"><style>body{margin:0;background:#f6f9fa;color:#243a49;font:16px/1.9 system-ui,"Noto Sans SC",sans-serif}main{max-width:1050px;margin:0 auto;padding:25px}.hero{background:linear-gradient(120deg,#173c50,#226d72);border-radius:16px;padding:33px;color:#fff}.hero h1,.hero p{color:#fff}.hero h1{font-size:clamp(24px,4vw,38px)}.badge{background:#e7f1d5;color:#29484b;border-radius:13px;padding:5px 10px;font-size:12px}.paper{background:#fff;border:1px solid #d9e6e9;border-radius:12px;padding:26px;margin:17px 0}.paper h2{color:#264957;font-size:21px}.equation{padding:15px;background:#f0f6f6;overflow:auto}details{border:1px solid #d0dfe2;border-radius:9px;margin:12px 0;overflow:hidden}summary{cursor:pointer;background:#ebf3f4;padding:12px}pre{overflow:auto;background:#173044;color:#f1f9fc;margin:0;padding:17px;line-height:1.6}pre code{white-space:pre;font:12px/1.7 monospace}a{color:#14717b}@media(max-width:600px){main{padding:12px}.paper,.hero{padding:20px}}</style><meta name="course-status" content="taught"><script defer src="../math-typography.js?v=20261104d"></script></head><body><aside class="archive-note" style="margin:20px auto;padding:18px;max-width:940px;background:#fff8e6;border-left:4px solid #b98c3b"><strong>本课保留原稿，尚未逐课实质重写。</strong><p>历史“已授课”为展示状态，不代表本次审校通过。旧文可能包含评审指出的占位代码或重复练习，请优先学习对应新模块：<a href="../v2/modules/M28.html">M28</a>　</p><a href="../archive/2026-10-27/lessons/07-04.html">未经修改的历史档案</a> · <a href="../v2/review.html">修订范围</a><p><a href="../v2/concepts.html">术语不熟悉？先读基础概念讲解册</a></p></aside><main><p><a href="../index.html">← 返回计量经济学120天课程目录</a></p><div class="hero"><small>DAY 78 / 120 · CHAPTER 7</small><h1>第7章·第4节｜聚类标准误</h1><span class="badge">已授课</span><p>七模块课程正文 · Stata + Python · 约10—15分钟</p></div><article><section class="paper" id="s1"><h2>一、通俗理解</h2><p>本节围绕<strong>聚类标准误</strong>这一核心问题展开。聚类标准误需要匹配误差相关与处理分配机制。聚类数量较少时，普通渐近推断可能误报显著性。</p><p>软件实操必须记录面板索引、估计样本、固定效应和误差相关。模型默认设置的差异可能让结果表看似冲突。理解方法时首先要区分总体参数、样本估计量和软件结果；一个模型能够运行，不代表研究问题已经被正确识别。读回归表前先确认观测单位、变量单位、比较对象与可观察证据。</p><p>直觉上问：这次比较改变了什么，哪些其他条件被控制，以及剩余不确定性来自抽样、设定还是无法观测的反事实？这些问题有助于防止只看显著性星号就作出超出证据范围的解释。</p></section>
-<section class="paper" id="s2"><h2>二、核心理论与公式</h2><p>聚类标准误需要匹配误差相关与处理分配机制。聚类数量较少时，普通渐近推断可能误报显著性。 本课可用以下数学表达式把估计对象和条件写清：</p><div class="equation">\begin{equation}
-\widehat V_{cluster}=\operatorname{Var}_{cluster}(\widehat\beta)
-\end{equation}</div><p>式中概率、期望、变换或估计系数的含义取决于具体变量与目标人群。模型是否可识别、估计器是否一致以及标准误是否正确，分别需要对应的秩条件、分布或误差结构假设。不能以更换HC1或增加样本量自动替代这些前提。</p><p>软件实操必须记录面板索引、估计样本、固定效应和误差相关。模型默认设置的差异可能让结果表看似冲突。如果研究问题对应预测，需报告样本外表现；如果对应因果干预，必须另外定义潜在结果与处理分配机制。统计量的显著性不能推导出不存在遗漏变量、选择偏误或错误测量。</p></section>
-<section class="paper" id="s3"><h2>三、实证案例与数据</h2><p>本课使用<strong>Stata官方nlswork.dta美国劳动市场纵向示例</strong>。数据来源：<a href="https://www.stata-press.com/data/r19/nlswork.dta">Stata Press公开文件</a>。核心变量为：个体编号idcode、年份year、对数工资ln_wage、年龄age和工作资历tenure。</p><p>个体固定效应只能识别组内变化；动态面板GMM需要额外的工具与矩条件。从原始数据到估计样本，应先检查缺失编码、变量量纲、重复观测和筛选标准；如果按主体或年份分组，还应检查键是否唯一。代码产生的结果只有在实际运行后才能引用。本次不报告没有经过计算核验的估计值、置信区间和检验p值。</p></section>
-<section class="paper" id="s4"><h2>四、Stata与Python实现</h2><p>下列示例使用相同数据源或确定性数据生成过程，显示本节可复核的准备、估计或诊断步骤。对于尚未实现的方法专属估计与方差合并，正文会明确保留其限制。</p><h3>Stata</h3><details><summary>展开 Stata 完整代码</summary><pre><code class="language-stata">use &quot;https://www.stata-press.com/data/r19/nlswork.dta&quot;, clear
-keep if !missing(idcode,year,ln_wage,age,tenure)
-xtset idcode year
-xtdescribe
-xtreg ln_wage age tenure, fe vce(cluster idcode)</code></pre></details><h3>Python</h3><details><summary>展开 Python 完整代码</summary><pre><code class="language-python">import pandas as pd,statsmodels.api as sm
-df=pd.read_stata(&quot;https://www.stata-press.com/data/r19/nlswork.dta&quot;,convert_categoricals=False)
-df=df[[&quot;idcode&quot;,&quot;year&quot;,&quot;ln_wage&quot;,&quot;age&quot;,&quot;tenure&quot;]].dropna()
-a=[&quot;ln_wage&quot;,&quot;age&quot;,&quot;tenure&quot;]
-w=df[a]-df.groupby(&quot;idcode&quot;)[a].transform(&quot;mean&quot;)
-r=sm.OLS(w.ln_wage,w[[&quot;age&quot;,&quot;tenure&quot;]]).fit(
- cov_type=&quot;cluster&quot;,cov_kwds={&quot;groups&quot;:df.idcode})
-print(&quot;N/主体:&quot;,len(df),df.idcode.nunique());print(r.summary())</code></pre></details><p>Python是组内去均值的单向FE，非动态面板GMM，也不自动含年份固定效应。两端聚类自由度修正可能存在差异。核对两端结果时要检查观察数、类别编码、误差修正和默认自由度，而不是为了更小的p值任意选取软件。</p></section>
-<section class="paper" id="s5"><h2>五、初学者避坑</h2><p><strong>误区一：</strong>忽视模型与数据类型是否匹配。聚类标准误需要匹配误差相关与处理分配机制。聚类数量较少时，普通渐近推断可能误报显著性。这会改变参数的经济意义或有效比较集合。</p><p><strong>误区二：</strong>把统计显著性误解为识别假设已经成立。软件实操必须记录面板索引、估计样本、固定效应和误差相关。模型默认设置的差异可能让结果表看似冲突。基于观察数据的OLS、FE与其他模型仍需额外论证条件。</p><p><strong>误区三：</strong>没有说明软件与样本的差别。Python是组内去均值的单向FE，非动态面板GMM，也不自动含年份固定效应。两端聚类自由度修正可能存在差异。发表或提交分析前必须保留代码版本、数据来源、筛选数量、标准误结构和不利结果。</p></section>
-<section class="paper" id="s6"><h2>六、今日练习</h2><p><strong>概念题：</strong>以《聚类标准误》为研究主题，指出其核心统计对象、一个必要的模型或识别条件，以及为何仅有显著p值不能证明该条件成立。</p><details><summary>概念题参考答案</summary><p>聚类标准误需要匹配误差相关与处理分配机制。聚类数量较少时，普通渐近推断可能误报显著性。 其中关键条件必须结合采样、测量或处理分配机制另行论证，不能由一个系数检验自动保证。</p></details><p><strong>计算或实操解释题：</strong>主体内部X增加2单位、估计斜率0.15，线性拟合结果改变多少？</p><details><summary>计算或实操题参考答案</summary><p>改变0.30单位；FE吸收主体不变特征，仍可能存在时变混杂。</p></details></section>
-<section class="paper" id="s7"><h2>七、学习进度</h2><p><strong>第7章·第4节｜聚类标准误（全课程第78课 / 共120课）</strong>，课程网站状态：<strong>已授课</strong>。本课正文、公式、Stata与Python示例及练习答案已在GitHub归档。</p><p>下一课：<a href="07-05.html">第7章·第5节｜面板模型结果报告</a>（全课程第79课）。具体软件结果以实际运行核验为准，不补造未经执行的估计数值。</p></section></article></main></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第7章·第4节｜聚类标准误 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="七行数据，为什么不能当作七次独立试验？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="07-04">
+<main><div class="hero lesson-hero"><h1>第7章·第4节｜聚类标准误</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>七行数据，为什么不能当作七次独立试验？</h2>
+<p>上节只用了三家机构。假设本地一次道路改造使甲连续两年客流下降，同一机构的误差就可能同向变化。若把每一年都当成独立的新信息，误差条可能画得过短。要修正这一点，先看一次冲击究竟影响了哪些行。</p><p class="caption">本节用构造情境演算。数字用于展示比较方法。</p><p class="caption">前五节使用同一组机构记录。回看<a href="07-01.html">第7章第1节</a>的原始七行数据。</p><h3>把每一行对斜率的影响加总</h3><p>先忽略小样本修正。将培训对其余解释变量回归后的残差记作 r，把完整回归残差记作 e。第 i 行对斜率误差的分子贡献可以写为 rᵢeᵢ。独立行的稳健估计把这些贡献分别平方再相加。</p>
+<p>若允许同一机构内任意相关，先把同一机构的贡献加起来，再将机构的总贡献平方。因为 (a + b)² 多出了 2ab，同一机构内两项贡献同号时交叉项为正，异号时为负。</p></section>
+<section class="paper" id="s2"><h2>一个可手算的缩小版</h2>
+<p>设四行的贡献依次为 2、1、−2、−1，前两行为一组，后两行为另一组。逐行平方得到 10。按组先加总，两个组分别是 3 和 −3，平方和为 18。固定共同分母，未修正的标准误之比约为 √(18/10) = 1.342。</p>
+<p>若分组改成第一行和第三行一组，另两行一组，两个和都为零。这个极端例子说明结果可以朝任意方向变，也说明两组少得不足以支持常规大样本近似。不能按哪种标准误更大或更显著来选层级。</p></section>
+<section class="paper" id="s3"><h2>让研究设计决定分组依据</h2>
+<p>同一家机构连续受本地冲击，机构内相关值得讨论。若培训名额由城市统一抽签，同城不同机构也可能一起受影响，应回到分配单位、抽样方式和冲击传播范围，再判断哪些组之间近似独立。固定效应处理均值结构，聚类推断处理误差相关，作用不同。</p>
+<p>在这组三家机构的构造数据上，只演示计算，不给出政策显著性。真实研究至少报告候选分组依据、独立组数、最大组占比以及处理集中程度。少数大组主导时，需另行论证适合设计的推断办法。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 分组与逐行的标准误比</h2>
+<p>两个组分别贡献 (2,x) 和 (−2,−x)。只比较未修正的方差分子。比值为零只说明两组内部恰好抵消，小样本不能据此宣称估计完全准确。</p><div class="equation">\begin{equation}r=\sqrt{\frac{(2+x)^2}{4+x^2}}\end{equation}</div><p class="caption">取 x 为组内两项贡献的第二项。在这个演算中，x = 1 时，分组与逐行的标准误比约为 1.34164 倍。</p><div class="sweep" data-grid="[-3.0,0.1,40,[0.2773500981,0.2554798301,0.2324952775,0.2083296427,0.1829132283,0.1561737619,0.1280368799,0.0984268072,0.0672672794,0.0344827586,0.0,0.0362499717,0.0743294146,0.1142908977,0.1561737619,0.2,0.2457695762,0.2934552657,0.3429971703,0.3942971589,0.4472135955,0.5015568278,0.5570860145,0.6135079316,0.6704783997,0.7276068751,0.7844645406,0.8405958999,0.8955334712,0.9488147219,1.0,1.0486899558,1.0945409092,1.1372768058,1.1766968108,1.2126781252,1.2451741708,1.2742087811,1.2998673672,1.3222861825,1.3416407865,1.3581346584,1.3719886811,1.3834319669,1.3926942649,1.4,1.405563857,1.4095877379,1.4122588779,1.4137488955,1.4142135624,1.4137931034,1.4126128674,1.4107842371,1.4084056793,1.405563857,1.40233475,1.398784744,1.3949716649,1.3909457417,1.3867504906]]">
+<div class="sweephead"><label for="dial">组内两项贡献的第二项 <b class="dx">1</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>分组与逐行的标准误比</span><strong class="dy">1.3416</strong> 倍</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="分组与逐行的标准误比随组内两项贡献的第二项变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="60" value="40" step="1">
+<div class="ticks"><span>-3</span><span>拖动或使用方向键</span><span>3</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“组内两项贡献的第二项”的一个取值，核对两种软件算出的分组与逐行的标准误比。</p><h3>Stata</h3><pre><code class="language-stata">local x = 1
+display sqrt((((2+(`x'))^2)/(4+((`x')^2))))</code></pre><h3>Python</h3><pre><code class="language-python">from math import sqrt
+x = 1
+y = sqrt((2+x)**2/(4+x**2))
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>若同一名员工连续 12 个月的误差完全相同，把一名员工的月均值当作 12 次独立测量会怎样？</p><details class="solution"><summary>查看答案与推理</summary><p>设每月误差方差为 σ²。完全同向且数值相同，平均后仍为同一个误差，方差仍为 σ²。独立公式却会算成 σ²/12，标准误小到正确值的 1/√12。月份增加未提供新的独立冲击。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p>相关专题　<a href="../v2/modules/M28.html">M28 · 动态DID与事件研究</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-07.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/07-04.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/07-04.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="07-03.html">← 固定效应中的识别变异</a><a href="07-05.html">面板模型结果报告 →</a></nav></section>
+</main></body></html>

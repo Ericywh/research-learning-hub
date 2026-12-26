@@ -1,41 +1,41 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="course-revision" content="2026-10-27-v2"><meta name="course-status" content="taught"><title>第6章·第3节｜动态面板与GMM</title><link rel="stylesheet" href="../v2/course.css"><script defer src="../v2/course.js"></script><script defer src="../math-typography.js?v=20261104d"></script></head><body><header><a href="../">← 计量经济学120天课程</a><a href="../v2/">36模块新主线</a></header><main><div class="hero"><span class="badge">已授课</span><h1>第6章·第3节｜动态面板与GMM</h1><p class="meta">原全课程第68课 / 120 · 原日期：无可核实日期 · 本次实质修订2026-10-27</p><p>本页现采用M26 动态面板与差分GMM核心讲义，保留原网址、编号及标题。<a href="../archive/2026-10-27/lessons/06-03.html">阅读修订前原稿</a>。</p></div><section class="paper" id="s1"><div class="concept-primer" data-concept-primer="2026-10-28"><h3>先把概念讲清楚，再读公式</h3><p>本课可分两次学习：先读以下解释和例子；能说清含义后，再读原理与公式，代码可以第三次再做。暂时看不懂公式，不必跳过概念直接复制命令。</p><h4>动态面板</h4><p>同一对象被重复观察且当前结果依赖过去结果的模型。加入滞后结果会产生新的误差相关与工具有效性问题。</p><p class="concept-example"><strong>具体例子：</strong>工资持续性使去年工资进入今年方程；差分误差含去年的冲击，故去年工资通常不能直接作差分方程工具。</p><h4>矩条件</h4><p>把理论限制写成某个随机函数的总体期望等于零。这里“矩”是期望类量，不是矩阵的简称。</p><p class="concept-example"><strong>具体例子：</strong>E[z(y−α−βx)]=0表示工具与结构误差正交；样本里用平均zᵢeᵢ近似这个总体期望。</p><h4>固定效应</h4><p>每个个体或时期拥有自己的截距，用于吸收指定层级不变的差异；不是把估计系数强行固定为某个数。</p><p class="concept-example"><strong>具体例子：</strong>追踪同一人多年，个人固定效应吸收不变背景，但无法消除每年变化且与政策相关的冲击。</p><details><summary>符号查阅（不要求一次学完）</summary><p>n表示样本量，i给观测编号；Σ表示对观测加总，E[·]表示总体期望，竖线“|”表示给定条件。β、θ通常是未知总体参数，b、带帽符号通常是样本估计。撇号′表示矩阵转置，⁻¹表示逆矩阵，√n表示样本量的平方根；→p与→d分别表示概率收敛和依分布收敛，不能当作普通等号。</p></details><p><a href="../v2/concepts.html">打开基础概念讲解册</a>，可查其他术语。<a href="../v2/concepts.html#c52">动态面板</a>　<a href="../v2/concepts.html#c22">矩条件</a>　<a href="../v2/concepts.html#c25">固定效应</a>　</p><p><strong>读下面正文时：</strong>先找“研究什么量”，再找“需要什么前提”，最后看“怎样计算”。公式表达的是前面文字的关系；软件命令不能替代这些前提。</p></div><h2>1 · 核心问题与推导</h2><p>滞后结果与组内误差相关，使固定T的动态FE存在Nickell偏误，改标准误不能解决。对动态方程一阶差分消除个体效应；若原始u无序列相关，y_i,t−2及更早水平在相应前定条件下可作差分方程工具。差分误差通常有AR(1)，该检验拒绝不意外；AR(2)拒绝则威胁常用工具。系统GMM增加水平方程矩，需额外初始条件或平稳限制，不能当作自动改进。</p></section><section class="paper" id="s2"><h2>2 · 公式与统计前提</h2><div class="formula">\begin{equation}
-\Delta y_{it}=\rho\Delta y_{i,t-1}+\Delta u_{it},\qquad\mathbb E[y_{i,t-s}\Delta u_{it}]=0,\quad s\ge2
-\end{equation}</div><p>工具数会随T增长，应限制滞后、压缩工具并报告数量。Hansen不拒绝不证明工具有效。</p></section><section class="paper" id="s3"><h2>3 · 图示与研究含义</h2><div class="diagram"><svg viewBox="0 0 680 100" role="img" aria-label="从识别到推断的学习路径"><title>识别先于估计，推断依赖统计条件</title><g fill="#173e49" font-size="20"><text x="20" y="55">目标量</text><text x="160" y="55">识别假设</text><text x="335" y="55">估计/优化</text><text x="520" y="55">方差与检验</text></g><path d="M95 50H145M255 50H320M445 50H505" stroke="#b98c3b" stroke-width="3"/></svg></div><p>图为概念示意；数值结论以运行代码和明确的数据来源为准。</p></section><section class="paper" id="s4"><h2>4 · 可复现实验：Stata与Python</h2><p>数据性质：固定种子的随机教学模拟，非真实研究数据。两种软件随机流不同，不要求逐行结果相同。Python已运行状态见<a href="../v2/validation.json">核验记录</a>；Stata尚未运行验证。</p><details><summary>Python · 展开代码</summary><p><a download href="../v2/labs/dynamic.py">下载完整脚本</a></p><button type="button" data-copy>复制代码</button><pre><code># Teaching experiment, synthetic data unless explicitly stated. Seed 20261027.
-import numpy as np
-from scipy.linalg import block_diag
-rng=np.random.default_rng(20261027);N=1000;T=7;rho=.6
-a=rng.normal(size=N);y=np.zeros((N,T+1))
-y[:,0]=a/(1-rho)+rng.normal(size=N)
-for t in range(1,T+1):y[:,t]=rho*y[:,t-1]+a+rng.normal(size=N)
-# Restricted lag-2 level instruments, collapsed across time: one moment per unit.
-# Educational one-step difference GMM; NOT full Arellano-Bond diagnostics/system GMM.
-dx=[];dy=[];zs=[]
-for i in range(N):
-    dx.append(np.diff(y[i])[0:T-1]);dy.append(np.diff(y[i])[1:T]);zs.append(y[i,0:T-1])
-dx=np.array(dx);dy=np.array(dy);zs=np.array(zs)
-A=np.mean(np.sum(zs*dx,axis=1));B=np.mean(np.sum(zs*dy,axis=1));b=B/A
-score=np.sum(zs*(dy-b*dx),axis=1)
-se=np.sqrt(np.mean(score**2)/N)/abs(A)
-print(&#x27;Restricted difference GMM&#x27;,b,&#x27;cluster sandwich SE&#x27;,se,&#x27;true rho&#x27;,rho)
-print(&#x27;No overidentification df, AR test or system moments supplied; see Stata xtabond lab&#x27;)
-</code></pre></details><details><summary>Stata · 展开代码</summary><p><a download href="../v2/labs/dynamic.do">下载完整脚本</a></p><button type="button" data-copy>复制代码</button><pre><code>version 17.0
-clear all
-set more off
-set seed 20261027
-* Synthetic teaching data. Stata and NumPy RNG streams differ.
-set obs 1000
-gen long id=_n
-gen double a=rnormal()
-expand 8
-bysort id: gen long t=_n
-xtset id t
-gen double y=a/(1-.6)+rnormal() if t==1
-forvalues j=2/8 {
-    replace y=.6*L.y+a+rnormal() if t==`j&#x27;
-}
-xtreg y L.y, fe vce(cluster id)
-* Genuine Arellano-Bond difference GMM, restricted instrument lags.
-xtabond y, lags(1) maxldep(2) vce(robust)
-estat abond
-* This is not system GMM. Do not invent a Hansen statistic if not available.
-</code></pre></details></section><section class="paper" id="s5"><h2>5 · 专属练习与参考答案</h2><p>为什么不能用y_i,t−1作为Δy_i,t−1的工具？</p><details><summary>展开答案与依据</summary><p>它包含u_i,t−1，而Δu_it含−u_i,t−1，两者相关；更早水平需在对应限制下使用。</p></details></section><section class="paper" id="s6"><h2>6 · 学习验收</h2><p>独立解释本模块公式中的随机对象、目标量与关键条件；运行实验，改变一个前提并说明结果为何改变。只阅读或运行命令不等于掌握。</p><label><input type="checkbox" data-module-check="M26"> 已完成 M26 的推导、实验与练习</label></section><section class="paper" id="s7"><h2>7 · 原120课映射与资料</h2><p>原课编号、标题与历史授课日期保留。下列为主题映射，合并模块并不表示每节旧课均已独立重写。</p><a class="maplink" href="../v2/../lessons/06-03.html">原课 06-03</a><a class="maplink" href="../v2/../lessons/07-03.html">原课 07-03</a><p><a href="../v2/review.html">评审回应与修订范围</a> · <a href="../v2/mapping.html">完整120课映射</a> · <a href="../v2/sources.html">原始文献与软件文档</a></p></section></main><script defer src="../study-progress.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第6章·第3节｜动态面板与GMM · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="方程里加了去年业绩，为什么还要往前找一年的数据？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="06-03">
+<main><div class="hero lesson-hero"><h1>第6章·第3节｜动态面板与GMM</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>方程里加了去年业绩，为什么还要往前找一年的数据？</h2>
+<p>一家企业上年订单积压，往往意味着今年还要消化一部分。研究者在积压量方程里放入上一期积压量，希望测出持续性。企业的长期管理能力又难以观察。直接对相邻年份做差，管理能力被消去，新的内生性却出现了。</p><p class="caption">本节用构造情境演算。数字用于展示比较方法。</p><h3>让两个差分项并排出现</h3><p>为看清问题，暂时只保留企业效应 αᵢ、上期积压量和当期新冲击 uᵢₜ。ρ 表示上一期增加一个单位，本期条件均值相应变动多少。后一期减前一期，企业效应被消去。</p>
+<p class="identity">Yᵢₜ = αᵢ + ρYᵢ,ₜ₋₁ + uᵢₜ</p>
+<p class="identity">ΔYᵢₜ = ρΔYᵢ,ₜ₋₁ + uᵢₜ − uᵢ,ₜ₋₁</p>
+<p>解释变量 ΔYᵢ,ₜ₋₁ 含有上期新冲击，误差中又有它的负值。即使原始冲击彼此独立，这两个差分项也共享同一笔意外订单。直接做差分最小二乘一般会把持续性往下拉。</p></section>
+<section class="paper" id="s2"><h2>更早的水平值如何提供帮助</h2>
+<p>若原始冲击无序列相关，初始值满足相应外生条件，前两期的水平 Yᵢ,ₜ₋₂ 可以与 ΔYᵢ,ₜ₋₁ 有关，又与当前差分误差正交。这给出一个可用于估计的矩条件，即某个乘积的总体均值应当为零。</p>
+<p class="identity">E[Yᵢ,ₜ₋₂ × (ΔYᵢₜ − ρΔYᵢ,ₜ₋₁)] = 0</p>
+<p>用三个构造观测演示单个矩条件。较早水平分别是 2、4、6，上期变化为 1、2、1，本期变化为 1、0、1。让样本乘积和为零，得到 ρ = (2 + 0 + 6) / (2 + 8 + 6) = 0.5。这个极小例子只演算方程，无法验证工具有效。</p></section>
+<section class="paper" id="s3"><h2>GMM 怎样处理不止一条条件</h2>
+<p>再加入更早滞后，多个样本乘积和通常不能同时为零。广义矩估计选择一个 ρ，让这些偏离按权重合成的平方距离尽量小。权重矩阵可利用不同矩条件的精度与相关性。若序列高度持续，旧水平预测新变化的能力可能很弱。</p>
+<p>检查差分残差时，一阶相关可以来自相邻差分共享的那项冲击。若二阶相关也明显，要重查原始冲击结构和滞后有效性。报告工具数、滞后范围、二阶相关与过度识别检验，并比较缩短工具窗口的结果。工具过多可能让过度识别检验难以揭示问题。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 单一矩条件估计</h2>
+<p>三家企业较早的积压量为 2、4、6 件，上期各增加 1、2、1 件。本期第一家和第三家各增加 1 件，第二家的变化可调。用较早的水平作工具，计算单个矩条件给出的持续性系数。</p><div class="equation">\begin{equation}\rho=\frac{2+4x+6}{2+8+6}\end{equation}</div><p class="caption">取 x 为第二家企业本期变化。在这个演算中，x = 0 时，单一矩条件估计约为 0.5 无量纲。</p><div class="sweep" data-grid="[-1.0,0.25,4,[0.25,0.3125,0.375,0.4375,0.5,0.5625,0.625,0.6875,0.75,0.8125,0.875,0.9375,1.0]]">
+<div class="sweephead"><label for="dial">第二家企业本期变化 <b class="dx">0</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>单一矩条件估计</span><strong class="dy">0.5</strong> 无量纲</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="单一矩条件估计随第二家企业本期变化变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="12" value="4" step="1">
+<div class="ticks"><span>-1</span><span>拖动或使用方向键</span><span>2</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“第二家企业本期变化”的一个取值，核对两种软件算出的单一矩条件估计。</p><h3>Stata</h3><pre><code class="language-stata">local x = 0
+display (8+(4*(`x')))/16</code></pre><h3>Python</h3><pre><code class="language-python">x = 0
+y = (8+4*x)/16
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>若原始误差独立同方差，方差为 4，相邻两个差分误差的协方差和相关系数是多少？</p><details class="solution"><summary>查看答案与推理</summary><p>两项共同包含 uᵢ,ₜ₋₁，一正一负，协方差为 −4。每个差分误差的方差为 4 + 4 = 8，因此相关系数为 −4 / 8 = −0.5。只看一阶相关就否定模型，会把差分本身造成的现象当成原始误差相关。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p>相关专题　<a href="../v2/modules/M26.html">M26 · 动态面板与差分GMM</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-06.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/06-03.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/06-03.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="06-02.html">← 双向固定效应模型</a><a href="06-04.html">平稳性与单位根 →</a></nav></section>
+</main></body></html>

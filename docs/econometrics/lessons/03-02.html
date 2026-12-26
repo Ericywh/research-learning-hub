@@ -1,82 +1,39 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第3章·第2节｜遗漏变量偏差 · 全课程第24课</title><meta name="description" content="2026-10-31正式授课：遗漏变量偏差、FWL分解、NLSW88数据、Stata/Python与练习答案。"><meta name="course-status" content="taught"><meta name="lesson-date" content="2026-10-31"><style>body{margin:0;background:#f5f8f9;color:#243746;font:16px/1.85 system-ui,"Noto Sans SC",sans-serif}main{max-width:950px;margin:0 auto;padding:25px}.hero{background:linear-gradient(120deg,#163c50,#236d72);border-radius:16px;padding:32px;color:#fff}.hero h1{color:#fff;font-size:clamp(25px,4vw,36px);line-height:1.35}.hero p{color:#fff}.badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#e6f4eb;color:#174e3a;font-size:13px;font-weight:700;margin-bottom:9px}.paper{background:#fff;border:1px solid #d9e6e9;border-radius:12px;padding:24px;margin:18px 0}.paper h2{font-size:22px;color:#264957;border-bottom:1px solid #d9e6e9;padding-bottom:9px}.paper h3{color:#264957}.equation{padding:14px;background:#eff6f6;overflow:auto;margin:14px 0}pre{overflow:auto;background:#173044;color:#f1f9fc;padding:16px;border-radius:8px;font:13px/1.6 monospace}pre code{white-space:pre}a{color:#14717b}li{margin:7px 0}@media(max-width:600px){main{padding:12px}.paper,.hero{padding:18px}}</style><script defer src="../math-typography.js?v=20261104d"></script></head><body><main><p><a href="../index.html">返回120天课程目录</a></p><header class="hero"><span class="badge">已授课</span><p>DAY 24 / 120 · 2026-10-31 · 10—15分钟</p><h1>第3章·第2节｜遗漏变量偏差</h1><p>原纲正式课程 · 七模块 · Stata与Python</p></header><article><section class="paper"><p>授课日期：2026-10-31。全课程第24课 / 共120课。建议学习时间：10—15分钟。</p><h2>一、通俗理解</h2>
-<p>研究教育年限与工资的关系时，假设真实工资方程还受到累计工作经验影响。如果经验既与工资有关，又与教育年限相关，而我们把经验排除在回归之外，教育系数便可能“代替”经验解释一部分工资差异。这就是遗漏变量偏差（omitted-variable bias，OVB）的直觉。遗漏因素仅影响工资还不够；它必须与教育在控制其他变量后仍有相关性，才会通过这条路径影响教育系数。</p>
-<p>要区分两件事：删掉一个变量后系数变化，是可以在样本中直接观察的统计事实；这种变化是否代表对真实因果效应的偏差，还需要完整模型外生性等额外假设。上一课介绍内生性，本课解释其中一种具体机制。</p></section>
-<section class="paper"><h2>二、核心理论与公式</h2>
-<p>设因变量为对数小时工资，核心解释变量为教育年限，可能遗漏的变量为累计经验，其他控制变量为任职年限和年龄。考虑完整线性模型：</p>
-<div class="equation">\begin{equation}
-\ln(wage_i)=\beta_0+\beta_1 grade_i+\beta_2 ttl\_exp_i+\gamma_1 tenure_i+\gamma_2 age_i+u_i
-\end{equation}</div>
-<p>其中 $\beta_1$ 是保持经验、任职年限及年龄不变时教育与对数工资的条件线性关系；若要赋予因果含义，还须论证 $E[u_i\mid grade_i,ttl\_exp_i,tenure_i,age_i]=0$ 等识别条件。</p>
-<p>记短模型省略 $ttl\_exp$ 后的教育系数为 $\widetilde b_1$，长模型教育与经验系数分别为 $\widehat b_1,\widehat b_2$；$\widehat\delta$ 是把累计经验回归于教育、任职年限和年龄所得的教育系数。相同样本、含截距且设计矩阵满秩时，OLS满足精确恒等式：</p>
-<div class="equation">\begin{equation}
-\widetilde b_1-\widehat b_1=\widehat b_2\widehat\delta
-\end{equation}</div>
-<p>它来自Frisch–Waugh–Lovell定理：先剔除其他控制变量的线性投影，再考察教育与遗漏经验的剩余关联。在完整模型外生且常规大样本条件成立时，右边的总体对应量才可解释为短模型的渐近遗漏变量偏差。方向由两个因子的乘积决定；其中一个为零，便不存在由该变量引起的这项偏差。</p></section>
-<section class="paper"><h2>三、实证案例与数据</h2>
-<p>沿用上一课的公开教学数据 <a href="https://www.stata-press.com/data/r17/nlsw88.dta" rel="noopener noreferrer">Stata NLSW88（1988年女性调查截面提取）</a>。原始文件约2246条记录，含小时工资 $wage$、教育年限 $grade$、累计工作经验 $ttl\_exp$、任职年限 $tenure$、年龄 $age$。来源及变量说明亦见 <a href="https://www.rdocumentation.org/packages/Counterfactual/versions/1.2/topics/nlsw88" rel="noopener noreferrer">NLSW88数据文档</a>。</p>
-<p>分析单位为个人；只保留五个变量均非缺失且工资大于零的观测，并对工资取自然对数。比较短模型（教育、任职年限、年龄）与长模型（再加累计经验），再以辅助回归核对系数差的代数分解。该数据不是随机教育实验，完整模型未必满足因果识别条件，因此不能把系数差直接当作教育因果回报的真实偏差。</p></section>
-<section class="paper"><h2>四、Stata与Python实现</h2>
-<p>两套代码下载同一数据、执行相同筛选、含截距OLS，均使用HC1异方差稳健标准误。Python明确使用t分布以便与Stata的回归推断口径更接近；由于软件数值精度等差异，输出以实际运行核验为准。以下程序未经本次运行，不报告任何虚构系数。</p>
-<h3>Stata</h3>
-<pre><code class="language-stata">* 公开NLSW88，完整案例，工资为正
-clear all
-set more off
-use &quot;https://www.stata-press.com/data/r17/nlsw88.dta&quot;, clear
-keep if !missing(wage, grade, ttl_exp, tenure, age) &amp; wage &gt; 0
-gen double lnwage = ln(wage)
-count
-
-* 短模型：遗漏累计经验
-regress lnwage grade tenure age, vce(robust)
-scalar b_short = _b[grade]
-
-* 长模型：加入累计经验
-regress lnwage grade ttl_exp tenure age, vce(robust)
-scalar b_full = _b[grade]
-scalar b_exp = _b[ttl_exp]
-
-* 辅助回归：累计经验对教育及其他控制变量
-regress ttl_exp grade tenure age, vce(robust)
-scalar delta = _b[grade]
-
-display &quot;系数差：&quot; %10.6f (b_short-b_full)
-display &quot;代数分解：&quot; %10.6f (b_exp*delta)</code></pre>
-<h3>Python</h3>
-<pre><code class="language-python"># pip install pandas statsmodels numpy
-import numpy as np
-import pandas as pd
-import statsmodels.formula.api as smf
-
-url = &quot;https://www.stata-press.com/data/r17/nlsw88.dta&quot;
-df = pd.read_stata(url, convert_categoricals=False)
-cols = [&quot;wage&quot;, &quot;grade&quot;, &quot;ttl_exp&quot;, &quot;tenure&quot;, &quot;age&quot;]
-df = df.dropna(subset=cols).copy()
-df = df.loc[df[&quot;wage&quot;] &gt; 0].copy()
-df[&quot;lnwage&quot;] = np.log(df[&quot;wage&quot;])
-print(&quot;共同样本量：&quot;, len(df))
-
-short = smf.ols(&quot;lnwage ~ grade + tenure + age&quot;, df).fit(
-    cov_type=&quot;HC1&quot;, use_t=True)
-full = smf.ols(&quot;lnwage ~ grade + ttl_exp + tenure + age&quot;, df).fit(
-    cov_type=&quot;HC1&quot;, use_t=True)
-aux = smf.ols(&quot;ttl_exp ~ grade + tenure + age&quot;, df).fit(
-    cov_type=&quot;HC1&quot;, use_t=True)
-
-print(short.summary())
-print(full.summary())
-print(&quot;系数差：&quot;, short.params[&quot;grade&quot;] - full.params[&quot;grade&quot;])
-print(&quot;代数分解：&quot;, full.params[&quot;ttl_exp&quot;] * aux.params[&quot;grade&quot;])</code></pre>
-<p>预期两条“系数差”和“代数分解”在数值误差范围内相等。这是OLS代数恒等式，不是内生性检验。应记录共同样本量、两个教育系数、经验系数及其置信区间，再判断变化方向；稳健标准误不改变系数差。</p></section>
-<section class="paper"><h2>五、初学者避坑</h2>
-<ol>
-<li><strong>相关不等于偏差。</strong> 遗漏变量须同时与结果有关，并在给定其余控制变量后与核心解释变量相关；单看两个变量的简单相关系数不足以判断多元模型中的偏差方向。</li>
-<li><strong>系数变化不等于因果纠偏。</strong> 新增变量可能是混杂因素，也可能是中介、碰撞变量或测量有误的代理变量；不能采用“控制越多越好”的机械策略。</li>
-<li><strong>稳健标准误不能修复遗漏变量偏差。</strong> HC1只调整方差估计；样本选择、模型设定和外生性仍需单独讨论。</li>
-</ol></section>
-<section class="paper"><h2>六、今日练习</h2>
-<p><strong>概念题：</strong> 如果累计经验影响工资，但在控制年龄与任职年限后，与教育年限的剩余线性相关为零，省略经验是否会产生上述教育系数的遗漏变量偏差？</p>
-<p><strong>答案：</strong> 在相同样本、线性OLS和满秩条件下，$\widehat\delta=0$，由恒等式知两模型教育系数相等。若完整模型还满足外生性，经验不会通过这一路径造成渐近遗漏变量偏差；但不能因此认定不存在其他内生性来源。</p>
-<p><strong>计算题：</strong> 某教学假设中，长模型经验系数为 $0.12$，辅助回归中教育系数为 $-0.25$。短模型教育系数比长模型高还是低？相差多少？</p>
-<p><strong>答案：</strong> $0.12\times(-0.25)=-0.03$，短模型教育系数比长模型低0.03。这是给定假设数值的代数计算，并非NLSW88的实证结果。</p></section>
-<section class="paper"><h2>七、学习进度</h2>
-<p>本课：第3章·第2节《遗漏变量偏差》，全课程第24课 / 共120课，2026-10-31正式交付。下一课按原纲为第3章·第3节《测量误差》（全课程第25课）。本课程与73课数学微课程及新版36模块课程分别计数。</p></section></article><p><a href="03-03.html">下一课：第3章·第3节｜测量误差</a></p></main><script defer src="../study-progress.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第3章·第2节｜遗漏变量偏差 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="省略哪一列，会把广告回报算高？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="03-02">
+<main><div class="hero lesson-hero"><h1>第3章·第2节｜遗漏变量偏差</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>省略哪一列，会把广告回报算高？</h2>
+<p>某电商平台的节庆活动往往同时加广告、发折扣。运营经理看到每多投 1 万元广告，成交额就高 5 万元。要把这一比率用于没有折扣的月份，先回答两个问题，折扣与投放有多同步，折扣本身又能带来多少成交额？</p><p class="caption">本节用构造情境演算。数字用于展示比较方法。</p><h3>把两种作用分开计量</h3><p>用一组构造数据演算。广告投入 X 和成交额 Y 都按万元计，Z 是优惠金额，也按万元计。假设有全套资料时，含截距的回归给出 Y 的拟合值 10 + 2X + 3Z。固定优惠金额，广告每多 1 万元，拟合成交额高 2 万元。</p>
+<p>再单独用 X 解释 Z，得到拟合优惠 0.5 + X。这说明广告预算每多 1 万元，优惠预算通常也多 1 万元。后者又对应 3 万元额外成交额。两笔合计恰好为 5 万元。</p></section>
+<section class="paper" id="s2"><h2>为什么可以直接相乘</h2>
+<p>把优惠拆成随广告一起变的部分和剩余部分，Z = a + δX + r。含截距的辅助回归保证 r 和 X 的样本协方差为零。把这个式子放回含 Z 的完整回归，收集 X 前面的系数。</p>
+<p class="identity">Y = (α + γa) + (β + γδ)X + γr + e</p>
+<p>完整回归的残差 e 也与 X 正交，因此同一样本上删去 Z 后，短回归斜率恰好为 β + γδ。这是样本代数。若讨论总体遗漏变量偏差，还要论证完整方程确实描述目标关系，且它的误差与解释变量满足相应正交条件。</p></section>
+<section class="paper" id="s3"><h2>有其他控制项时，不能直接看相关系数</h2>
+<p>假如还控制了月份，δ 应来自优惠对广告和月份共同回归中的广告斜率。节日多投多送可能使全年相关性很强，同一个月内部却因预算封顶出现此消彼长。若此时 δ 为 −0.4，删去优惠列得到的斜率就会降到 2 − 1.2 = 0.8。</p>
+<p>还要问优惠由谁决定。若广告活动本身触发优惠，锁定优惠就挡住了一条路径。研究广告与优惠组合的总收益时，应先确定要评价的营销方案，再选择该保留的比较。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 省略优惠后的广告斜率</h2>
+<p>固定优惠时广告每万元对应成交额高 2 万元，优惠每万元另对应 3 万元。调整广告与优惠的同步程度，观察把两项混在一起会怎样改变斜率。</p><div class="equation">\begin{equation}b=2+3x\end{equation}</div><p class="caption">取 x 为广告多投一万元时优惠的变化。在这个演算中，x = 1 时，省略优惠后的广告斜率约为 5 万元/万元。</p><div class="sweep" data-grid="[-1.0,0.1,20,[-1.0,-0.7,-0.4,-0.1,0.2,0.5,0.8,1.1,1.4,1.7,2.0,2.3,2.6,2.9,3.2,3.5,3.8,4.1,4.4,4.7,5.0,5.3,5.6,5.9,6.2,6.5,6.8,7.1,7.4,7.7,8.0]]">
+<div class="sweephead"><label for="dial">广告多投一万元时优惠的变化 <b class="dx">1</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>省略优惠后的广告斜率</span><strong class="dy">5</strong> 万元/万元</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="省略优惠后的广告斜率随广告多投一万元时优惠的变化变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="30" value="20" step="1">
+<div class="ticks"><span>-1</span><span>拖动或使用方向键</span><span>2</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“广告多投一万元时优惠的变化”的一个取值，核对两种软件算出的省略优惠后的广告斜率。</p><h3>Stata</h3><pre><code class="language-stata">local x = 1
+display 2+(3*(`x'))</code></pre><h3>Python</h3><pre><code class="language-python">x = 1
+y = 2+3*x
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>培训小时数的完整回归斜率为 4，入职技能每高 1 分对应产量多 6 件。相同岗位内，培训多 1 小时者技能低 0.5 分。保持人员和岗位控制不变，省掉技能一列会得到多少？</p><details class="solution"><summary>查看答案与推理</summary><p>取 γ = 6、δ = −0.5，短回归斜率为 4 + 6 × (−0.5) = 1 件每小时。技能越高产量越大，但技能较弱的人接受更多培训，两种力量方向相反。若岗位控制也一并去掉，就不能沿用这个 δ。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p>相关专题　<a href="../v2/modules/M13.html">M13 · 遗漏变量、测量误差与联立性</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-03.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/03-02.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/03-02.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="03-01.html">← 内生性及其统计后果</a><a href="03-03.html">测量误差 →</a></nav></section>
+</main></body></html>

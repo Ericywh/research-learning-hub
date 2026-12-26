@@ -1,37 +1,39 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="course-revision" content="2026-10-27-v2"><meta name="course-status" content="taught"><title>第5章·第9节｜RDD有效性检验</title><link rel="stylesheet" href="../v2/course.css"><script defer src="../v2/course.js"></script><script defer src="../math-typography.js?v=20261104d"></script></head><body><header><a href="../">← 计量经济学120天课程</a><a href="../v2/">36模块新主线</a></header><main><div class="hero"><span class="badge">已授课</span><h1>第5章·第9节｜RDD有效性检验</h1><p class="meta">原全课程第59课 / 120 · 原日期：无可核实日期 · 本次实质修订2026-10-27</p><p>本页现采用M32 带宽、偏差修正与RDD有效性核心讲义，保留原网址、编号及标题。<a href="../archive/2026-10-27/lessons/05-09.html">阅读修订前原稿</a>。</p></div><section class="paper" id="s1"><div class="concept-primer" data-concept-primer="2026-10-28"><h3>先把概念讲清楚，再读公式</h3><p>本课可分两次学习：先读以下解释和例子；能说清含义后，再读原理与公式，代码可以第三次再做。暂时看不懂公式，不必跳过概念直接复制命令。</p><h4>带宽与核权重</h4><p>带宽决定断点附近用多远的数据；核权重决定邻域内哪些观测贡献更大。二者是不同设置。</p><p class="concept-example"><strong>具体例子：</strong>带宽5分只用55到65分。三角核给靠近60分者更高权重；缩小带宽通常减少偏差，也减少信息。</p><h4>置信区间</h4><p>由数据按一个程序构造的区间。95%覆盖率指相同规则重复抽样时，约95%的区间覆盖固定真值。</p><p class="concept-example"><strong>具体例子：</strong>某次区间是否含真值已确定但未知；频率学派不把95%直接说成该固定参数落入本次区间的概率。</p><h4>运行变量与断点</h4><p>运行变量决定阈值规则；RDD比较阈值附近左右的结果极限，而非全样本两侧均值。</p><p class="concept-example"><strong>具体例子：</strong>成绩60分获资格，59.9与60.1附近者更可比；但仍需排除其他规则也在60分同时跳变。</p><details><summary>符号查阅（不要求一次学完）</summary><p>n表示样本量，i给观测编号；Σ表示对观测加总，E[·]表示总体期望，竖线“|”表示给定条件。β、θ通常是未知总体参数，b、带帽符号通常是样本估计。撇号′表示矩阵转置，⁻¹表示逆矩阵，√n表示样本量的平方根；→p与→d分别表示概率收敛和依分布收敛，不能当作普通等号。</p></details><p><a href="../v2/concepts.html">打开基础概念讲解册</a>，可查其他术语。<a href="../v2/concepts.html#c58">带宽与核权重</a>　<a href="../v2/concepts.html#c19">置信区间</a>　<a href="../v2/concepts.html#c57">运行变量与断点</a>　</p><p><strong>读下面正文时：</strong>先找“研究什么量”，再找“需要什么前提”，最后看“怎样计算”。公式表达的是前面文字的关系；软件命令不能替代这些前提。</p></div><h2>1 · 核心问题与推导</h2><p>缩小带宽降低平滑偏差却减少样本，MSE最优带宽常残留不可忽略偏差。稳健偏差修正不仅减去估计偏差，还把偏差估计变异计入区间。教学局部WLS可说明左右极限，但不是CCT推断；正式分析应采用rdrobust等相应实现。密度检验检查阈值处运行变量异常，预定协变量连续性检验检查其他跳跃，这些只能发现部分威胁，不证明完全无操纵。</p></section><section class="paper" id="s2"><h2>2 · 公式与统计前提</h2><div class="formula">\begin{equation}
-\widehat\tau_{\mathrm{bc}}=\widehat\tau-\widehat{\operatorname{Bias}}(\widehat\tau)
-\end{equation}</div><p class="econ-equation-note">区间估计还需要计入偏差估计本身的变异。</p><p>禁止按显著性挑带宽；离散运行变量和质量点需额外处理。应同时报告有效样本及带宽敏感性。</p></section><section class="paper" id="s3"><h2>3 · 图示与研究含义</h2><div class="diagram"><svg viewBox="0 0 680 100" role="img" aria-label="从识别到推断的学习路径"><title>识别先于估计，推断依赖统计条件</title><g fill="#173e49" font-size="20"><text x="20" y="55">目标量</text><text x="160" y="55">识别假设</text><text x="335" y="55">估计/优化</text><text x="520" y="55">方差与检验</text></g><path d="M95 50H145M255 50H320M445 50H505" stroke="#b98c3b" stroke-width="3"/></svg></div><p>图为概念示意；数值结论以运行代码和明确的数据来源为准。</p></section><section class="paper" id="s4"><h2>4 · 可复现实验：Stata与Python</h2><p>数据性质：固定种子的随机教学模拟，非真实研究数据。两种软件随机流不同，不要求逐行结果相同。Python已运行状态见<a href="../v2/validation.json">核验记录</a>；Stata尚未运行验证。</p><details><summary>Python · 展开代码</summary><p><a download href="../v2/labs/rdd.py">下载完整脚本</a></p><button type="button" data-copy>复制代码</button><pre><code># Teaching experiment, synthetic data unless explicitly stated. Seed 20261027.
-import numpy as np
-import statsmodels.api as sm
-rng=np.random.default_rng(20261027);n=12000
-r=rng.uniform(-1,1,n);above=(r&gt;=0).astype(int)
-d=rng.binomial(1,.2+.5*above)
-y=1+2*d+.6*r+.3*above*r+rng.normal(size=n)
-for h in [.2,.4,.6]:
-    keep=abs(r)&lt;h;rr=r[keep];aa=above[keep]
-    X=np.column_stack([np.ones(keep.sum()),aa,rr,aa*rr]);w=1-abs(rr)/h
-    fy=sm.WLS(y[keep],X,weights=w).fit(cov_type=&#x27;HC1&#x27;)
-    fd=sm.WLS(d[keep],X,weights=w).fit(cov_type=&#x27;HC1&#x27;)
-    print(&#x27;h&#x27;,h,&#x27;n&#x27;,keep.sum(),&#x27;outcome jump&#x27;,fy.params[1],&#x27;treatment jump&#x27;,fd.params[1],&#x27;fuzzy ratio&#x27;,fy.params[1]/fd.params[1])
-print(&#x27;Local-linear point estimates; not CCT robust bias-corrected intervals or density tests&#x27;)
-</code></pre></details><details><summary>Stata · 展开代码</summary><p><a download href="../v2/labs/rdd.do">下载完整脚本</a></p><button type="button" data-copy>复制代码</button><pre><code>version 17.0
-clear all
-set more off
-set seed 20261027
-* Synthetic teaching data. Stata and NumPy RNG streams differ.
-set obs 12000
-gen double r=runiform(-1,1)
-gen byte above=r&gt;=0
-gen byte d=runiform()&lt;(.2+.5*above)
-gen double y=1+2*d+.6*r+.3*above*r+rnormal()
-foreach h in .2 .4 .6 {
-    gen double w=1-abs(r)/`h&#x27; if abs(r)&lt;`h&#x27;
-    regress y i.above##c.r [aw=w] if abs(r)&lt;`h&#x27;, vce(robust)
-    scalar jump_y=_b[1.above]
-    regress d i.above##c.r [aw=w] if abs(r)&lt;`h&#x27;, vce(robust)
-    display &quot;Fuzzy local Wald = &quot; jump_y/_b[1.above]
-    drop w
-}
-* Point-estimate demonstration, not CCT intervals or density manipulation test.
-* For a separate formal analysis install rdrobust and rddensity, record versions.
-</code></pre></details></section><section class="paper" id="s5"><h2>5 · 专属练习与参考答案</h2><p>带宽0.5缩到0.1后不显著，是否证明效应不存在？</p><details><summary>展开答案与依据</summary><p>不能，精度可能大幅下降。应比较点估计、区间和有效样本，并采用与偏差处理一致的推断。</p></details></section><section class="paper" id="s6"><h2>6 · 学习验收</h2><p>独立解释本模块公式中的随机对象、目标量与关键条件；运行实验，改变一个前提并说明结果为何改变。只阅读或运行命令不等于掌握。</p><label><input type="checkbox" data-module-check="M32"> 已完成 M32 的推导、实验与练习</label></section><section class="paper" id="s7"><h2>7 · 原120课映射与资料</h2><p>原课编号、标题与历史授课日期保留。下列为主题映射，合并模块并不表示每节旧课均已独立重写。</p><a class="maplink" href="../v2/../lessons/05-09.html">原课 05-09</a><p><a href="../v2/review.html">评审回应与修订范围</a> · <a href="../v2/mapping.html">完整120课映射</a> · <a href="../v2/sources.html">原始文献与软件文档</a></p></section></main><script defer src="../study-progress.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第5章·第9节｜RDD有效性检验 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="70 分上方突然多出一批企业，补贴效果还可信吗？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="05-09">
+<main><div class="hero lesson-hero"><h1>第5章·第9节｜RDD有效性检验</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>70 分上方突然多出一批企业，补贴效果还可信吗？</h2>
+<p>延续安全改造补贴。内审发现，评分在 69 分的企业有 80 家，在 70 分的有 160 家。审核员能否把关系好的企业推过门槛？另一个部门是否也用 70 分决定检查频次？这两个问题都可能动摇断点设计，检查方式却不同。以下数字为构造例。</p><p class="caption">本节用构造情境演算。数字用于展示比较方法。</p><h3>先画人数，再查分数怎样产生</h3><p>断点设计需要在没有补贴时，门槛两侧结果的条件均值能平滑接上。若获得高分的企业能提前知晓并精确修改材料，70 分附近就可能换了一批人。先要原始分、复核分、申诉日期和打分规则，再做密度诊断。</p>
+<div class="gridbox" tabindex="0" role="region" aria-label="数据表"><table><thead><tr><th>评分</th><th>68</th><th>69</th><th>70</th><th>71</th></tr></thead><tbody><tr><td>初评企业数</td><td>100</td><td>110</td><td>130</td><td>100</td></tr><tr><td>复评后企业数</td><td>100</td><td>80</td><td>160</td><td>100</td></tr></tbody></table></div>
+<p>若有逐家记录证实 30 家企业从 69 调到 70，就要查改分依据和申请者特征。仅凭这两行总数还无法认定是同一批人移动。整数评分天然可能堆积，连续变量的密度检验不宜机械照搬。即使检验没有拒绝连续，也不能排除隐蔽排序。</p></section>
+<section class="paper" id="s2"><h2>用本次政策不可能改变的变量做检查</h2>
+<p>例如，比较补贴前一年的改造完成率。若在门槛左、右两侧外推到 70 分分别为 42% 和 49%，有 7 个百分点的事前跳跃。若当年跳跃为 8，原来的企业差异就值得优先解释。不能顺手减掉 7 并把剩余 1 当作因果效应，除非能论证无政策时这个跳跃会稳定延续。</p>
+<p>将基期资产、行业构成和事前结果按同一门槛作图，列出所有预先选定的检验。还可在没有政策变化的邻近分数放置假门槛，但应避免让假门槛两侧的窗口跨过真门槛。</p></section>
+<section class="paper" id="s3"><h2>门槛改变了几件事</h2>
+<p>若资格从 0 跳到 1，实际领取率只从 30% 升到 70%，在连续性、排除限制、单调性等条件下，可以尝试模糊断点。以结果跳跃 8 个百分点除以领取率跳跃 0.40，得到门槛附近因资格而改变领取行为者的局部效应 20 个百分点。</p>
+<p>若同一分数也让检查频次翻倍，检查本身就可能促进改造。即使评分完全无法操纵，这个比值也混合了不同政策路径。报告应回到门槛所触发的整套安排，并寻找能单独改变补贴的变化。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 模糊断点局部效应</h2>
+<p>门槛左侧领取率为 30%，结果在门槛处提高 8 个百分点。给定连续性、排除限制与单调性等条件，改变右侧领取率，计算资格改变领取行为者的平均效应。</p><div class="equation">\begin{equation}\tau=\frac{8}{x-0.30}\end{equation}</div><p class="caption">取 x 为门槛右侧领取率。在这个演算中，x = 0.7 时，模糊断点局部效应约为 20 个百分点。</p><div class="sweep" data-grid="[0.4,0.05,6,[80.0,53.3333333333,40.0,32.0,26.6666666667,22.8571428571,20.0,17.7777777778,16.0,14.5454545455,13.3333333333,12.3076923077,11.4285714286]]">
+<div class="sweephead"><label for="dial">门槛右侧领取率 <b class="dx">0.7</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>模糊断点局部效应</span><strong class="dy">20</strong> 个百分点</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="模糊断点局部效应随门槛右侧领取率变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="12" value="6" step="1">
+<div class="ticks"><span>0.4</span><span>拖动或使用方向键</span><span>1</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“门槛右侧领取率”的一个取值，核对两种软件算出的模糊断点局部效应。</p><h3>Stata</h3><pre><code class="language-stata">local x = 0.7
+display 8/((`x')-0.3)</code></pre><h3>Python</h3><pre><code class="language-python">x = 0.7
+y = 8/(x-0.3)
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>把 69 和 70 分的记录都去掉，再拟合一次得到接近原值的结果，能否证明排序问题已经消失？</p><details class="solution"><summary>查看答案与推理</summary><p>不能。这种挖去中心观测的做法可检验结果是否特别依赖这两个分值，但也使外推到门槛的距离增加。应说明排序可能覆盖的范围、剩余支持点和所需的函数形式假设，再同原始审核记录相互核对。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p>相关专题　<a href="../v2/modules/M32.html">M32 · 带宽、偏差修正与RDD有效性</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-05.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/05-09.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/05-09.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="05-08.html">← RDD带宽选择与估计</a><a href="05-10.html">匹配方法与平衡性检验 →</a></nav></section>
+</main></body></html>

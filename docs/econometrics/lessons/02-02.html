@@ -1,72 +1,66 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="course-date" content="2026-10-15">
-<title>第2章·第2节｜OLS最小二乘法</title><style>
-:root{font-family:system-ui,-apple-system,"Noto Sans SC","Microsoft YaHei",sans-serif;color:#223845;background:#f5f8f6}*{box-sizing:border-box}body{margin:0;line-height:1.85;font-size:16px}header,main,footer{max-width:940px;margin:auto;padding:18px 22px}header,nav{display:flex;gap:22px;flex-wrap:wrap}a{color:#166e65}h1{font-size:clamp(24px,4vw,34px);line-height:1.4}h2{font-size:23px;color:#185c53;border-bottom:1px solid #dce8e2;padding-bottom:10px;margin-top:36px}h3{font-size:18px;color:#2d665e}main{background:white;border:1px solid #dee9e3;border-radius:16px;padding:30px;margin:12px auto 30px}.meta{background:#eaf4ef;padding:17px;border-radius:9px;margin:14px 0 30px}p{margin:13px 0}pre{background:#172b38;color:#f0f5f9;border-radius:9px;padding:19px;overflow-x:auto;font:13px/1.75 ui-monospace,monospace}.code-label{margin-top:22px;font-weight:bold;color:#185c53}code{white-space:pre-wrap}p code{background:#f0f4f1;padding:2px 5px;border-radius:3px}.formula{background:#f1f6f3;padding:18px;margin:18px 0;overflow-x:auto;text-align:center}footer{color:#6a7b7b;font-size:12px}li{margin:8px 0}@media(max-width:650px){main{padding:17px;border-radius:0}pre{font-size:12px}}</style>
-
-
-
-<link rel="stylesheet" href="../course-theme.css?v=20261025-3"><script defer src="../course-theme.js?v=20261025-3"></script><script defer src="../math-typography.js?v=20261104d"></script></head>
-<body><aside class="archive-note" style="margin:20px auto;padding:18px;max-width:940px;background:#fff8e6;border-left:4px solid #b98c3b"><strong>本课保留原稿，尚未逐课实质重写。</strong><p>历史“已授课”为展示状态，不代表本次审校通过。旧文可能包含评审指出的占位代码或重复练习，请优先学习对应新模块：<a href="../v2/modules/M02.html">M02</a>　</p><a href="../archive/2026-10-27/lessons/02-02.html">未经修改的历史档案</a> · <a href="../v2/review.html">修订范围</a><p><a href="../v2/concepts.html">术语不熟悉？先读基础概念讲解册</a></p></aside><header><a href="../">← 计量经济学120天课程目录</a><a href="../../study/">学习中心</a></header><main>
-<h1>第2章·第2节｜OLS最小二乘法</h1><div class="meta">全课程第9课 / 共120课　·　授课日期：2026-10-15　·　学习时间：10—15分钟</div>
-<p>全课程第9课 / 共120课<br>授课日期：2026年10月15日｜预计10—15分钟</p>
-<h3>一、通俗理解</h3>
-<p>上一课用直线描述汽车重量与价格的关系，但究竟怎样选出这条线？普通最小二乘法（Ordinary Least Squares，OLS）给出一个明确标准：比较每辆汽车的实际价格与直线预测价格之间的差距，选择使这些差距的<strong>平方和最小</strong>的截距和斜率。<br>每个差距称为残差。平方使正负偏差不能相互抵消，并对较大偏差给予更高权重。OLS求得的是样本中最贴合这一标准的直线，不是逐点穿过所有观测的直线，更不是自动成立的因果关系。</p>
-<h3>二、核心理论与公式</h3>
-<p>对于第 i 辆汽车，记价格为 y_i、重量为 x_i，预测价格为 a+b x_i。OLS的目标是：</p>
-<div class="formula">\begin{equation}
-(\hat\beta_0,\hat\beta_1)=\underset{a,b}{\arg\min}\sum_{i=1}^{n}(y_i-a-bx_i)^2.
-\end{equation}</div>
-<p>其中 n 为有效观测数，a 是候选截距，b 是候选斜率；帽号表示样本估计值。若包含截距且 x_i 不全相同，最优解为：</p>
-<div class="formula">\begin{equation}
-\hat\beta_1=\frac{\sum_i(x_i-\bar x)(y_i-\bar y)}{\sum_i(x_i-\bar x)^2},\qquad \hat\beta_0=\bar y-\hat\beta_1\bar x.
-\end{equation}</div>
-<p>分子反映重量与价格的共同变动，分母反映重量自身的变动。分母为零时，所有重量相同，无法单独估计斜率。含截距的OLS还有两个样本性质：残差之和为零，残差与解释变量的样本乘积和为零；这是优化结果，不是“模型正确”的证据。</p>
-<h3>三、实证案例与数据</h3>
-<p>继续使用Stata官方1978年汽车示例数据 <code>auto.dta</code>，变量 <code>price</code>（美元）与 <code>weight</code>（磅）。原始数据有74条车型记录；两软件都仅保留这两列非缺失的观测。来源：<a href="https://www.stata-press.com/data/r19/auto.dta" target="_blank" rel="noopener noreferrer">https://www.stata-press.com/data/r19/auto.dta</a> 。<br>先看一个可手算的小例子：三组观测为 (x,y)=(1,2)、(2,3)、(3,5)。平均值分别是2与10/3。按上式，斜率为1.5、截距为1/3，拟合值依次为11/6、10/3、29/6，残差依次为1/6、−1/3、1/6。残差和为零，但各点仍不一定落在直线上。<strong>这组数字仅用于演示计算，不是汽车数据的回归结果。</strong></p>
-<h3>四、Stata与Python实现</h3>
-<p>两套代码都估计含截距的 <code>price ~ weight</code>，并报告HC1型异方差稳健标准误。OLS系数由残差平方和确定；稳健标准误改变的是不确定性估计，不改变OLS系数。<br><strong>Stata</strong></p>
-<div class="code-label">Stata</div><pre><code class="language-stata">* 读取同一版本的官方数据
-use &quot;https://www.stata-press.com/data/r19/auto.dta&quot;, clear
-keep if !missing(price, weight)
-
-* 含截距OLS，报告异方差稳健标准误
-regress price weight, vce(robust)
-
-* 生成拟合值和残差，检查样本正交性质
-predict yhat, xb
-predict ehat, resid
-summarize ehat
-
-twoway (scatter price weight) (lfit price weight), legend(off)</code></pre>
-<p><strong>Python</strong>（先执行 <code>pip install pandas statsmodels matplotlib</code>）</p>
-<div class="code-label">Python</div><pre><code class="language-python">import pandas as pd
-import statsmodels.formula.api as smf
-import matplotlib.pyplot as plt
-
-# 同一数据、同一变量和缺失值处理
-d = pd.read_stata(
-    &quot;https://www.stata-press.com/data/r19/auto.dta&quot;,
-    convert_categoricals=False
-)
-d = d[[&quot;price&quot;, &quot;weight&quot;]].dropna().copy()
-
-# 与Stata vce(robust)对应的HC1标准误
-m = smf.ols(&quot;price ~ weight&quot;, data=d).fit(cov_type=&quot;HC1&quot;)
-d[&quot;yhat&quot;] = m.fittedvalues
-d[&quot;ehat&quot;] = m.resid
-print(&quot;n =&quot;, int(m.nobs))
-print(&quot;系数：&quot;, m.params)
-print(&quot;稳健标准误：&quot;, m.bse)
-print(&quot;残差和：&quot;, d[&quot;ehat&quot;].sum())
-
-ax = d.plot.scatter(x=&quot;weight&quot;, y=&quot;price&quot;, alpha=0.7)
-d.sort_values(&quot;weight&quot;).plot(x=&quot;weight&quot;, y=&quot;yhat&quot;, ax=ax, legend=False)
-plt.tight_layout()
-plt.show()</code></pre>
-<p>比较两套软件的样本量、截距、斜率和稳健标准误，应在数值精度允许的范围内一致。<strong>本课未实际运行代码，不报告未经核验的估计系数或显著性。</strong></p>
-<h3>五、初学者避坑</h3>
-<p><strong>把OLS理解成“误差最小”。</strong> 它最小化的是<strong>样本残差平方和</strong>，不是每个残差的绝对值，也不保证样本外预测误差最小。<br><strong>把OLS计算条件等同于因果识别条件。</strong> 重量有变异即可帮助求出斜率，但若车型配置同时影响重量和价格，系数仍可能含有遗漏变量偏误。要解释为因果效应，还需合适的识别假设，例如零条件均值。<br><strong>以为稳健标准误能修正斜率偏误。</strong> HC1允许一定形式的异方差下进行稳健推断，但不消除内生性；推断还依赖适当的抽样独立性或其他抽样结构假设。</p>
-<h3>六、今日练习</h3>
-<p><strong>概念题：</strong> 为什么OLS要平方残差？“残差和为零”是否足以说明拟合良好？<br><strong>实操题：</strong> 对三组观测 (1,2)、(2,3)、(3,5)，求OLS斜率和截距，并给出 x=4 时的预测值。<br><strong>参考答案</strong><br>概念题：平方防止正负残差抵消，并使较大偏差受到更大惩罚；含截距OLS的残差和本来就为零，不能据此判断拟合质量。<br>实操题：斜率1.5、截距1/3；x=4时预测值为 1/3+1.5×4=19/3≈6.33。该值属于样本范围外预测，解释时还需注意外推风险。</p>
-<nav><a href="02-01.html">← 上一课</a><a href="02-03.html">下一课 →</a><a href="../">课程总目录</a></nav>
-</main><footer>计量经济学120天系统课程｜按已完成授课讲义归档；相关性与因果解释须严格区分。</footer></body></html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第2章·第2节｜OLS最小二乘法 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught"><meta name="course-date" content="2026-10-15">
+<meta name="description" content="三款车，哪一条直线更合适？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="02-02">
+<main><div class="hero lesson-hero"><h1>第2章·第2节｜OLS最小二乘法</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>三款车，哪一条直线更合适？</h2>
+<p>暂时放下汽车文件。假想市场里只有三款车，车重依次为 20、30、40 百磅，价格为 4、5、9 千美元。先画一条水平线，每款车都报均价 6。三个残差是 −2、−1、3，直接相加等于零。如果每次报价都差得很远，正负相抵后的“零误差”又有什么用呢？</p><p class="caption">实作准备　将 <a href="https://www.stata-press.com/data/r19/auto.dta">auto.dta</a> 保存到工作目录。先保存手头数据，在新会话中运行本节代码。</p></section>
+<section class="paper" id="s2"><h2>从数据到模型</h2>
+<h3>怎样惩罚报错的价格</h3>
+<p>把每个残差先平方再求和，正负号就无法互相抵消。错 2 千美元的代价是错 1 千美元的四倍。普通最小二乘法（OLS）为每款车赋相同权重，选取使这个总和最小的截距和斜率。若业务上更在意绝对误差，最优报价的定义也会跟着变。</p>
+<div class="gridbox" tabindex="0" role="region" aria-label="数据表"><table><thead><tr><th>候选报价（千美元）</th><th>三款车的拟合价</th><th>三个残差</th><th>残差平方和</th></tr></thead><tbody><tr><td>全部报 6</td><td>6，6，6</td><td>−2，−1，3</td><td>14.00</td></tr><tr><td>穿过首尾两点</td><td>4，6.5，9</td><td>0，−1.5，0</td><td>2.25</td></tr><tr><td>上条线整体下移 0.5</td><td>3.5，6，8.5</td><td>0.5，−1，0.5</td><td>1.50</td></tr></tbody></table></div>
+<p class="caption">表中金额为构造数据。残差平方和的单位是千美元的平方。首尾两点确定的直线斜率为 (9 − 4) / (40 − 20) = 0.25。</p>
+<h3>为什么放弃两个准确报价，反而更好</h3>
+<p>下移后，中间那辆车的平方损失从 2.25 降到 1，省下 1.25。两端各新增 0.25，合计只多出 0.5。净节约 0.75。这就是平方损失为什么会让直线离开本来穿过的点。</p>
+<p>最后一行的直线为 Ŷ = −1.5 + 0.25W。它经过平均点 (30, 6)，残差之和恰好为零。可第一行也满足这两个条件。还要再检查什么，才能断定最后一条已经没法改进？</p>
+<p class="prompt"><strong>动手试一次</strong>　让直线绕平均点转动，把斜率调为 0.20。三次报价变成 4、6、8，残差平方和为 2。下文会给出不必逐条试线的办法。</p>
+<p class="caption">记号约定　SSE 表示每一行残差的平方加总。有些教材用 RSS 表示同一个量。读不同教材时，先认清被平方的是实际值减拟合值，还是拟合值减均值。</p></section>
+<section class="paper" id="s3"><h2>先平移，再旋转，就能找到最低点</h2>
+<p>设候选直线为 a + bW。固定斜率 b 后，每个价格减去 bW，就得到一组需要用同一个数 a 来代表的值。按<a href="02-01.html">第2章第1节</a>的均值原理，最优的 a 等于这些值的平均数。</p>
+<div class="equation">\begin{equation}a = \bar{Y} - b\bar{W}\qquad \widehat Y  = \bar{Y} + b(W - \bar{W})\end{equation}</div>
+<p>现在只剩旋转。令 x 和 y 分别表示车重和价格减去各自均值后的数。三行 x 为 −10、0、10，y 为 −2、−1、3。把每行的 (y − bx)² 展开再相加。</p>
+<div class="equation">\begin{equation}SSE(b) = \sum {y}^{2} - 2b\sum xy + {b}^{2}\sum {x}^{2} = 14 - 100b + 200{b}^{2}\end{equation}</div>
+<p class="derive">$$= 1.5 + 200{(b - 0.25)}^{2}$$</p>
+<img class="e-plot" src="../applied/fig-02-02.png" alt="图 2　左图橙线是三个残差，右图每个横坐标代表一条经过平均点的直线。两图均用【02-02】的三款构造车型。" loading="lazy">
+<p class="caption">图 2　左图橙线是三个残差，右图每个横坐标代表一条经过平均点的直线。两图均用<a href="02-02.html">第2章第2节</a>的三款构造车型。</p>
+<p>最后的平方项不可能小于零，所以 b = 0.25 就是唯一最优值。对任意一组有重量差异的数据做同样的配方，都会得到下面的斜率。分子衡量两者同向变化的程度，分母衡量横轴本身有多少变化。</p>
+<p class="derive">$$b = \frac{\sum xy}{\sum {x}^{2}} = \frac{50}{200} = 0.25\qquad a = 6 - 0.25 \times  30 = -1.5$$</p>
+<p class="prompt"><strong>退化情形</strong>　若三款车都重 30 百磅，分母等于零。此时可以定出 30 百磅处的最佳报价，却无法从这三款车判断每多一百磅该加多少钱。</p><h3>软件算完以后，怎样独立核对？</h3><p>先回到三款车。把残差 0.5、−1、0.5 分别乘以车重 20、30、40，再相加，得到 10 − 30 + 20 = 0。这条等式记录了直线已无法靠小幅旋转继续降低平方损失。</p>
+<p class="derive">$$\sum {e}_{i} = 0\qquad \sum {W}_{i}{e}_{i} = 0$$</p>
+<p>第一式对应截距，第二式对应车重。举例说，若把斜率调高很小的 h，残差变成 e − hW，损失变化为 −2h∑We + h²∑W²。只要 ∑We 不为零，就能选一个合适方向，让一次项带来的减少超过平方项带来的增加。</p>
+<h3>在 74 款车上重算一次</h3>
+<p>以下前四行是本章汽车实作的起点。独立运行后面的任一汽车代码块前，先重跑这四行。第一行会清空内存中的旧数据，请在已保存其他工作的会话中执行。</p>
+<pre class="worked"><code class="language-stata">use "auto.dta", clear
+isid make
+assert !missing(price,weight,length,foreign,mpg)
+generate double W = weight/100
+regress price W, vce(robust)
+predict double eh, residuals
+generate double weh = W*eh
+summarize eh weh</code></pre>
+<p>实际数据上，中心化交叉乘积和约为 901,312.60，车重离差平方和约为 4,409.42。相除得到 204.4063。用均价 6,165.2568 减去斜率乘平均车重 30.1946，得到截距约 −6.71。中间计算保留足够小数，最后再取整。</p>
+<p>检查最后两行输出，eh 和 weh 的均值应当都接近零。遇到极小的非零值，先看数量级。双精度运算仍有舍入误差。换用稳健标准误也不会改变这两个恒等式。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 残差平方和</h2>
+<p>三款构造车的均价为 6 千美元，平均重量为 30 百磅。每次让直线围绕平均点旋转，找出最低位置及左右对称的两个损失值。</p><div class="equation">\begin{equation}SSE=1.5+200(x-0.25)^2\end{equation}</div><p class="caption">取 x 为经过平均点的斜率。在这个演算中，x = 0.2 时，残差平方和约为 2 千美元²。</p><div class="sweep" data-grid="[0.0,0.01,20,[14.0,13.02,12.08,11.18,10.32,9.5,8.72,7.98,7.28,6.62,6.0,5.42,4.88,4.38,3.92,3.5,3.12,2.78,2.48,2.22,2.0,1.82,1.68,1.58,1.52,1.5,1.52,1.58,1.68,1.82,2.0,2.22,2.48,2.78,3.12,3.5,3.92,4.38,4.88,5.42,6.0,6.62,7.28,7.98,8.72,9.5,10.32,11.18,12.08,13.02,14.0]]">
+<div class="sweephead"><label for="dial">经过平均点的斜率 <b class="dx">0.2</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>残差平方和</span><strong class="dy">2</strong> 千美元²</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="残差平方和随经过平均点的斜率变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="50" value="20" step="1">
+<div class="ticks"><span>0</span><span>拖动或使用方向键</span><span>0.5</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“经过平均点的斜率”的一个取值，核对两种软件算出的残差平方和。</p><h3>Stata</h3><pre><code class="language-stata">local x = 0.2
+display 1.5+(200*(((`x')-0.25)^2))</code></pre><h3>Python</h3><pre><code class="language-python">x = 0.2
+y = 1.5+200*(x-0.25)**2
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>若强制直线经过原点，在三款构造车上重算斜率。两条等式中哪一条仍必然成立？</p><details class="solution"><summary>查看答案与推理</summary><p>强制过原点后，残差和不必为零　强制通过原点后，最优斜率等于 ∑WY / ∑W²。分子为 20 × 4 + 30 × 5 + 40 × 9 = 590，分母为 400 + 900 + 1,600 = 2,900。斜率约为 0.20345。车重与残差的乘积和仍为零，残差和却是 18 − 90 × 590 / 2,900，约为 −0.3103。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p>相关专题　<a href="../v2/modules/M02.html">M02 · OLS代数、残差正交性与R²</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-02.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/02-02.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/02-02.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="02-01.html">← 一元线性回归</a><a href="02-03.html">拟合优度R² →</a></nav></section>
+</main></body></html>

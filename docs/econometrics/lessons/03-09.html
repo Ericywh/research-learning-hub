@@ -1,37 +1,39 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="course-revision" content="2026-10-27-v2"><meta name="course-status" content="taught"><title>第3章·第9节｜样本选择偏差</title><link rel="stylesheet" href="../v2/course.css"><script defer src="../v2/course.js"></script><script defer src="../math-typography.js?v=20261104d"></script></head><body><header><a href="../">← 计量经济学120天课程</a><a href="../v2/">36模块新主线</a></header><main><div class="hero"><span class="badge">已授课</span><h1>第3章·第9节｜样本选择偏差</h1><p class="meta">原全课程第31课 / 120 · 原日期：无可核实日期 · 本次实质修订2026-10-27</p><p>本页现采用M22 样本选择与分位数回归核心讲义，保留原网址、编号及标题。<a href="../archive/2026-10-27/lessons/03-09.html">阅读修订前原稿</a>。</p></div><section class="paper" id="s1"><div class="concept-primer" data-concept-primer="2026-10-28"><h3>先把概念讲清楚，再读公式</h3><p>本课可分两次学习：先读以下解释和例子；能说清含义后，再读原理与公式，代码可以第三次再做。暂时看不懂公式，不必跳过概念直接复制命令。</p><h4>选择与删失</h4><p>选择决定谁进入可见样本；删失知道对象存在，但只知道结果超出某界。截断则连界外对象也不出现在数据中。</p><p class="concept-example"><strong>具体例子：</strong>只调查就业者工资是选择问题；低于3000一律记3000是左删失；完全不记录低工资者是截断。</p><h4>样本</h4><p>实际观察到的一组单位。样本能否代表总体取决于抽样与失访过程，不能只看人数。</p><p class="concept-example"><strong>具体例子：</strong>只调查大学毕业生，即使有一万人，也不能自动代表全部劳动者。</p><h4>期望</h4><p>随机变量的概率加权平均。条件期望E[Y｜X=x]表示在X取给定值时的总体平均，而非某一个人的必然结果。</p><p class="concept-example"><strong>具体例子：</strong>工资只有4000和8000且概率各一半，期望为6000；并不要求有人恰好挣6000。</p><details><summary>符号查阅（不要求一次学完）</summary><p>n表示样本量，i给观测编号；Σ表示对观测加总，E[·]表示总体期望，竖线“|”表示给定条件。β、θ通常是未知总体参数，b、带帽符号通常是样本估计。撇号′表示矩阵转置，⁻¹表示逆矩阵，√n表示样本量的平方根；→p与→d分别表示概率收敛和依分布收敛，不能当作普通等号。</p></details><p><a href="../v2/concepts.html">打开基础概念讲解册</a>，可查其他术语。<a href="../v2/concepts.html#c48">选择与删失</a>　<a href="../v2/concepts.html#c2">样本</a>　<a href="../v2/concepts.html#c5">期望</a>　</p><p><strong>读下面正文时：</strong>先找“研究什么量”，再找“需要什么前提”，最后看“怎样计算”。公式表达的是前面文字的关系；软件命令不能替代这些前提。</p></div><h2>1 · 核心问题与推导</h2><p>只观察就业者工资时，选择可能与未观测工资因素相关。Heckman先建模被观察概率，在联合正态等假设下通过逆米尔斯比修正条件误差均值。可信的排除变量影响选择但不直接影响结果，比只靠函数形式更有说服力。截断、删失、选择缺失是不同机制。分位数回归最小化非对称绝对损失，估计条件分位数，不是在某类固定低收入人群中做OLS；同一人的条件排名可随协变量变化。</p></section><section class="paper" id="s2"><h2>2 · 公式与统计前提</h2><div class="formula">\begin{equation}
-\rho_\tau(u)=u[\tau-\mathbf1\{u&lt;0\}],\qquad\widehat b_\tau=\underset b{\arg\min}\sum_i\rho_\tau(y_i-x_i^\top b)
-\end{equation}</div><p>Heckman不是所有缺失的通用修复；条件分位数系数差异不自动是个人处理效应异质性。</p></section><section class="paper" id="s3"><h2>3 · 图示与研究含义</h2><div class="diagram"><svg viewBox="0 0 680 100" role="img" aria-label="从识别到推断的学习路径"><title>识别先于估计，推断依赖统计条件</title><g fill="#173e49" font-size="20"><text x="20" y="55">目标量</text><text x="160" y="55">识别假设</text><text x="335" y="55">估计/优化</text><text x="520" y="55">方差与检验</text></g><path d="M95 50H145M255 50H320M445 50H505" stroke="#b98c3b" stroke-width="3"/></svg></div><p>图为概念示意；数值结论以运行代码和明确的数据来源为准。</p></section><section class="paper" id="s4"><h2>4 · 可复现实验：Stata与Python</h2><p>数据性质：固定种子的随机教学模拟，非真实研究数据。两种软件随机流不同，不要求逐行结果相同。Python已运行状态见<a href="../v2/validation.json">核验记录</a>；Stata尚未运行验证。</p><details><summary>Python · 展开代码</summary><p><a download href="../v2/labs/selection.py">下载完整脚本</a></p><button type="button" data-copy>复制代码</button><pre><code># Teaching experiment, synthetic data unless explicitly stated. Seed 20261027.
-import numpy as np
-import statsmodels.api as sm
-from scipy.special import ndtr
-from scipy.stats import norm
-rng=np.random.default_rng(20261027);n=6000
-x,z=rng.normal(size=(2,n));v=rng.normal(size=n)
-u=.6*v+.8*rng.normal(size=n);y=1+2*x+u
-d=(.3+.4*x+.8*z+v&gt;0) # z excluded from outcome by construction
-sel=sm.Probit(d,np.column_stack([np.ones(n),x,z])).fit(disp=False)
-eta=np.column_stack([np.ones(n),x,z])@sel.params
-lam=norm.pdf(eta)/np.clip(ndtr(eta),1e-10,1)
-X=sm.add_constant(x)
-naive=sm.OLS(y[d],X[d]).fit()
-two=sm.OLS(y[d],np.column_stack([X[d],lam[d]])).fit()
-qr=sm.QuantReg(y,X).fit(q=.25)
-print(&#x27;naive slope&#x27;,naive.params[1],&#x27;Heckman two-step slope&#x27;,two.params[1])
-print(&#x27;Point estimates only: second-step OLS default SE is not Heckman-corrected&#x27;)
-print(&#x27;conditional quantile .25&#x27;,qr.params)
-</code></pre></details><details><summary>Stata · 展开代码</summary><p><a download href="../v2/labs/selection.do">下载完整脚本</a></p><button type="button" data-copy>复制代码</button><pre><code>version 17.0
-clear all
-set more off
-set seed 20261027
-* Synthetic teaching data. Stata and NumPy RNG streams differ.
-set obs 6000
-gen double x=rnormal()
-gen double z=rnormal()
-gen double v=rnormal()
-gen double u=.6*v+.8*rnormal()
-gen double latent_y=1+2*x+u
-gen byte observed=(.3+.4*x+.8*z+v&gt;0)
-gen double y=latent_y if observed
-heckman y x, select(observed=x z) twostep
-qreg latent_y x, quantile(.25)
-</code></pre></details></section><section class="paper" id="s5"><h2>5 · 专属练习与参考答案</h2><p>只记录高于阈值者与将低于阈值者记为阈值，有何区别？</p><details><summary>展开答案与依据</summary><p>前者是截断，低值个体完全缺失；后者为删失，仍知道这些个体存在及结果低于阈值。</p></details></section><section class="paper" id="s6"><h2>6 · 学习验收</h2><p>独立解释本模块公式中的随机对象、目标量与关键条件；运行实验，改变一个前提并说明结果为何改变。只阅读或运行命令不等于掌握。</p><label><input type="checkbox" data-module-check="M22"> 已完成 M22 的推导、实验与练习</label></section><section class="paper" id="s7"><h2>7 · 原120课映射与资料</h2><p>原课编号、标题与历史授课日期保留。下列为主题映射，合并模块并不表示每节旧课均已独立重写。</p><a class="maplink" href="../v2/../lessons/03-09.html">原课 03-09</a><a class="maplink" href="../v2/../lessons/06-09.html">原课 06-09</a><a class="maplink" href="../v2/../lessons/07-10.html">原课 07-10</a><p><a href="../v2/review.html">评审回应与修订范围</a> · <a href="../v2/mapping.html">完整120课映射</a> · <a href="../v2/sources.html">原始文献与软件文档</a></p></section></main><script defer src="../study-progress.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第3章·第9节｜样本选择偏差 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="培训提高了就业率，为什么在职者平均工资反而下降？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="03-09">
+<main><div class="hero lesson-hero"><h1>第3章·第9节｜样本选择偏差</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>培训提高了就业率，为什么在职者平均工资反而下降？</h2>
+<p>某职业培训试点随机分配了名额。结项时，培训组更多人找到工作，在职者的平均月薪却低了。分析员怀疑随机分组出了问题。先复原两组里能进入工资表的人，再看随机化保护了哪一个比较。</p><p class="caption">本节用构造情境演算。数字用于展示比较方法。</p><h3>同一批人怎样从表中消失</h3><p>构造两个组成完全相同的组，每组 100 人。每组有 60 人无论如何都能就业，20 人只有参加培训才能就业，另外 20 人都没有工作。培训让原本就能就业者的工资从 5,000 元升到 5,200 元，新就业者月薪为 3,000 元。</p>
+<div class="gridbox" tabindex="0" role="region" aria-label="数据表"><table><thead><tr><th>比较项目</th><th>未培训</th><th>培训</th></tr></thead><tbody><tr><td>有工资记录的人数</td><td>60</td><td>80</td></tr><tr><td>工资总额（元）</td><td>300,000</td><td>372,000</td></tr><tr><td>在职者平均工资（元）</td><td>5,000</td><td>4,650</td></tr></tbody></table></div>
+<p>培训组在职者平均工资低 350 元。被带进就业市场的新人拉低了组内均值，即便原本能就业的每个人都涨了 200 元。观察到两个在职者均值时，无法直接知道哪 60 名培训者在未培训时也会就业。</p></section>
+<section class="paper" id="s2"><h2>选择如何改变误差的条件均值</h2>
+<p>用 S 表示是否就业。就业同时受培训和潜在工作能力影响，后者还影响工资。只保留 S = 1，就在培训与能力共同决定的结果上做了筛选。即使最初培训名额随机分配，两个在职子样本的能力分布也可能不同。</p>
+<p>若工资方程把未观察能力留在 u 中，想用在职者回归识别原有工资关系，需要特别检查 E(u | 培训, X, S = 1) 是否还满足外生要求。增加更多在职者只能更精确地描述筛选后的人群。</p></section>
+<section class="paper" id="s3"><h2>换指标时先换清楚问题</h2>
+<p>若项目关心每名入组者当月的工资收入，且已核实未就业者当月这一项收入确实为零，可按全部入组者算 3,720 − 3,000 = 720 元。这包含了就业机会和工资变化。若问题是未就业者可能获得的市场工资，给他们填零就改变了含义。</p>
+<p>建议把就业率、在职者工资和全体工资收入分别报告。未接通电话属于调查失访，不能等同于失业。选择修正还需额外条件，尤其要说明哪些变量影响进入样本却不直接决定潜在工资。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 培训组在职者平均工资</h2>
+<p>原来在职的 60 人从月薪 5,000 元升至 5,200 元，新增就业者月薪 3,000 元。逐步增加后者，找出培训组在职者平均工资低于原先 5,000 元的时点。</p><div class="equation">\begin{equation}\bar Y=\frac{60\times5200+3000x}{60+x}\end{equation}</div><p class="caption">取 x 为培训后新增就业人数。在这个演算中，x = 20 时，培训组在职者平均工资约为 4650 元/月。</p><div class="sweep" data-grid="[0.0,1.0,20,[5200.0,5163.9344262295,5129.0322580645,5095.2380952381,5062.5,5030.7692307692,5000.0,4970.1492537313,4941.1764705882,4913.0434782609,4885.7142857143,4859.1549295775,4833.3333333333,4808.2191780822,4783.7837837838,4760.0,4736.8421052632,4714.2857142857,4692.3076923077,4670.8860759494,4650.0,4629.6296296296,4609.756097561,4590.3614457831,4571.4285714286,4552.9411764706,4534.8837209302,4517.2413793103,4500.0,4483.1460674157,4466.6666666667,4450.5494505495,4434.7826086957,4419.3548387097,4404.2553191489,4389.4736842105,4375.0,4360.824742268,4346.9387755102,4333.3333333333,4320.0]]">
+<div class="sweephead"><label for="dial">培训后新增就业人数 <b class="dx">20</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>培训组在职者平均工资</span><strong class="dy">4650</strong> 元/月</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="培训组在职者平均工资随培训后新增就业人数变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="40" value="20" step="1">
+<div class="ticks"><span>0</span><span>拖动或使用方向键</span><span>40</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“培训后新增就业人数”的一个取值，核对两种软件算出的培训组在职者平均工资。</p><h3>Stata</h3><pre><code class="language-stata">local x = 20
+display ((60*5200)+(3000*(`x')))/(60+(`x'))</code></pre><h3>Python</h3><pre><code class="language-python">x = 20
+y = (60*5200+3000*x)/(60+x)
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>一家诊所只调查复诊者的疼痛分数。新疗法使轻症者更早康复，不再复诊。复诊者平均更痛，可以认定新疗法有害吗？</p><details class="solution"><summary>查看答案与推理</summary><p>不可以。新疗法改变了能被观察到的人，复诊者中重症占比可能提高。应在统一随访日主动联系最初全部入组者，分别记录康复、不适与失访。单纯增加复诊者人数仍不能恢复已康复者的结果。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p><a href="https://miguelhernan.org/whatifbook">Hernán 与 Robins · What If</a></p><p>相关专题　<a href="../v2/modules/M22.html">M22 · 样本选择与分位数回归</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-03.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/03-09.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/03-09.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="03-08.html">← 模型设定偏误</a><a href="03-10.html">Stata模型诊断进阶 →</a></nav></section>
+</main></body></html>

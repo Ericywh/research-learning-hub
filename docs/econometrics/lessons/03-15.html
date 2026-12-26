@@ -1,61 +1,38 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="course-revision" content="2026-10-27-v2"><meta name="course-status" content="taught"><title>第3章·第15节｜综合实操与阶段复习</title><link rel="stylesheet" href="../v2/course.css"><script defer src="../v2/course.js"></script><script defer src="../math-typography.js?v=20261104d"></script></head><body><header><a href="../">← 计量经济学120天课程</a><a href="../v2/">36模块新主线</a></header><main><div class="hero"><span class="badge">已授课</span><h1>第3章·第15节｜综合实操与阶段复习</h1><p class="meta">原全课程第37课 / 120 · 原日期：无可核实日期 · 本次实质修订2026-10-27</p><p>本页现采用M08 CLT与Slutsky的可行推断核心讲义，保留原网址、编号及标题。<a href="../archive/2026-10-27/lessons/03-15.html">阅读修订前原稿</a>。</p></div><section class="paper" id="s1"><div class="concept-primer" data-concept-primer="2026-10-28"><h3>先把概念讲清楚，再读公式</h3><p>本课可分两次学习：先读以下解释和例子；能说清含义后，再读原理与公式，代码可以第三次再做。暂时看不懂公式，不必跳过概念直接复制命令。</p><h4>CLT与学生化</h4><p>CLT描述中心化并按√n放大后的随机波动；学生化是再除以估计标准差，让统计量有可用的参考分布。</p><p class="concept-example"><strong>具体例子：</strong>√n(均值−μ)极限方差是σ²，继续除以一致估计的σ才得到标准正态。依赖和重尾可能使常见CLT不适用。</p><h4>抽样分布</h4><p>固定总体及抽样规则，反复抽取同样大小样本，每次计算估计量，所有可能结果形成的分布。</p><p class="concept-example"><strong>具体例子：</strong>把1000次样本均值画直方图，画的是均值的抽样分布，不是1000个人工资的分布。</p><h4>依分布收敛</h4><p>一列随机量的分布逐渐接近某个极限分布，记作→d；不等于随机量本身趋近某个常数。</p><p class="concept-example"><strong>具体例子：</strong>CLT研究√n(均值−μ)的分布形状；未经缩放的均值则可依概率趋近μ，两者讨论不同对象。</p><details><summary>符号查阅（不要求一次学完）</summary><p>n表示样本量，i给观测编号；Σ表示对观测加总，E[·]表示总体期望，竖线“|”表示给定条件。β、θ通常是未知总体参数，b、带帽符号通常是样本估计。撇号′表示矩阵转置，⁻¹表示逆矩阵，√n表示样本量的平方根；→p与→d分别表示概率收敛和依分布收敛，不能当作普通等号。</p></details><p><a href="../v2/concepts.html">打开基础概念讲解册</a>，可查其他术语。<a href="../v2/concepts.html#c34">CLT与学生化</a>　<a href="../v2/concepts.html#c17">抽样分布</a>　<a href="../v2/concepts.html#c18">依分布收敛</a>　</p><p><strong>读下面正文时：</strong>先找“研究什么量”，再找“需要什么前提”，最后看“怎样计算”。公式表达的是前面文字的关系；软件命令不能替代这些前提。</p></div><h2>1 · 核心问题与推导</h2><p>CLT描述中心化并放大后的抽样分布，不是原始数据变成正态。回归中需要对得分xᵢuᵢ检查矩与依赖条件。若n⁻¹/²Σxᵢuᵢ趋于N(0,S)，Q̂趋于非奇异常数Q，Slutsky给出√n(b−β)的极限方差Q⁻¹SQ⁻¹。以一致估计的渐近标准差学生化，统计量趋于N(0,1)。Slutsky不要求两项独立，但替换量必须趋于常数；除法要求该常数非零。不存在普遍的n&gt;100门槛，近似速度取决于偏态、重尾、杠杆与有效独立信息。</p></section><section class="paper" id="s2"><h2>2 · 公式与统计前提</h2><div class="formula">\begin{equation}
-\sqrt n(\widehat b-\beta)\xrightarrow{d}\mathcal N(0,V),\qquad \frac{\widehat b_j-\beta_j}{\widehat{\mathrm{SE}}(\widehat b_j)}\xrightarrow{d}\mathcal N(0,1)
-\end{equation}</div><p>模拟覆盖率本身有抽样波动。R次实验的标准误约√[p(1−p)/R]，不能保证恰好95%。</p></section><section class="paper" id="s3"><h2>3 · 图示与研究含义</h2><div class="diagram"><svg viewBox="0 0 680 100" role="img" aria-label="从识别到推断的学习路径"><title>识别先于估计，推断依赖统计条件</title><g fill="#173e49" font-size="20"><text x="20" y="55">目标量</text><text x="160" y="55">识别假设</text><text x="335" y="55">估计/优化</text><text x="520" y="55">方差与检验</text></g><path d="M95 50H145M255 50H320M445 50H505" stroke="#b98c3b" stroke-width="3"/></svg></div><p><a href="../v2/labs/results/clt.svg">查看实际Monte Carlo直方图</a>及<a href="../v2/labs/results/asymptotics.csv">数值结果</a>。比较的是重复抽样的统计量分布。</p></section><section class="paper" id="s4"><h2>4 · 可复现实验：Stata与Python</h2><p>数据性质：固定种子的随机教学模拟，非真实研究数据。两种软件随机流不同，不要求逐行结果相同。Python已运行状态见<a href="../v2/validation.json">核验记录</a>；Stata尚未运行验证。</p><details><summary>Python · 展开代码</summary><p><a download href="../v2/labs/asymptotics.py">下载完整脚本</a></p><button type="button" data-copy>复制代码</button><pre><code># Teaching experiment, synthetic data unless explicitly stated. Seed 20261027.
-import numpy as np
-import csv
-from pathlib import Path
-rng=np.random.default_rng(20261027)
-R=1000; rows=[]; hist=[]
-for n in [30,200,2000]:
-    bs=[]; ts=[]
-    for r in range(R):
-        x=rng.uniform(0,4,n)
-        u=x*(rng.exponential(size=n)-1) # E[u|x]=0; heteroskedastic, skewed
-        y=1+2*x+u
-        xc=x-x.mean(); den=xc@xc
-        b=xc@y/den; e=y-(y.mean()-b*x.mean())-b*x
-        se=np.sqrt(n/(n-2)*np.sum(xc**2*e**2))/den
-        bs.append(b);ts.append((b-2)/se)
-    bs=np.array(bs);ts=np.array(ts)
-    cover=np.mean(np.abs(ts)&lt;=1.96)
-    row=dict(n=n,bias=float(bs.mean()-2),sd=float(bs.std(ddof=1)),
-             rmse=float(np.sqrt(np.mean((bs-2)**2))),coverage=float(cover),
-             mcse=float(np.sqrt(cover*(1-cover)/R)))
-    rows.append(row);print(row)
-    counts,edges=np.histogram(ts,bins=np.linspace(-4,4,33))
-    hist.append((n,counts))
-out=Path(__file__).resolve().parent/&#x27;results&#x27;;out.mkdir(exist_ok=True)
-with (out/&#x27;asymptotics.csv&#x27;).open(&#x27;w&#x27;,newline=&#x27;&#x27;) as f:
-    w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
-# Actual Monte Carlo histograms; no hand-drawn density presented as results.
-svg=[&#x27;&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 960 330&quot; role=&quot;img&quot; aria-label=&quot;Monte Carlo studentized statistics&quot;&gt;&#x27;,&#x27;&lt;rect width=&quot;960&quot; height=&quot;330&quot; fill=&quot;#f8fafb&quot;/&gt;&#x27;]
-for panel,(n,counts) in enumerate(hist):
-    for j,c in enumerate(counts):
-        h=220*c/max(counts)
-        svg.append(f&#x27;&lt;rect x=&quot;{panel*320+15+j*9}&quot; y=&quot;{270-h}&quot; width=&quot;8&quot; height=&quot;{h}&quot; fill=&quot;#247c80&quot;/&gt;&#x27;)
-    svg.append(f&#x27;&lt;text x=&quot;{panel*320+18}&quot; y=&quot;30&quot;&gt;n={n}, R={R}&lt;/text&gt;&lt;text x=&quot;{panel*320+18}&quot; y=&quot;302&quot;&gt;t scale: -4 to 4&lt;/text&gt;&#x27;)
-svg.append(&#x27;&lt;/svg&gt;&#x27;);(out/&#x27;clt.svg&#x27;).write_text(&#x27;&#x27;.join(svg),encoding=&#x27;utf-8&#x27;)
-</code></pre></details><details><summary>Stata · 展开代码</summary><p><a download href="../v2/labs/asymptotics.do">下载完整脚本</a></p><button type="button" data-copy>复制代码</button><pre><code>version 17.0
-clear all
-set more off
-set seed 20261027
-* Synthetic teaching data. Stata and NumPy RNG streams differ.
-capture program drop experiment
-program define experiment, rclass
-    syntax, N(integer)
-    drop _all
-    quietly set obs `n&#x27;
-    gen double x=runiform(0,4)
-    gen double u=x*(rexponential(1)-1)
-    gen double y=1+2*x+u
-    quietly regress y x, vce(robust)
-    return scalar b=_b[x]
-    return scalar t=(_b[x]-2)/_se[x]
-end
-foreach n in 30 200 2000 {
-    simulate b=r(b) t=r(t), reps(1000) nodots: experiment, n(`n&#x27;)
-    gen double covered=abs(t)&lt;=1.96
-    summarize b t covered
-    histogram t, normal name(n`n&#x27;, replace) title(&quot;n=`n&#x27;, R=1000&quot;)
-}
-</code></pre></details></section><section class="paper" id="s5"><h2>5 · 专属练习与参考答案</h2><p>p=0.95、R=1000时模拟覆盖率的标准误约多少？</p><details><summary>展开答案与依据</summary><p>约0.0069。因此0.943与0.950的差异本身不足以证明程序错误。</p></details></section><section class="paper" id="s6"><h2>6 · 学习验收</h2><p>独立解释本模块公式中的随机对象、目标量与关键条件；运行实验，改变一个前提并说明结果为何改变。只阅读或运行命令不等于掌握。</p><label><input type="checkbox" data-module-check="M08"> 已完成 M08 的推导、实验与练习</label></section><section class="paper" id="s7"><h2>7 · 原120课映射与资料</h2><p>原课编号、标题与历史授课日期保留。下列为主题映射，合并模块并不表示每节旧课均已独立重写。</p><a class="maplink" href="../v2/../lessons/03-15.html">原课 03-15</a><p><a href="../v2/review.html">评审回应与修订范围</a> · <a href="../v2/mapping.html">完整120课映射</a> · <a href="../v2/sources.html">原始文献与软件文档</a></p></section></main><script defer src="../study-progress.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第3章·第15节｜综合实操与阶段复习 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="收到一份漂亮的回归表，先追问什么？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="03-15">
+<main><div class="hero lesson-hero"><h1>第3章·第15节｜综合实操与阶段复习</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>收到一份漂亮的回归表，先追问什么？</h2>
+<p>某渠道试行理赔资料预审。报告称每多一次预审可缩短 1.6 天，标准误 0.4，建议立即全面推广。把前十四节的方法串起来，你需要判断哪些数字可以保留、哪些表述要改，以及补什么资料最有价值。</p><p class="caption">本节用构造情境演算。数字用于展示比较方法。</p><h3>先还原时间顺序与样本</h3><p>下列均为构造情境。共受理 1,000 案，统计日已结案 800 案，另有 200 案仍在处理。回归用已结案案件的最终用时解释预审绩效，具体把处理天数 Y 放左侧，把预审次数 X 和报案时损失额放右侧。</p>
+<p>先核对预审次数的记录时间。若直到结案才汇总所有预审，办理越久就越有机会多审几次，结果也会反向影响 X。只保留提前结案的人，又把观察窗口内没有办完的慢案排除了。延长观察期、保留未结案状态和时间戳，比先改标准误更迫切。</p></section>
+<section class="paper" id="s2"><h2>把一笔系数变化拆成两步</h2>
+<p>补录报案时的标准化复杂度后，仅 700 个已结案案件同时有资料。在这 700 案上重估原式，预审系数从 −1.6 变为 −1.2。再加入复杂度，系数变为 −0.5。少掉的 100 案对应 0.4 天变化，控制项对应另外 0.7 天。</p>
+<p>若完整式中复杂度每高一分对应多 2 天，按遗漏变量恒等式，在这 700 案中固定原控制项时，复杂度对预审次数的斜率应为 (−1.2 + 0.5)/2 = −0.35。较简单的案件反而多预审，这是一条值得核查的分配线索。</p></section>
+<section class="paper" id="s3"><h2>把诊断结论写给业务部门</h2>
+<p>假定考虑了数据依赖结构后，最后一列可用标准误为 0.6，在大样本正态近似下区间约为 −0.5 ± 1.96 × 0.6，即 −1.68 至 0.68 天。这一范围容许缩短也容许延长。三个系数来自不同口径，不能只呈现最显著的第一列。</p>
+<p>可以写成“在复杂度记录完整的 700 个已结案案件中，固定报案损失额和复杂度后，多一次预审对应平均用时少约半天。未结案和预审分配方式仍可能改变比较结果。”若要评估推广，可在符合条件的新案受理时随机提供额外预审机会，预先约定统一的观察期及未结案处理。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 由样本更换带来的系数变化</h2>
+<p>在 800 案中原斜率为负 1.6。调整只用 700 个完整案件重估同一方程时的斜率。正值表示斜率向上移动。先分清这笔变化，才比较新增控制项的贡献。</p><div class="equation">\begin{equation}\Delta=b_{700}-(-1.6)\end{equation}</div><p class="caption">取 x 为同样本下未调整复杂度的斜率。在这个演算中，x = -1.2 时，由样本更换带来的系数变化约为 0.4 天/次。</p><div class="sweep" data-grid="[-2.0,0.1,8,[-0.4,-0.3,-0.2,-0.1,0.0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0,1.1,1.2,1.3,1.4,1.5,1.6]]">
+<div class="sweephead"><label for="dial">同样本下未调整复杂度的斜率 <b class="dx">-1.2</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>由样本更换带来的系数变化</span><strong class="dy">0.4</strong> 天/次</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="由样本更换带来的系数变化随同样本下未调整复杂度的斜率变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="20" value="8" step="1">
+<div class="ticks"><span>-2</span><span>拖动或使用方向键</span><span>0</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“同样本下未调整复杂度的斜率”的一个取值，核对两种软件算出的由样本更换带来的系数变化。</p><h3>Stata</h3><pre><code class="language-stata">local x = -1.2
+display (`x')+1.6</code></pre><h3>Python</h3><pre><code class="language-python">x = -1.2
+y = x+1.6
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>若系统只记录统计日仍未结案的案件，能把当前已等待的天数当作最终处理时长吗？请提出一个无需等到全部结案的结果指标。</p><details class="solution"><summary>查看答案与推理</summary><p>尚未结案的已等待天数只是最终时长的下界。可在新的完整受理名单内，等每案都有至少 30 天观察机会后，比较受理后 30 天内结案的比例。仍需要全部受理名单及结案日期，不能从一张未结案表恢复分母。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p>相关专题　<a href="../v2/modules/M08.html">M08 · CLT与Slutsky的可行推断</a>　<a href="../v2/modules/M36.html">M36 · 论文复现项目与验收标准</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-03.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/03-15.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/03-15.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="03-14.html">← 标准误与聚类推断</a><a href="04-01.html">反事实与潜在结果框架 →</a></nav></section>
+</main></body></html>

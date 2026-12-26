@@ -1,86 +1,56 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="course-date" content="2026-10-21"><meta name="description" content="第2章·第8节｜F检验与联合假设｜全课程第15课历史授课原文归档，含双软件代码与练习答案"><title>第2章·第8节｜F检验与联合假设</title><link rel="stylesheet" href="../course-theme.css?v=20261027"><script defer src="../course-theme.js?v=20261027"></script><style>body{margin:0;background:#f5f8fa;color:#223443;font:16px/1.8 system-ui,"Noto Sans SC",sans-serif}main{max-width:1080px;margin:auto;padding:24px}a{color:#147d82}.hero{padding:32px;background:#17384a;color:#fff;border-radius:18px;margin-bottom:22px}.hero h1,.hero p{color:#fff!important}.paper{padding:25px;background:white;border-radius:13px;margin:17px 0;border:1px solid #dce5eb}.paper h2{color:#264456}.equation{overflow-x:auto;padding:15px;background:#f3f7f8}.codefold{margin:14px 0;border:1px solid #d0dde3;border-radius:9px;overflow:hidden}.codefold summary{padding:12px;background:#ecf3f4;cursor:pointer;color:#244c58}.codefold pre{padding:18px;margin:0;background:#152c3e;color:#f1f7fb;overflow:auto;font:13px/1.7 monospace}.codefold code{color:inherit}.archive-note{font-size:13px;color:#526a75}@media(max-width:650px){main{padding:12px}.paper{padding:19px}}</style><script defer src="../math-typography.js?v=20261104d"></script></head><body><aside class="archive-note" style="margin:20px auto;padding:18px;max-width:940px;background:#fff8e6;border-left:4px solid #b98c3b"><strong>本课保留原稿，尚未逐课实质重写。</strong><p>历史“已授课”为展示状态，不代表本次审校通过。旧文可能包含评审指出的占位代码或重复练习，请优先学习对应新模块：<a href="../v2/modules/M06.html">M06</a>　</p><a href="../archive/2026-10-27/lessons/02-08.html">未经修改的历史档案</a> · <a href="../v2/review.html">修订范围</a><p><a href="../v2/concepts.html">术语不熟悉？先读基础概念讲解册</a></p></aside><main><header><a href="../index.html">← 计量经济学120天课程目录</a></header><section class="hero"><h1>第2章·第8节｜F检验与联合假设</h1><p>全课程第15课 / 共120课 · 原授课日期：2026-10-21 · 10—15分钟</p></section><p class="archive-note">本页根据已授课私人Notion原始讲义归档；代码为可复现示例，未经运行的数值不作实际回归输出。</p><article><p>&lt;callout icon=&quot;📘&quot; color=&quot;green_bg&quot;&gt; <strong>全课程第15课 / 共120课</strong></p>
-<p>授课日期：2026年10月21日（Asia/Taipei）预计学习时间：10—15分钟 &lt;/callout&gt;</p>
-<section class="paper" id="s1"><h2>一、通俗理解</h2>
-<p>上一课的t检验回答“某一个回归系数是否为零”。但研究问题常常涉及一组系数。例如，汽车重量和车身长度分别与价格有关，我们更想问：<strong>控制截距后，重量与长度这两个变量是否整体具有线性解释力？</strong></p>
-<p>不能简单地观察两个单独t检验的p值，再推断联合检验结果。重量和长度通常相关，两个系数估计量之间也可能存在协方差。即使单项检验都未达到5%显著性，联合检验仍可能拒绝原假设；反之亦然。</p>
-<p><strong>F检验</strong>用于检验多个线性约束是否同时成立。它检验的是指定回归模型中的统计假设，不自动说明这些变量具有因果作用。</p>
-</section>
-<section class="paper" id="s2"><h2>二、核心理论与公式</h2>
-<p>考虑含截距模型：汽车价格对重量（单位100磅）和车身长度进行OLS回归。我们提出两个同时成立的约束：</p>
-<div class="equation">\begin{equation}
-H_0:\ \beta_{\mathrm{weight100}}=0,\quad\beta_{\mathrm{length}}=0;\qquad H_1:\ \text{至少一个系数不为零}.
-\end{equation}</div>
-<p>一般地，将需要同时检验的 $q$ 个线性约束写为 $R\beta=r$。使用HC1异方差稳健协方差矩阵，联合Wald检验的F型统计量为：</p>
-<div class="equation">\begin{equation}
-F_W=\frac{(R\widehat\beta-r)^\top\left[R\widehat V_{\mathrm{HC1}}R^\top\right]^{-1}(R\widehat\beta-r)}{q}.
-\end{equation}</div>
-<p>其中，$\widehat\beta$ 是OLS系数向量，$R$ 为约束矩阵，$r$ 为约束值，$\widehat V_{\mathrm{HC1}}$ 为系数估计量的HC1稳健协方差矩阵。要求回归设计矩阵满列秩、约束独立且括号中的矩阵可逆。</p>
-<p>本例有 $q=2$ 个约束。若样本量为 $n$、解释变量数为 $k=2$，软件通常以 $F_{2,n-3}$ 作为参考分布计算p值。<strong>对HC1稳健Wald检验，这一般是依赖适当大样本条件的近似，而不是精确小样本F分布。</strong> 在单个约束且采用一致协方差估计时，F型Wald统计量等于相应t统计量的平方。</p>
-</section>
-<section class="paper" id="s3"><h2>三、实证案例与数据</h2>
-<p>继续使用Stata Press公开的1978年汽车教学数据 <code>auto.dta</code>，原始文件包含74条车型记录。变量为 <code>price</code>（美元）、<code>weight</code>（磅）和 <code>length</code>（英寸），构造 <code>weight100=weight/100</code>。只保留三个原变量均非缺失的观测；有效样本量由代码计算，不预设筛选结果。</p>
-<p>本课联合检验“在该线性模型中，重量和长度的总体斜率是否同时为零”。即使检验拒绝原假设，也只能说明模型层面的条件线性关联具有统计证据，不能将其直接解释为改变重量或长度的因果效应。</p>
-<p>数据来源：<a href="https://www.stata-press.com/data/r19/auto.dta" rel="noopener noreferrer">Stata Press auto.dta</a>。</p>
-</section>
-<section class="paper" id="s4"><h2>四、Stata与Python实现</h2>
-<p>两套代码使用相同数据、样本、含截距OLS模型、HC1稳健协方差，以及两个相同的线性约束。均未在本课实际运行，不报告未经核实的F值或p值。</p>
-<h3>4.1 Stata</h3><details class="codefold"><summary>点击展开 Stata 完整代码</summary><pre><code class="language-stata">clear all
-* 读取公开数据并统一完整案例样本
-use &quot;https://www.stata-press.com/data/r19/auto.dta&quot;, clear
-keep if !missing(price, weight, length)
-generate double weight100 = weight / 100
-count
-
-* HC1异方差稳健标准误的OLS
-regress price weight100 length, vce(robust)
-
-* 联合原假设：两个斜率同时等于零
-test weight100 = 0
-test length = 0, accumulate
-
-* 直接一次性联合检验，结果应与上面一致
-test weight100 length
-display &quot;联合F统计量：&quot; r(F)
-display &quot;联合检验p值：&quot; r(p)</code></pre></details><h3>4.2 Python</h3><details class="codefold"><summary>点击展开 Python 完整代码</summary><pre><code class="language-python">import pandas as pd
-import statsmodels.api as sm
-
-url = &quot;https://www.stata-press.com/data/r19/auto.dta&quot;
-cols = [&quot;price&quot;, &quot;weight&quot;, &quot;length&quot;]
-df = pd.read_stata(url)[cols].dropna().copy()
-df[&quot;weight100&quot;] = df[&quot;weight&quot;] / 100
-
-y = df[&quot;price&quot;]
-X = sm.add_constant(df[[&quot;weight100&quot;, &quot;length&quot;]])
-
-# 与Stata一致的HC1稳健协方差
-fit = sm.OLS(y, X).fit(cov_type=&quot;HC1&quot;, use_t=True)
-
-# 两个斜率同时为零的联合Wald F检验
-joint = fit.wald_test(
-    &quot;weight100 = 0, length = 0&quot;,
-    use_f=True,
-    scalar=True
-)
-
-print(&quot;有效样本量：&quot;, len(df))
-print(&quot;系数：&quot;, fit.params)
-print(&quot;联合F统计量：&quot;, joint.statistic)
-print(&quot;分子自由度：&quot;, joint.df_num)
-print(&quot;分母自由度：&quot;, joint.df_denom)
-print(&quot;联合检验p值：&quot;, joint.pvalue)</code></pre></details><p>比较时应核对样本量、F统计量、自由度及p值。Stata的 <code>vce(robust)</code> 和Python的 <code>cov_type=&quot;HC1&quot;</code> 采用相应的有限样本缩放。不要把经典同方差条件下基于残差平方和的F检验与这里的稳健Wald F检验混为一谈。</p>
-</section>
-<section class="paper" id="s5"><h2>五、初学者避坑</h2>
-<p><strong>误区一：两个单项t检验都不显著，联合F检验必然不显著。</strong> 错。联合检验利用了系数之间的协方差，不能只根据单项p值判断。</p>
-<p><strong>误区二：稳健F检验在任意小样本中都服从精确F分布。</strong> 错。HC1稳健推断通常依赖大样本近似；样本量较小或高杠杆点明显时尤其需要谨慎。</p>
-<p><strong>误区三：联合拒绝零系数就证明存在因果作用。</strong> 错。检验本身不验证外生性，也不能排除遗漏变量、反向因果和选择问题。</p>
-</section>
-<section class="paper" id="s6"><h2>六、今日练习</h2>
-<p><strong>概念题：</strong> 两个变量各自的双侧t检验p值均大于0.05，是否意味着检验“两个系数同时为零”的联合F检验一定不能拒绝？为什么？</p>
-<p><strong>参考答案：</strong> 不一定。联合统计量还取决于两个系数估计量的协方差；分别检验与联合检验的拒绝域不同。应直接对两个约束进行联合检验。</p>
-<p><strong>计算题：</strong> 一个纯教学例子中，两项系数估计为 $(2,1)^\top$，其稳健协方差矩阵为 $\operatorname{diag}(1,4)$。检验两个总体系数同时为零，计算F型Wald统计量。若题设5%临界值为3.2，应如何判断？</p>
-<p><strong>参考答案：</strong> 两个约束的二次型为 $2^2/1+1^2/4=4.25$；除以约束数 $q=2$，得到 $F_W=2.125$。因为 $2.125&lt;3.2$，在题设临界值下不拒绝联合原假设。该数字为构造案例，不是汽车数据的回归结果。</p>
-</section>
-<section class="paper" id="s7"><h2>七、学习进度</h2>
-<p>本课为<strong>第2章·第8节｜F检验与联合假设</strong>，全课程第15课 / 共120课，数据源为Stata Press <code>auto.dta</code>。原纲下一课为<strong>第2章·第9节｜虚拟变量</strong>（全课程第16课）。</p>
-<p>第13、14课已经在普通聊天及私人Notion完成，但GitHub源码归档仍待补齐；它们不应因此被重新计算为未授课。</p>
-</section></article></main></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第2章·第8节｜F检验与联合假设 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught"><meta name="course-date" content="2026-10-21">
+<meta name="description" content="同时去掉车重和车长，会损失多少？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="02-08">
+<main><div class="hero lesson-hero"><h1>第2章·第8节｜F检验与联合假设</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>同时去掉车重和车长，会损失多少？</h2>
+<p>若只允许保留一个均价，能否与同时使用车重、车长的模型竞争？现在先不加入产地。原假设要求两个斜率同时为零。只要其中一个不为零，这个原假设就不成立。</p><p class="caption">实作准备　将 <a href="https://www.stata-press.com/data/r19/auto.dta">auto.dta</a> 保存到工作目录。先保存手头数据，在新会话中运行本节代码。</p><details class="setup"><summary>运行汽车示例前，先运行这四行 Stata 命令</summary><pre class="worked"><code class="language-stata">use "auto.dta", clear
+isid make
+assert !missing(price,weight,length,foreign,mpg)
+generate double W = weight/100</code></pre></details></section>
+<section class="paper" id="s2"><h2>从数据到模型</h2>
+<h3>把限制写成一笔损失</h3>
+<div class="gridbox" tabindex="0" role="region" aria-label="数据表"><table><thead><tr><th>模型</th><th>可以使用的变量</th><th>残差平方和（美元²）</th><th>剩余自由度</th></tr></thead><tbody><tr><td>受限模型</td><td>只有截距</td><td>635,065,396</td><td>73</td></tr><tr><td>完整模型</td><td>截距、车重、车长</td><td>414,340,116</td><td>71</td></tr></tbody></table></div>
+<p>取消两个限制能少损失约 2.21 亿美元²。数目很大，但单位一换成千美元，数字就会缩小一百万倍。要让检验不受单位支配，需用完整模型每个剩余自由度承担的损失做参照。</p>
+<div class="equation">\begin{equation}F = \frac{({SSE}_{r} - {SSE}_{u}) / q}{{SSE}_{u} / (n - k)} = \frac{(635,065,396 - 414,340,116) / 2}{414,340,116 / 71} \approx  18.91\end{equation}</div>
+<p>r、u 分别代表受限与完整模型，q 为独立限制数，k 为完整模型中参数的个数。在经典同方差、误差无相关且条件正态等假设下，原假设成立时这个比值服从 F(2, 71) 分布。分子比较释放两个参数带来的改善，分母衡量模型还剩多少噪声。</p>
+<pre class="worked"><code class="language-stata">regress price W length
+test W length
+regress price W length, vce(robust)
+test W length</code></pre>
+<p>前两行给出经典 F = 18.9114。后两行用 HC1 稳健协方差，得到 F = 18.9445。两次都得到 p &lt; 0.001。稳健结果来自对两个斜率的联合检验，不能把相同的残差平方和再代一遍就得到。</p>
+<p class="prompt"><strong>先判断检验对象</strong>　若模型还包含产地，只检验车重、车长时，受限模型必须保留产地。只有这里这种同时去掉全部斜率的情形，才可以直接把总平方和拿来当受限模型的损失。</p>
+<p class="caption">命令说明见 Stata联合检验。若要比较嵌套模型，须使用相同记录、同一个因变量和一致的权重。</p></section>
+<section class="paper" id="s3"><h2>两个 t 值都知道了，为什么还缺一个数？</h2>
+<p>给你两份报告。每份报告有两个斜率，点估计都是 1.5，标准误都是 1，因此每个单项 t 都是 1.5。还有一项信息藏在表格外，两个估计值在反复抽样中，倾向于一起偏高，还是一个偏高时另一个偏低？</p>
+<h3>用和与差看清这个问题</h3>
+<p>把两个斜率相加得 3，相减得 0。若两者估计误差的相关系数为 ρ，和的方差为 1 + 1 + 2ρ，差的方差为 1 + 1 − 2ρ。两者方差相等使和与差不相关。这里偏离零的全部信息都在“和”上。</p>
+<p class="derive">$$F = \frac{1}{2} \times  (\frac{{3}^{2}}{2 + 2\rho } + \frac{{0}^{2}}{2 - 2\rho }) = \frac{2.25}{1 + \rho }$$</p>
+<div class="gridbox" tabindex="0" role="region" aria-label="数据表"><table><thead><tr><th>构造情形</th><th>估计误差相关系数</th><th>和的标准误</th><th>联合 F</th></tr></thead><tbody><tr><td>通常一起偏高</td><td>+0.5</td><td>1.732</td><td>1.50</td></tr><tr><td>通常朝相反方向偏</td><td>−0.5</td><td>1.000</td><td>4.50</td></tr></tbody></table></div>
+<p>如果平时就常常一起偏高，这次两个正估计同时出现并不特别。若平时一个偏高另一个就偏低，两个同时偏高便更难用抽样波动解释。稳健 Wald 检验正是利用整张协方差矩阵，按各个方向的不确定性衡量偏离，再除以限制数。</p>
+<h3>回看真实的车价输出</h3>
+<p>用上文稳健回归，车重的单项 p 为 0.0083，车长为 0.0867。联合拒绝“同时为零”，仍不能声称两者各自都显著。若只检验一个限制，在相同协方差估计和参考自由度下，F 就是对应 t 值的平方。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 经典 F 统计量</h2>
+<p>平方和统一用百万美元²。保持两条限制、完整模型残差平方和以及自由度不变。该算法对应同方差下的经典检验。</p><div class="equation">\begin{equation}F=\frac{x/2}{414.340116/71}\end{equation}</div><p class="caption">取 x 为释放限制减少的平方和。在这个演算中，x = 220 时，经典 F 统计量约为 18.8492 倍。</p><div class="sweep" data-grid="[0.0,5.0,44,[0.0,0.4283920218,0.8567840436,1.2851760654,1.7135680871,2.1419601089,2.5703521307,2.9987441525,3.4271361743,3.8555281961,4.2839202179,4.7123122396,5.1407042614,5.5690962832,5.997488305,6.4258803268,6.8542723486,7.2826643704,7.7110563921,8.1394484139,8.5678404357,8.9962324575,9.4246244793,9.8530165011,10.2814085228,10.7098005446,11.1381925664,11.5665845882,11.99497661,12.4233686318,12.8517606536,13.2801526753,13.7085446971,14.1369367189,14.5653287407,14.9937207625,15.4221127843,15.8505048061,16.2788968278,16.7072888496,17.1356808714,17.5640728932,17.992464915,18.4208569368,18.8492489586,19.2776409803,19.7060330021,20.1344250239,20.5628170457,20.9912090675,21.4196010893,21.8479931111,22.2763851328,22.7047771546,23.1331691764,23.5615611982,23.98995322,24.4183452418,24.8467372635,25.2751292853,25.7035213071,26.1319133289,26.5603053507,26.9886973725,27.4170893943,27.845481416,28.2738734378,28.7022654596,29.1306574814,29.5590495032,29.987441525,30.4158335468,30.8442255685,31.2726175903,31.7010096121,32.1294016339,32.5577936557,32.9861856775,33.4145776993,33.842969721,34.2713617428]]">
+<div class="sweephead"><label for="dial">释放限制减少的平方和 <b class="dx">220</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>经典 F 统计量</span><strong class="dy">18.849</strong> 倍</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="经典 F 统计量随释放限制减少的平方和变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="80" value="44" step="1">
+<div class="ticks"><span>0</span><span>拖动或使用方向键</span><span>400</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“释放限制减少的平方和”的一个取值，核对两种软件算出的经典 F 统计量。</p><h3>Stata</h3><pre><code class="language-stata">local x = 220
+display ((`x')/2)/(414.340116/71)</code></pre><h3>Python</h3><pre><code class="language-python">x = 220
+y = (x/2)/(414.340116/71)
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>“车重系数为 300 且车长系数为零”有几条限制？拒绝后能定位哪条错吗？</p><details class="solution"><summary>查看答案与推理</summary><p>拒绝的是两个条件同时成立　两条独立限制分别是车重斜率为 300、车长斜率为零。联合拒绝只表明有证据反对它们同时成立。要知道哪项与指定值冲突，应分别估计相应的差额及区间。若同时检验多项并挑选结论，还要考虑多重比较问题。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p><a href="https://www.stata.com/manuals/rtest.pdf">Stata · 联合检验</a></p><p>相关专题　<a href="../v2/modules/M06.html">M06 · 精确t/F与渐近Wald检验</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-02.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/02-08.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/02-08.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="02-07.html">← t检验</a><a href="02-09.html">虚拟变量 →</a></nav></section>
+</main></body></html>

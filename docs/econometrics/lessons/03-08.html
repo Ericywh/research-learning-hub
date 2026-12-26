@@ -1,30 +1,39 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="course-revision" content="2026-10-27-v2"><meta name="course-status" content="taught"><title>第3章·第8节｜模型设定偏误</title><link rel="stylesheet" href="../v2/course.css"><script defer src="../v2/course.js"></script><script defer src="../math-typography.js?v=20261104d"></script></head><body><header><a href="../">← 计量经济学120天课程</a><a href="../v2/">36模块新主线</a></header><main><div class="hero"><span class="badge">已授课</span><h1>第3章·第8节｜模型设定偏误</h1><p class="meta">原全课程第30课 / 120 · 原日期：无可核实日期 · 本次实质修订2026-10-27</p><p>本页现采用M11 Delta方法、梯度与比值失稳核心讲义，保留原网址、编号及标题。<a href="../archive/2026-10-27/lessons/03-08.html">阅读修订前原稿</a>。</p></div><section class="paper" id="s1"><div class="concept-primer" data-concept-primer="2026-10-28"><h3>先把概念讲清楚，再读公式</h3><p>本课可分两次学习：先读以下解释和例子；能说清含义后，再读原理与公式，代码可以第三次再做。暂时看不懂公式，不必跳过概念直接复制命令。</p><h4>Delta方法</h4><p>用函数在真值附近的切线近似，把系数的不确定性传递给其非线性函数。</p><p class="concept-example"><strong>具体例子：</strong>若b=0.2、SE(b)=0.1，exp(b)的SE约为exp(0.2)×0.1=0.122。曲率大或分母近零时近似可能差。</p><h4>梯度与导数</h4><p>导数是一个输入微变时函数的局部变化率；梯度把多参数的各偏导数排成向量。</p><p class="concept-example"><strong>具体例子：</strong>g(b)=exp(b)，导数仍为exp(b)；g(b₁,b₂)的误差取决于两个偏导及b₁、b₂的协方差。</p><h4>置信区间</h4><p>由数据按一个程序构造的区间。95%覆盖率指相同规则重复抽样时，约95%的区间覆盖固定真值。</p><p class="concept-example"><strong>具体例子：</strong>某次区间是否含真值已确定但未知；频率学派不把95%直接说成该固定参数落入本次区间的概率。</p><details><summary>符号查阅（不要求一次学完）</summary><p>n表示样本量，i给观测编号；Σ表示对观测加总，E[·]表示总体期望，竖线“|”表示给定条件。β、θ通常是未知总体参数，b、带帽符号通常是样本估计。撇号′表示矩阵转置，⁻¹表示逆矩阵，√n表示样本量的平方根；→p与→d分别表示概率收敛和依分布收敛，不能当作普通等号。</p></details><p><a href="../v2/concepts.html">打开基础概念讲解册</a>，可查其他术语。<a href="../v2/concepts.html#c37">Delta方法</a>　<a href="../v2/concepts.html#c21">梯度与导数</a>　<a href="../v2/concepts.html#c19">置信区间</a>　</p><p><strong>读下面正文时：</strong>先找“研究什么量”，再找“需要什么前提”，最后看“怎样计算”。公式表达的是前面文字的关系；软件命令不能替代这些前提。</p></div><h2>1 · 核心问题与推导</h2><p>Delta方法以一阶泰勒展开将非线性函数局部线性化。若√n(b−β)趋于N(0,V)，g在真值附近连续可微，则函数极限方差为G′VG。使用软件报告的系数协方差V̂(b)时，不应再次除以n。对g=−b₁/(2b₂)，梯度为(−1/(2b₂),b₁/(2b₂²))，必须保留b₁、b₂的协方差。真值梯度为零时一阶分布可能退化；分母接近零时，函数曲率和分母不确定性使对称正态区间不可靠。</p></section><section class="paper" id="s2"><h2>2 · 公式与统计前提</h2><div class="formula">\begin{equation}
-\widehat{\operatorname{Var}}[g(b)]=G(b)^\top\widehat V(b)G(b)
-\end{equation}</div><p>比值分母近零可考虑Fieller或弱识别稳健方法。Delta方法是局部近似，不是普适精确公式。</p></section><section class="paper" id="s3"><h2>3 · 图示与研究含义</h2><div class="diagram"><svg viewBox="0 0 680 210" role="img" aria-label="非线性函数与局部切线示意"><title>Delta方法只在参数邻域进行线性近似</title><path d="M50 175H630M60 190V20M80 170Q390 170 590 30" fill="none" stroke="#176f70" stroke-width="3"/><path d="M240 173L570 82" stroke="#b98c3b" stroke-width="3"/><circle cx="420" cy="123" r="6" fill="#173e49"/><text x="80" y="40" fill="#173e49">曲线g与局部切线（概念示意，非模拟结果）</text></svg></div><p>图为概念示意；数值结论以运行代码和明确的数据来源为准。</p></section><section class="paper" id="s4"><h2>4 · 可复现实验：Stata与Python</h2><p>数据性质：固定种子的随机教学模拟，非真实研究数据。两种软件随机流不同，不要求逐行结果相同。Python已运行状态见<a href="../v2/validation.json">核验记录</a>；Stata尚未运行验证。</p><details><summary>Python · 展开代码</summary><p><a download href="../v2/labs/delta.py">下载完整脚本</a></p><button type="button" data-copy>复制代码</button><pre><code># Teaching experiment, synthetic data unless explicitly stated. Seed 20261027.
-import numpy as np
-import statsmodels.api as sm
-rng=np.random.default_rng(20261027);n=1600
-x=rng.uniform(0,6,n)
-y=1+2*x-.3*x*x+rng.normal(size=n)*(1+.2*x)
-X=np.column_stack([np.ones(n),x,x*x])
-fit=sm.OLS(y,X).fit(cov_type=&#x27;HC1&#x27;)
-b=fit.params;V=fit.cov_params()
-g=-b[1]/(2*b[2]);G=np.array([0,-1/(2*b[2]),b[1]/(2*b[2]**2)])
-se=np.sqrt(G@V@G)
-def target(b):return -b[1]/(2*b[2])
-h=1e-5
-fd=np.array([(target(b+np.eye(3)[j]*h)-target(b-np.eye(3)[j]*h))/(2*h) for j in range(3)])
-assert np.max(abs(G-fd))&lt;1e-5
-print(&#x27;Stationary point, not inflection:&#x27;,g,&#x27;Delta SE:&#x27;,se,&#x27;support:&#x27;,(x.min(),x.max()))
-</code></pre></details><details><summary>Stata · 展开代码</summary><p><a download href="../v2/labs/delta.do">下载完整脚本</a></p><button type="button" data-copy>复制代码</button><pre><code>version 17.0
-clear all
-set more off
-set seed 20261027
-* Synthetic teaching data. Stata and NumPy RNG streams differ.
-set obs 1600
-gen double x=runiform(0,6)
-gen double y=1+2*x-.3*x*x+rnormal()*(1+.2*x)
-regress y c.x##c.x, vce(robust)
-nlcom (stationary: -_b[x]/(2*_b[c.x#c.x]))
-* Stationary point, not an inflection. Check x support and denominator.
-</code></pre></details></section><section class="paper" id="s5"><h2>5 · 专属练习与参考答案</h2><p>g=exp(b)、b=0.2、SE=0.1，Delta标准误多少？</p><details><summary>展开答案与依据</summary><p>exp(0.2)×0.1≈0.1221。对b的区间整体指数变换得到非对称且为正的区间。</p></details></section><section class="paper" id="s6"><h2>6 · 学习验收</h2><p>独立解释本模块公式中的随机对象、目标量与关键条件；运行实验，改变一个前提并说明结果为何改变。只阅读或运行命令不等于掌握。</p><label><input type="checkbox" data-module-check="M11"> 已完成 M11 的推导、实验与练习</label></section><section class="paper" id="s7"><h2>7 · 原120课映射与资料</h2><p>原课编号、标题与历史授课日期保留。下列为主题映射，合并模块并不表示每节旧课均已独立重写。</p><a class="maplink" href="../v2/../lessons/03-08.html">原课 03-08</a><p><a href="../v2/review.html">评审回应与修订范围</a> · <a href="../v2/mapping.html">完整120课映射</a> · <a href="../v2/sources.html">原始文献与软件文档</a></p></section></main><script defer src="../study-progress.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第3章·第8节｜模型设定偏误 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="一条几乎完美的直线，为什么在两端总报错？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="03-08">
+<main><div class="hero lesson-hero"><h1>第3章·第8节｜模型设定偏误</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>一条几乎完美的直线，为什么在两端总报错？</h2>
+<p>配送距离越长，运费一般越高。某物流平台的一元回归 R² 超过 0.95，却总低估最短途和最长途的价格。为什么拟合优度这么高，残差里还能留下能预测的信息？用五个距离点检查一遍。</p><p class="caption">本节用构造情境演算。数字用于展示比较方法。</p><h3>看一组可以手算的报价</h3><p>构造五条路线，距离 X 为 1 至 5 千米，价格按 Y = 10 + X² 元确定。最短途价格 11，最长途 35。若坚持每多一公里都加同样金额，最小二乘会找出一条最合适的直线。</p>
+<div class="gridbox" tabindex="0" role="region" aria-label="数据表"><table><thead><tr><th>距离</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody><tr><td>实价</td><td>11</td><td>14</td><td>19</td><td>26</td><td>35</td></tr><tr><td>直线拟合</td><td>9</td><td>15</td><td>21</td><td>27</td><td>33</td></tr><tr><td>残差</td><td>2</td><td>−1</td><td>−2</td><td>−1</td><td>2</td></tr></tbody></table></div>
+<p>距离均值 3，实价均值 21。中心化乘积和为 60，距离离差平方和为 10，斜率 6，截距 3。残差平方和 14，总平方和 374，R² = 1 − 14/374 ≈ 0.963。即便如此，残差从正到负又变正，短程和长程都低估 2 元。</p></section>
+<section class="paper" id="s2"><h2>残差检查为什么会漏掉弯曲</h2>
+<p>最小二乘让残差和为零，也让残差与 X 的乘积和为零。它没有强迫残差与 X² 的乘积和为零。本例逐项乘以距离平方，得到 2 − 4 − 18 − 16 + 50 = 14。额外的曲线信息仍能改善报价。</p>
+<p>如果想解释每多一公里收多少，先问是哪一段。原函数从 1 到 2 增加 3 元，从 4 到 5 增加 9 元，统一报 6 只概括了中间趋势。拟合系数线性的模型仍能容纳 X²，因为未知参数仍以一次形式进入。</p></section>
+<section class="paper" id="s3"><h2>先找业务理由，再改模型</h2>
+<p>真实报价可能有起步费用、距离阶梯和跨区服务费。先核对规则，若 3 千米跨档，可以在该点允许两段斜率不同。若随距离平滑加速，二次项更好解释。用新月份订单检查各距离段的平均残差和预测误差。</p>
+<p>RESET 一类检验把拟合值的高次项加入方程，考察是否还有系统规律。即使拒绝原设定，也不能据此唯一判定缺了哪一列。这个五点例子专为观察形状，不用零噪声数据报告常规显著性。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 实价减去直线报价</h2>
+<p>构造报价规则为 10 加上公里数的平方，直线报价为 3 加上公里数的六倍。在一至五千米之间移动，找出直线报价过高和过低的两类路程。</p><div class="equation">\begin{equation}e=10+x^2-(3+6x)\end{equation}</div><p class="caption">取 x 为配送距离。在这个演算中，x = 3 时，实价减去直线报价约为 -2 元。</p><div class="sweep" data-grid="[1.0,0.1,20,[2.0,1.61,1.24,0.89,0.56,0.25,-0.04,-0.31,-0.56,-0.79,-1.0,-1.19,-1.36,-1.51,-1.64,-1.75,-1.84,-1.91,-1.96,-1.99,-2.0,-1.99,-1.96,-1.91,-1.84,-1.75,-1.64,-1.51,-1.36,-1.19,-1.0,-0.79,-0.56,-0.31,-0.04,0.25,0.56,0.89,1.24,1.61,2.0]]">
+<div class="sweephead"><label for="dial">配送距离 <b class="dx">3</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>实价减去直线报价</span><strong class="dy">-2</strong> 元</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="实价减去直线报价随配送距离变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="40" value="20" step="1">
+<div class="ticks"><span>1</span><span>拖动或使用方向键</span><span>5</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“配送距离”的一个取值，核对两种软件算出的实价减去直线报价。</p><h3>Stata</h3><pre><code class="language-stata">local x = 3
+display (10+((`x')^2))-(3+(6*(`x')))</code></pre><h3>Python</h3><pre><code class="language-python">x = 3
+y = 10+x**2-(3+6*x)
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>若真实价格改为 10 + 2X + X²，仍用这五个距离拟合直线，原来的斜率和残差各怎样变？</p><details class="solution"><summary>查看答案与推理</summary><p>新增的 2X 恰好在原回归能表示的范围内，斜率从 6 增至 8，截距仍为 3。每个点和拟合值都同时增加 2X，二者差额完全不变。更强的直线趋势能继续抬高 R²，却没有修复弯曲。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p>相关专题　<a href="../v2/modules/M11.html">M11 · Delta方法、梯度与比值失稳</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-03.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/03-08.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/03-08.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="03-07.html">← 异常值与杠杆点</a><a href="03-09.html">样本选择偏差 →</a></nav></section>
+</main></body></html>

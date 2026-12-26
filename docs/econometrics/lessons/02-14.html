@@ -1,118 +1,55 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="course-status" content="taught"><meta name="course-revision" content="2026-10-28-lesson21">
-<title>第2章·第14节｜多重共线性｜全课程第21课</title>
-<link rel="stylesheet" href="../v2/course.css"><script defer src="../v2/course.js"></script>
-
-<style>
-main{max-width:1060px;margin:auto;padding:1.3rem}.hero{padding:2.5rem 2rem}
-.lesson-nav{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.2rem 0}.lesson-nav a{border:1px solid #bfd3d3;border-radius:999px;padding:.42rem .8rem;text-decoration:none;background:#f3f8f7;color:#173e49;font-size:.87rem}
-.paper{scroll-margin-top:1rem}.paper p{line-height:1.88}.paper details{margin:1rem 0}.paper pre{overflow:auto;white-space:pre;line-height:1.55;padding:1.2rem;background:#132a34;color:#e8f4f4;border-radius:.6rem}.paper code{font-size:.87rem}.formula{overflow-x:auto;font-size:1.1rem;padding:1.2rem;background:#f3f7f7;border-left:4px solid #a88240;margin:1rem 0}.meta{font-variant-numeric:tabular-nums}
-</style><script defer src="../math-typography.js?v=20261104d"></script></head>
-<body><header><a href="../">← 计量经济学120天课程</a><a href="../v2/">36模块强化路径</a></header>
-<main><div class="hero"><span class="badge">已授课</span> <span class="badge">2026-10-28 · 聊天正式授课</span>
-<h1>第2章·第14节｜多重共线性</h1><p class="meta">全课程第21课 / 共120课 · 10—15分钟 · 真实公开数据 / 双软件</p>
-<p>本页按原120课编号完整提供七模块讲义，保留新强化路径的独立导航。<a href="../archive/2026-10-27/lessons/02-14.html">查看本次更新前的网页档案</a>。</p></div>
-<nav class="lesson-nav" aria-label="本课七模块"><a href="#s1">1 · 通俗理解</a><a href="#s2">2 · 核心理论与公式</a><a href="#s3">3 · 实证案例与数据</a><a href="#s4">4 · Stata与Python实现</a><a href="#s5">5 · 初学者避坑</a><a href="#s6">6 · 今日练习</a><a href="#s7">7 · 学习进度</a></nav>
-<p>授课日期：2026-10-28｜全课程第21课 / 共120课｜建议用时10—15分钟</p>
-<section class="paper" id="s1"><div class="concept-primer" data-concept-primer="2026-10-28"><h3>先把概念讲清楚，再读公式</h3><p>本课可分两次学习：先读以下解释和例子；能说清含义后，再读原理与公式，代码可以第三次再做。暂时看不懂公式，不必跳过概念直接复制命令。</p><h4>杠杆与共线性</h4><p>杠杆衡量某观测的解释变量位置有多特殊；共线性衡量变量列有多相似。二者均不等于内生性。</p><p class="concept-example"><strong>具体例子：</strong>身高与体重高度相关可能增加各自系数的SE；一个特别高的人可能有高杠杆，但未必是错误数据。</p><h4>秩</h4><p>矩阵中真正提供不同方向信息的列数。列满秩表示没有一列能由其他列精确拼出。</p><p class="concept-example"><strong>具体例子：</strong>同时放身高厘米与身高米，第二列是第一列的固定倍数，无法分别识别两个系数。</p><h4>方差与协方差</h4><p>方差衡量一个变量绕均值的波动；协方差衡量两个变量是否倾向同向偏离各自均值。协方差受单位影响。</p><p class="concept-example"><strong>具体例子：</strong>米换成厘米会改变协方差数值，不会凭此改变因果关系；相关系数将协方差按标准差缩放。</p><details><summary>符号查阅（不要求一次学完）</summary><p>n表示样本量，i给观测编号；Σ表示对观测加总，E[·]表示总体期望，竖线“|”表示给定条件。β、θ通常是未知总体参数，b、带帽符号通常是样本估计。撇号′表示矩阵转置，⁻¹表示逆矩阵，√n表示样本量的平方根；→p与→d分别表示概率收敛和依分布收敛，不能当作普通等号。</p></details><p><a href="../v2/concepts.html">打开基础概念讲解册</a>，可查其他术语。<a href="../v2/concepts.html#c38">杠杆与共线性</a>　<a href="../v2/concepts.html#c15">秩</a>　<a href="../v2/concepts.html#c6">方差与协方差</a>　</p><p><strong>读下面正文时：</strong>先找“研究什么量”，再找“需要什么前提”，最后看“怎样计算”。公式表达的是前面文字的关系；软件命令不能替代这些前提。</p></div><h2>一、通俗理解</h2>
-<p>汽车价格与车重、车长、油耗之间有统计关联。但车重与车长也可能高度相关：只看一辆车更重，很难分清价格变化究竟与重量还是车身长度相关。多重共线性就是解释变量之间存在较强线性依赖，使我们难以精确区分各自的条件关联。它并不自动意味着模型有内生性，更不能据此宣称系数有偏。完全共线性导致设计矩阵不满列秩、系数不能唯一识别；不完全共线性则通常体现为估计精度下降。</p>
-</section>
-<section class="paper" id="s2"><h2>二、核心理论与公式</h2>
-<p>令价格为因变量，车重、车长、每加仑英里数为解释变量，含截距的模型为：</p>
-<div class="formula">\begin{equation}
-price_i=\beta_0+\beta_1weight_i+\beta_2length_i+\beta_3mpg_i+u_i.
-\end{equation}</div>
-<p>对第 j 个非截距解释变量，先用其他解释变量（含截距）对它做辅助回归，得到决定系数 R²_j。其方差膨胀因子为：</p>
-<div class="formula">\begin{equation}
-VIF_j=\frac{1}{1-R_j^2},\quad \operatorname{Var}(\hat\beta_j\mid X)=\frac{\sigma^2}{\sum_i(x_{ij}-\bar x_j)^2(1-R_j^2)}.
-\end{equation}</div>
-<p>右侧方差分解要求线性模型满列秩、给定X误差同方差且不相关；若采用异方差稳健标准误，该分解不再是稳健方差的精确表达式。VIF仍可作为设计矩阵的共线性诊断。固定其他量，R²_j越接近1，信息越少，系数标准误可能越大。共线性与外生性是两个不同问题。</p>
-</section>
-<section class="paper" id="s3"><h2>三、实证案例与数据</h2>
-<p>采用Stata官方1978年汽车数据 auto.dta（74辆汽车，12个原始变量），仅使用 price、weight、length、mpg 四列的完整观测。price为价格，weight为磅数，length为英寸，mpg为燃油经济性。比较车重和车长的VIF，并观察二者同时进入回归时的系数精度。样本规模较小，仅作教学演示；不是随机分配的因果实验。数据说明：<a href="https://www.stata.com/links/stata-basics/example-datasets/" rel="noopener noreferrer">https://www.stata.com/links/stata-basics/example-datasets/</a> 。</p>
-</section>
-<section class="paper" id="s4"><h2>四、Stata与Python实现</h2>
-<p>两份代码采用同一模型、同一变量与完整样本，并使用HC1类异方差稳健标准误。Stata和Python的数值输出需在实际运行后核对，本课不预设回归结果。VIF由辅助回归决定，与因变量price无关。</p>
-<details><summary>Stata · 展开可复制代码</summary><button type="button" data-copy>复制代码</button><pre><code>
-version 17.0
-
-clear all
-
-set more off
-
-sysuse auto, clear
-
-* 与Python相同：只保留四个变量的完整观测
-
-keep if !missing(price, weight, length, mpg)
-
-count
-
-* 含截距OLS；vce(robust)采用HC1类有限样本修正
-
-regress price weight length mpg, vce(robust)
-
-* 每列自变量对其余自变量回归，计算VIF
-
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第2章·第14节｜多重共线性 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="车重和车长一起增加，谁的作用更难分？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="02-14">
+<main><div class="hero lesson-hero"><h1>第2章·第14节｜多重共线性</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>车重和车长一起增加，谁的作用更难分？</h2>
+<p>想象某个市场里，每长一英寸，汽车恰好多重 40 磅。用百磅和英寸计量，假如 W = 0.4L − 45，固定车长就再也找不到重量差异。数据能告诉我们沿着这条生产规格线，价格如何随尺寸改变，却很难把变化分给两列。</p><p class="caption">实作准备　将 <a href="https://www.stata-press.com/data/r19/auto.dta">auto.dta</a> 保存到工作目录。先保存手头数据，在新会话中运行本节代码。</p><details class="setup"><summary>运行汽车示例前，先运行这四行 Stata 命令</summary><pre class="worked"><code class="language-stata">use "auto.dta", clear
+isid make
+assert !missing(price,weight,length,foreign,mpg)
+generate double W = weight/100</code></pre></details></section>
+<section class="paper" id="s2"><h2>从数据到模型</h2>
+<div class="equation">\begin{equation}a + bW + cL = (a - 45b) + (0.4b + c)L\end{equation}</div>
+<p>在这个构造例里，只能确定右侧两项组合。若 b 增加 100，c 减少 40，a 增加 4,500，拟合价格仍完全一样。实际样本中的关系没有这么严格，看看偏离直线的那些点。</p>
+<img class="e-plot" src="../applied/fig-02-09.png" alt="图 9　每个点是一款车，实线为车重对车长的一元拟合。竖向距离描述车长未能解释的重量差异。数据来自 auto.dta。" loading="lazy">
+<p class="caption">图 9　每个点是一款车，实线为车重对车长的一元拟合。竖向距离描述车长未能解释的重量差异。数据来自 <a href="https://www.stata-press.com/data/r19/auto.dta">auto.dta</a>。</p>
+<h3>信息藏在离开直线的那一小段里</h3>
+<p>若只控制车长，按<a href="02-05.html">第2章第5节</a>的偏回归思路，先将车重和价格分别对车长回归，再用车重残差解释价格残差。点越靠近直线，车重残差平方和就越小。这个数正是斜率公式里的分母。分母很小时，几款特殊车型就可能大幅改变斜率。</p>
+<p>只要还没有精确的线性依赖，估计仍然可以有唯一解。在外生性等条件成立时，高度相关本身也不会制造系统偏差。麻烦在于单个斜率可能很不精确，而沿着样本中常见组合所做的预测却仍然相对稳定。</p>
+<p class="prompt"><strong>从图到多列</strong>　这张图只看两列。再加入 mpg，车重还能剩下多少独立变化？下文把其余解释变量同时用上。</p></section>
+<section class="paper" id="s3"><h2>方差膨胀因子超过 10，就该删除变量吗？</h2>
+<p>把价格暂时收起来。先用车长和燃油效率解释车重，得到辅助回归的 R² 约为 0.9030。这意味着车重总离差平方和中约有 9.70% 没被两列线性解释。取这个比例的倒数，得到方差膨胀因子 VIF。</p>
+<p class="derive">$$VIF = \frac{1}{1 - R^{2}} \approx  \frac{1}{0.0970} \approx  10.31$$</p>
+<pre class="worked"><code class="language-stata">regress price W length mpg, vce(robust)
 estat vif
-
-* 手工核验weight的VIF
-
-quietly regress weight length mpg
-
-display &quot;VIF(weight) = &quot; 1/(1-e(r2))
-
-</code></pre></details>
-<details><summary>Python · 展开可复制代码</summary><button type="button" data-copy>复制代码</button><pre><code>
-import pandas as pd
-
-import statsmodels.api as sm
-
-import statsmodels.formula.api as smf
-
-from statsmodels.stats.outliers_influence import variance_inflation_factor
-
-
-
-# Stata官方1978汽车数据；与Stata选择相同变量及完整观测
-
-url = &quot;https://www.stata-press.com/data/r19/auto.dta&quot;
-
-cols = [&quot;price&quot;, &quot;weight&quot;, &quot;length&quot;, &quot;mpg&quot;]
-
-df = pd.read_stata(url)[cols].dropna().copy()
-
-print(&quot;样本量:&quot;, len(df))
-
-# 与Stata regress, vce(robust)相对应的HC1协方差
-
-fit = smf.ols(&quot;price ~ weight + length + mpg&quot;, data=df).fit(cov_type=&quot;HC1&quot;)
-
-print(fit.summary())
-
-# VIF计算必须包含截距列，但不解释截距VIF
-
-X = sm.add_constant(df[[&quot;weight&quot;, &quot;length&quot;, &quot;mpg&quot;]], has_constant=&quot;add&quot;)
-
-for j, name in enumerate(X.columns):
-
-    if name != &quot;const&quot;:
-
-        print(name, variance_inflation_factor(X.to_numpy(), j))
-
-</code></pre></details>
-</section>
-<section class="paper" id="s5"><h2>五、初学者避坑</h2>
-<p>1. 不要把VIF大于5或10当作自动删除变量的硬性标准。删去理论上必要的控制变量可能引入遗漏变量偏误；应先判断变量是否有独立理论含义，再看估计目标与置信区间。</p>
-<p>2. 不能把高共线性解释成系数必然有偏。若外生性成立且设计矩阵满列秩，OLS仍可无偏；若外生性不成立，降低VIF也不能修复因果识别。</p>
-<p>3. 两两相关系数低不代表不存在多元线性依赖；VIF需将某一列对其余所有解释变量回归。VIF也不能替代异方差、异常值或模型设定诊断。</p>
-</section>
-<section class="paper" id="s6"><h2>六、今日练习</h2>
-<p><strong>概念题</strong>：两个解释变量VIF都很高，能否直接断定OLS估计有偏并删除其中一个？&lt;br /&gt;<strong>答案</strong>：不能。VIF衡量设计矩阵的线性依赖与潜在精度损失，不检验外生性；删变量必须有理论与识别依据。</p>
-<p><strong>计算题</strong>：某变量辅助回归R²=0.90，求VIF，并说明在同方差、固定该变量总离差平方和与误差方差的比较基准下，标准误相对无共线性基准扩大多少倍。&lt;br /&gt;<strong>答案</strong>：VIF=1/(1−0.90)=10；标准误的比例为√10≈3.16。该比例不应机械用于比较两个实际重估模型，因为残差方差和其他条件可能改变。</p>
-</section>
-<section class="paper" id="s7"><h2>七、学习进度</h2>
-<p>本课：第2章·第14节《多重共线性》，全课程第21课 / 共120课。已按普通聊天真实授课进度推进至21/120；GitHub网页是否显示published不构成授课证明。下一课：第2章·第15节《工资影响因素综合实操》，全课程第22课。</p>
-</section>
-</main><script defer src="../study-progress.js"></script></body></html>
+regress W length mpg
+display 1/(1-e(r2))</code></pre>
+<div class="gridbox" tabindex="0" role="region" aria-label="数据表"><table><thead><tr><th>被检查的列</th><th>辅助回归使用的其余列</th><th>VIF</th></tr></thead><tbody><tr><td>车重 W</td><td>车长、燃油效率</td><td>10.31</td></tr><tr><td>车长 length</td><td>车重、燃油效率</td><td>9.79</td></tr><tr><td>燃油效率 mpg</td><td>车重、车长</td><td>2.95</td></tr></tbody></table></div>
+<p class="caption">最后两行手动复算第一项。VIF 取决于解释变量之间的线性关系。第一行价格回归的 R² 为 0.3574，不能拿来代入。参见 Stata回归后诊断。</p>
+<h3>10.31 倍到底放大了什么</h3>
+<p>同方差、误差不相关时，车重斜率的条件方差等于误差方差除以剩余车重离差平方和。与车重和其余列不相关的假想基准相比，若误差方差和车重总离差平方和固定，斜率方差为基准的 10.31 倍，标准误约为 3.21 倍。这个倍数不能直接套在两个实际模型的 HC1 标准误上。</p>
+<p>若研究问题要求固定车长，删掉它就换了问题。更有用的是寻找同长度下重量差异大的新车型，或报告资料确实能估准的组合。若目的是预测，则应在未参与拟合的样本上比较误差。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 方差膨胀因子</h2>
+<p>横轴使用车重对其余解释变量回归的 R²。把它从 0.9 推到 0.99，观察可用变化只剩百分之一时，方差是否也只增加一点。</p><div class="equation">\begin{equation}VIF=(1-x)^{-1}\end{equation}</div><p class="caption">取 x 为辅助回归的拟合优度。在这个演算中，x = 0.9 时，方差膨胀因子约为 10 倍。</p><div class="sweep" data-grid="[0.0,0.01,90,[1.0,1.0101010101,1.0204081633,1.0309278351,1.0416666667,1.0526315789,1.0638297872,1.0752688172,1.0869565217,1.0989010989,1.1111111111,1.1235955056,1.1363636364,1.1494252874,1.1627906977,1.1764705882,1.1904761905,1.2048192771,1.2195121951,1.2345679012,1.25,1.2658227848,1.2820512821,1.2987012987,1.3157894737,1.3333333333,1.3513513514,1.3698630137,1.3888888889,1.4084507042,1.4285714286,1.4492753623,1.4705882353,1.4925373134,1.5151515152,1.5384615385,1.5625,1.5873015873,1.6129032258,1.6393442623,1.6666666667,1.6949152542,1.724137931,1.7543859649,1.7857142857,1.8181818182,1.8518518519,1.8867924528,1.9230769231,1.9607843137,2.0,2.0408163265,2.0833333333,2.1276595745,2.1739130435,2.2222222222,2.2727272727,2.3255813953,2.380952381,2.4390243902,2.5,2.5641025641,2.6315789474,2.7027027027,2.7777777778,2.8571428571,2.9411764706,3.0303030303,3.125,3.2258064516,3.3333333333,3.4482758621,3.5714285714,3.7037037037,3.8461538462,4.0,4.1666666667,4.347826087,4.5454545455,4.7619047619,5.0,5.2631578947,5.5555555556,5.8823529412,6.25,6.6666666667,7.1428571429,7.6923076923,8.3333333333,9.0909090909,10.0,11.1111111111,12.5,14.2857142857,16.6666666667,20.0,25.0,33.3333333333,50.0,100.0]]">
+<div class="sweephead"><label for="dial">辅助回归的拟合优度 <b class="dx">0.9</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>方差膨胀因子</span><strong class="dy">10</strong> 倍</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="方差膨胀因子随辅助回归的拟合优度变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="99" value="90" step="1">
+<div class="ticks"><span>0</span><span>拖动或使用方向键</span><span>0.99</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“辅助回归的拟合优度”的一个取值，核对两种软件算出的方差膨胀因子。</p><h3>Stata</h3><pre><code class="language-stata">local x = 0.9
+display 1/(1-(`x'))</code></pre><h3>Python</h3><pre><code class="language-python">x = 0.9
+y = 1/(1-x)
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>三列满足 X₃ = X₁ + X₂。若 X₁ 和 X₂ 互不相关且方差相同，X₃ 和两者各自的相关系数是多少？两两相关检查能否替代秩检查？</p><details class="solution"><summary>查看答案与推理</summary><p>两两都不到 0.8，仍可完全共线　设前两列方差都为 v 且 v 大于零。第三列方差为 2v，它与前两列的协方差均为 v，因此两个相关系数都是 v / √(2v²) = 1 / √2，约为 0.707。第三列能由前两列相加精确还原，设计矩阵仍不满秩。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p><a href="https://www.stata.com/manuals/rregresspostestimation.pdf">Stata · 回归后诊断</a></p><p>相关专题　<a href="../v2/modules/M12.html">M12 · 共线性、杠杆与HAC</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-02.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/02-14.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/02-14.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="02-13.html">← 异方差初步</a><a href="02-15.html">工资影响因素综合实操 →</a></nav></section>
+</main></body></html>

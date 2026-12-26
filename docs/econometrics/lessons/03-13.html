@@ -1,20 +1,51 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第3章·第13节｜遗漏变量偏差模拟 · DAY 35</title><meta name="description" content="遗漏变量偏差模拟：理论公式、数据、双软件代码和练习答案。"><style>body{margin:0;background:#f6f9fa;color:#243a49;font:16px/1.9 system-ui,"Noto Sans SC",sans-serif}main{max-width:1050px;margin:0 auto;padding:25px}.hero{background:linear-gradient(120deg,#163c50,#236d72);border-radius:15px;padding:33px;color:#fff}.hero h1,.hero p{color:#fff}.hero h1{font-size:clamp(24px,4vw,38px)}.badge{background:#e7f1d5;color:#29484b;border-radius:13px;padding:5px 10px;font-size:12px}.paper{background:#fff;border:1px solid #d9e6e9;border-radius:12px;padding:26px;margin:17px 0}.paper h2{color:#264957;font-size:21px}.equation{padding:15px;background:#f0f6f6;overflow:auto}details{border:1px solid #d0dfe2;border-radius:9px;margin:12px 0;overflow:hidden}summary{cursor:pointer;background:#ebf3f4;padding:12px}pre{overflow:auto;background:#173044;color:#f1f9fc;margin:0;padding:17px;line-height:1.6}pre code{white-space:pre;font:12px/1.7 monospace}a{color:#14717b}@media(max-width:600px){main{padding:12px}.paper,.hero{padding:20px}}</style><meta name="course-status" content="taught"><script defer src="../math-typography.js?v=20261104d"></script></head><body><aside class="archive-note" style="margin:20px auto;padding:18px;max-width:940px;background:#fff8e6;border-left:4px solid #b98c3b"><strong>本课保留原稿，尚未逐课实质重写。</strong><p>历史“已授课”为展示状态，不代表本次审校通过。旧文可能包含评审指出的占位代码或重复练习，请优先学习对应新模块：<a href="../v2/modules/M13.html">M13</a>　</p><a href="../archive/2026-10-27/lessons/03-13.html">未经修改的历史档案</a> · <a href="../v2/review.html">修订范围</a><p><a href="../v2/concepts.html">术语不熟悉？先读基础概念讲解册</a></p></aside><main><p><a href="../index.html">← 返回计量经济学120天课程目录</a></p><div class="hero"><small>DAY 35 / 120 · CHAPTER 3</small><h1>第3章·第13节｜遗漏变量偏差模拟</h1><span class="badge">已授课</span><p>七模块课程正文 · Stata + Python · 约10—15分钟</p></div><article><section class="paper" id="s1"><h2>一、通俗理解</h2><p>本课研究《遗漏变量偏差模拟》的核心问题。遗漏变量的仿真需预先设置真实系数和混杂因素的相关结构，再比较正确设定与错误设定下的估计值。理解这一问题时，不应从软件命令倒推出研究设计，而应先确定研究对象、估计量和数据提供的变异。识别假设、比较对象和统计推断构成解释结果的共同基础。判断统计关联是否可以上升为因果解释，必须给出额外可辩护的识别条件。</p><p>直觉上先问“相对于哪个对照，改变了什么、未观测因素是否可比”，再写回归方程。即使数据非常多或结果显著，也不能省略这一步。对于方法不匹配的公开示例，宁可明确使用教学模拟，也不能伪装为可信的现实因果证据。</p></section>
-<section class="paper" id="s2"><h2>二、核心理论与公式</h2><p>本节重要的数学表达式如下。遗漏变量的仿真需预先设置真实系数和混杂因素的相关结构，再比较正确设定与错误设定下的估计值。式中的下标、参数和条件必须由数据结构与研究目的界定。涉及潜在结果时，要区分可观察结果和反事实；涉及协方差或条件均值时，应明确是总体假设还是样本估计。任何公式只有在相应外生性、满秩、时间结构或连续性条件下才具备预期的识别意义。</p><div class="equation">\begin{equation}
-E(Y_i\mid X_i)=X_i^\top\beta
-\end{equation}</div><p>检验与估计所需的矩条件、概率模型或识别假设要与这里的对象一致：完全共线性影响参数可识别性；异方差主要影响常规协方差估计；内生性则可能破坏OLS的一致性。不要以为使用HC1就能同时解决这些问题。</p></section>
-<section class="paper" id="s3"><h2>三、实证案例与数据</h2><p>使用Stata官方1978年汽车教学数据auto.dta。价格price、重量weight、油耗mpg、进口标记foreign及必要的长度length。原始数据不是随机政策试验，解释以条件关联与诊断为主。教学时先检查观测单位、变量类型、缺失与筛选规则，确保Stata和Python的有效样本一致。公开数据由Stata Press提供，可以在链接下载，其中没有编造真实政策、论文或因果效应估计结果。 <a href="https://www.stata-press.com/data/r19/auto.dta">官方公开数据文件</a>。</p><p>按照预先确定的口径筛选样本。对处理变量，必须说明其赋值规则与时点；对连续自变量，必须说明量纲；对面板数据，必须说明主体、时间与缺失结构。分析没有实际运行，因此本页只给出计算流程，不填写未经验证的回归系数或p值。</p></section>
-<section class="paper" id="s4"><h2>四、Stata与Python实现</h2><p>以下Stata和Python采用相同数据文件或相同透明模拟公式，目的是让估计流程可以复核。不能将未实际执行的程序输出标记为“已运行”。</p><h3>Stata</h3><details><summary>展开 Stata 完整代码</summary><pre><code class="language-stata">use &quot;https://www.stata-press.com/data/r19/auto.dta&quot;, clear
-keep if !missing(price,weight,mpg,foreign)
-regress price weight mpg i.foreign, vce(robust)
-rvfplot, yline(0)
-regress price weight mpg i.foreign
-estat hettest, rhs
-estat vif</code></pre></details><h3>Python</h3><details><summary>展开 Python 完整代码</summary><pre><code class="language-python">import pandas as pd,statsmodels.formula.api as smf
-from statsmodels.stats.diagnostic import het_breuschpagan
-df=pd.read_stata(&quot;https://www.stata-press.com/data/r19/auto.dta&quot;,convert_categoricals=False)
-df=df[[&quot;price&quot;,&quot;weight&quot;,&quot;mpg&quot;,&quot;foreign&quot;]].dropna()
-f=smf.ols(&quot;price ~ weight + mpg + C(foreign)&quot;,df).fit()
-print(&quot;N:&quot;,len(df),&quot;BP/Koenker:&quot;,het_breuschpagan(f.resid,f.model.exog,robust=True)[:2])</code></pre></details><p>Stata het-test与Python Koenker版本不保证p值一致，诊断拒绝只说明对应统计假设受到挑战。若两端自由度、小样本修正或处理变量定义不同，应先核对这些选择，再比较系数和标准误；不能为了获得更小p值而选择软件。</p></section>
-<section class="paper" id="s5"><h2>五、初学者避坑</h2><p>误区一：把“遗漏变量偏差模拟”当成所有数据都适用的默认模型。遗漏变量的仿真需预先设置真实系数和混杂因素的相关结构，再比较正确设定与错误设定下的估计值。误区二：仅根据p值判断假设成立。研究设计的关键条件往往不能由一个显著性检验直接证明。误区三：忽略样本和标准误口径。Stata het-test与Python Koenker版本不保证p值一致，诊断拒绝只说明对应统计假设受到挑战。应逐项记录样本量、变量单位、基准组、模型估计方法以及置信区间的计算约定。</p></section>
-<section class="paper" id="s6"><h2>六、今日练习</h2><p><strong>概念题：</strong>请说明本课《遗漏变量偏差模拟》针对的核心统计对象，并指出一个不能只依靠显著性结果验证的条件。</p><details><summary>查看概念题答案</summary><p>遗漏变量的仿真需预先设置真实系数和混杂因素的相关结构，再比较正确设定与错误设定下的估计值。相应模型还需要关于数据生成机制、可比性或外生性的条件，显著性本身不会验证这些条件。</p></details><p><strong>计算或应用题：</strong>某项教学示例中斜率估计为2、HC1标准误为0.5，求t值并解释局限。</p><details><summary>查看计算题答案</summary><p>t=4；在所用模型下给出零系数的统计检验证据，不证明遗漏变量不存在，也不意味着因果识别成功。</p></details></section>
-<section class="paper" id="s7"><h2>七、学习进度</h2><p><strong>第3章·第13节｜遗漏变量偏差模拟（全课程第35课 / 共120课）</strong>，课程网站状态：<strong>已授课</strong>。本课正文、公式、Stata与Python示例及练习答案已在GitHub归档。</p><p>下一课：<a href="03-14.html">第3章·第14节｜标准误与聚类推断</a>（全课程第36课）。具体软件结果以实际运行核验为准，不补造未经执行的估计数值。</p></section></article></main></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第3章·第13节｜遗漏变量偏差模拟 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="如果知道真实斜率，能亲眼看到遗漏变量偏差吗？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="03-13">
+<main><div class="hero lesson-hero"><h1>第3章·第13节｜遗漏变量偏差模拟</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>如果知道真实斜率，能亲眼看到遗漏变量偏差吗？</h2>
+<p>研究真实工资时，很难知道漏掉能力一项究竟错了多少。换一个角度，自己规定数据怎样产生，先把真实答案写在纸上，再故意对回归隐藏一列。关键在于分辨斜率围绕哪个值波动，以及每次波动有多大。</p><p class="caption">本节采用固定随机种子的模拟样本，实际观测研究通常不知道真实系数。</p><h3>在运行前预报两个中心</h3><p>让 Z、V、U 分别为相互独立的标准正态变量。规定 X = 0.6Z + 0.8V，再令 Y = 1 + 2X + 3Z + U。固定 Z 后，X 每增加 1，条件均值增加 2。这就是实验中设定的目标斜率。</p>
+<p>由于 Var(X) = 0.6² + 0.8² = 1，且 Cov(X,Z) = 0.6，省去 Z 的回归在大样本中会趋向 2 + 3 × 0.6 = 3.8。注意 X 的标准差仍是 1，偏差来自共享的那部分 Z。</p></section>
+<section class="paper" id="s2"><h2>让两条回归在每次实验中使用同一批人</h2>
+<p>下面是人工模拟，随机种子为 314159。每轮重新抽三列数据，在同一轮上先隐藏 Z 再放回 Z。随机数生成器只在最外面初始化一次，否则可能重复抽到同一批数，错把重复输出当成精度很高。</p>
+<pre class="worked"><code class="language-python">import numpy as np
+rng = np.random.default_rng(314159)
+for n in (100, 1000):
+    slopes = []
+    for _ in range(500):
+        z, v, u = rng.normal(size=(3, n))
+        x = 0.6*z + 0.8*v
+        y = 1 + 2*x + 3*z + u
+        def b(*cols):
+            A = np.column_stack((np.ones(n), *cols))
+            return np.linalg.lstsq(A, y, rcond=None)[0][1]
+        slopes.append([b(x), b(x,z)])
+    print(n, np.mean(slopes, axis=0), np.std(slopes, axis=0, ddof=1))</code></pre>
+<p>每行先打印样本量，再打印两种斜率在 500 次实验中的均值和样本标准差。每组内第一个数对应遗漏模型，第二个对应完整模型。标准差在这里用不同数据集的结果计算，区别于一次回归内部报告的标准误。</p></section>
+<section class="paper" id="s3"><h2>看中心是否移动，再看散布是否缩小</h2>
+<div class="gridbox" tabindex="0" role="region" aria-label="数据表"><table><thead><tr><th>每次样本量</th><th>遗漏 Z 的均值</th><th>包含 Z 的均值</th><th>两者的跨轮标准差</th></tr></thead><tbody><tr><td>100</td><td>3.8157</td><td>1.9962</td><td>0.2592、0.1353</td></tr><tr><td>1,000</td><td>3.7999</td><td>2.0012</td><td>0.0864、0.0398</td></tr></tbody></table></div>
+<p>样本增多使两个估计都集中起来，可遗漏回归集中在 3.8 附近。若把一次回归的小标准误直接当作接近 2 的证据，就忽略了偏差。重复次数增加主要让我们更稳定地描述这个实验，单次抽样的精度仍取决于每轮样本量。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 遗漏回归的理论中心</h2>
+<p>沿用模拟中解释变量方差为 1、它和遗漏变量协方差为 0.6 的设定。完整模型目标斜率固定为 2。改变遗漏变量的作用，观察偏差的方向及大小。</p><div class="equation">\begin{equation}b=2+0.6x\end{equation}</div><p class="caption">取 x 为遗漏变量对结果的条件斜率。在这个演算中，x = 3 时，遗漏回归的理论中心约为 3.8 斜率。</p><div class="sweep" data-grid="[-4.0,0.1,70,[-0.4,-0.34,-0.28,-0.22,-0.16,-0.1,-0.04,0.02,0.08,0.14,0.2,0.26,0.32,0.38,0.44,0.5,0.56,0.62,0.68,0.74,0.8,0.86,0.92,0.98,1.04,1.1,1.16,1.22,1.28,1.34,1.4,1.46,1.52,1.58,1.64,1.7,1.76,1.82,1.88,1.94,2.0,2.06,2.12,2.18,2.24,2.3,2.36,2.42,2.48,2.54,2.6,2.66,2.72,2.78,2.84,2.9,2.96,3.02,3.08,3.14,3.2,3.26,3.32,3.38,3.44,3.5,3.56,3.62,3.68,3.74,3.8,3.86,3.92,3.98,4.04,4.1,4.16,4.22,4.28,4.34,4.4]]">
+<div class="sweephead"><label for="dial">遗漏变量对结果的条件斜率 <b class="dx">3</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>遗漏回归的理论中心</span><strong class="dy">3.8</strong> 斜率</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="遗漏回归的理论中心随遗漏变量对结果的条件斜率变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="80" value="70" step="1">
+<div class="ticks"><span>-4</span><span>拖动或使用方向键</span><span>4</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“遗漏变量对结果的条件斜率”的一个取值，核对两种软件算出的遗漏回归的理论中心。</p><h3>Stata</h3><pre><code class="language-stata">local x = 3
+display 2+(0.6*(`x'))</code></pre><h3>Python</h3><pre><code class="language-python">x = 3
+y = 2+0.6*x
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>把 Y 中的 3Z 改成 −3Z，其余设定不变。先不运行代码，预测两种回归各自的中心。</p><details class="solution"><summary>查看答案与推理</summary><p>遗漏模型的中心为 2 − 3 × 0.6 = 0.2，完整模型仍为 2。换掉 Z 对 Y 的作用方向就翻转了偏差。给两种模型增加样本只会让结果更接近各自的中心。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p>相关专题　<a href="../v2/modules/M13.html">M13 · 遗漏变量、测量误差与联立性</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-03.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/03-13.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/03-13.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="03-12.html">← 教育回报案例中的内生性</a><a href="03-14.html">标准误与聚类推断 →</a></nav></section>
+</main></body></html>

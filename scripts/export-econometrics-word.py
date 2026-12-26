@@ -32,6 +32,11 @@ def inline(x):
  return t
 
 def blocks(x):
+ if isinstance(x,Tag):
+  if set(x.get('class',[]))&{'sweep','lesson-hero'} or x.get('id')=='s7':return []
+  if x.name=='img' and x.get('src','').startswith('../applied/fig-'):
+   return ['![](applied/'+Path(x['src']).name+'){width=6in}']
+  if 'derive' in x.get('class',[]):return [x.get_text(strip=True)]
  if not isinstance(x,Tag) or x.name in ('script','style','svg','button','input','nav','header','footer','noscript'):return []
  if x.name in ('h1','h2','h3','h4'):
   return ['#'*{'h1':2,'h2':3,'h3':4,'h4':5}[x.name]+' '+clean(x.get_text(' ',strip=True))]
@@ -43,11 +48,11 @@ def blocks(x):
   while fence in src:fence+=chr(96)
   return [fence+(lang[0] if lang else '')+'\n'+src+'\n'+fence] if src else []
  if x.name in ('p','div','span') and set(x.get('class',[]))&{'math','math-accent','equation'}:
-  s=x.get_text(' ',strip=True)
+  s=x.get_text(' ',strip=True).replace(r'\begin{equation}','').replace(r'\end{equation}','')
   s=re.sub(r'^\s*\\\[\s*|\s*\\\]\s*$','',s)
   s=re.sub(r'^\s*\$\$\s*|\s*\$\$\s*$','',s)
-  if re.search(r'\\[A-Za-z]+|[_^]',s):return ['$$\n'+s.strip()+'\n$$']
-  return ['**数学表达式：** '+s] if s else []
+  if s:return ['$$\n'+s.strip()+'\n$$']
+  return []
  if x.name=='p':
   s=clean(inline(x))
   return [s] if s else []
@@ -117,9 +122,9 @@ def produce(chapters,lessons,chosen,source,folder,reference,tmp):
            'econometrics-chapter-'+f'{chosen[0]:02d}'+'.docx')
  target=folder/filename
  parts=['---','title: '+json.dumps(title,ensure_ascii=False),'lang: zh-CN','---','','# '+title,'',
- '**资料说明**：本Word逐课提取当前GitHub课程HTML现有正文，保留公式、代码和练习答案。所有120课在课程网站上统一显示为“已授课”。这是网站状态设置，不意味着此前100份预编讲义都已经在聊天中逐日正式讲授；未经过真实计算的回归结果不在此虚构。','',
+ '**阅读方法**　先提出自己的判断，再核对推导和案例。每节的互动实验在此保留初始值和双软件计算方法，可在网页上调整参数。','',
  '**来源**：https://github.com/Ericywh/research-learning-hub/tree/main/docs/econometrics/lessons','',
- '**导出日期**：2026-10-27','']
+ '**课程版本**　精讲版 · 10 章 120 节','']
  headings=[]
  for chapter in chapters:
   if chapter['number'] not in chosen:continue
@@ -128,11 +133,11 @@ def produce(chapters,lessons,chosen,source,folder,reference,tmp):
    page=source/'lessons'/(l['id']+'.html')
    if not page.is_file():raise FileNotFoundError(str(page))
    heading=f"第{l['chapter']}章·第{l['section']}节｜{l['title']}"
-   label='网站状态：已授课'
+   label='精讲与实作'
    parts+=['','## '+heading,'',f"*全课程第{l['number']}课 / 共120课 · {label}*",'',body_from_html(page),'']
    headings.append(heading)
  md=tmp/(target.stem+'.md');md.write_text('\n'.join(parts),encoding='utf8')
- cmd=['pandoc',str(md),'--from=markdown+tex_math_dollars+tex_math_single_backslash','--to=docx',
+ cmd=['pandoc',str(md),'--resource-path='+str(source),'--from=markdown+tex_math_dollars+tex_math_single_backslash','--to=docx',
       '--standalone','--toc','--toc-depth=2','--reference-doc='+str(reference),'--output='+str(target)]
  p=subprocess.run(cmd,capture_output=True,text=True)
  if p.returncode:raise RuntimeError('Pandoc: '+p.stderr[-4000:])
@@ -171,7 +176,7 @@ def main():
  manifest={'chapters':10,'lessons':120,'taught':taught,'prewritten':120-taught,'documents':results}
  (folder/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding='utf8')
  links=''.join(f'<li><a href="{r["filename"]}">{("完整120课汇编" if r["lessons"]==120 else "分章讲义"+str(i+1))}（{r["lessons"]}课，Word）</a></li>' for i,r in enumerate(results))
- index='<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>计量经济学120天｜Word下载</title><style>body{font:16px/1.8 system-ui,"Noto Sans SC",sans-serif;max-width:900px;margin:35px auto;padding:20px;color:#264455}a{color:#13777d}li{margin:9px 0}</style><h1>计量经济学120天系统课程｜Word讲义</h1><p>从GitHub课程HTML导出。网页归档状态不等同于真实聊天授课进度；实际授课进度以课程首页 current-lesson 标记和真实交付记录核对。</p><ol>'+links+'</ol><a href="../">返回课程</a></html>'
+ index='<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>计量经济学120天｜Word下载</title><style>body{font:16px/1.8 system-ui,"Noto Sans SC",sans-serif;max-width:900px;margin:35px auto;padding:20px;color:#264455}a{color:#13777d}li{margin:9px 0}</style><h1>计量经济学120天系统课程｜Word讲义</h1><p>每节包含案例、推导、实验与自测解析。可按章下载，或一次保存全书。</p><ol>'+links+'</ol><a href="../">返回课程</a></html>'
  (folder/'index.html').write_text(index,encoding='utf8')
  print(json.dumps(manifest,ensure_ascii=False,indent=2))
  shutil.rmtree(tmp)

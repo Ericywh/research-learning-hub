@@ -1,22 +1,40 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="course-revision" content="2026-10-27-v2"><meta name="course-status" content="taught"><title>第8章·第6节｜因果图（DAG）</title><link rel="stylesheet" href="../v2/course.css"><script defer src="../v2/course.js"></script><script defer src="../math-typography.js?v=20261104d"></script></head><body><header><a href="../">← 计量经济学120天课程</a><a href="../v2/">36模块新主线</a></header><main><div class="hero"><span class="badge">已授课</span><h1>第8章·第6节｜因果图（DAG）</h1><p class="meta">原全课程第92课 / 120 · 原日期：无可核实日期 · 本次实质修订2026-10-27</p><p>本页现采用M14 DAG、后门与不当控制核心讲义，保留原网址、编号及标题。<a href="../archive/2026-10-27/lessons/08-06.html">阅读修订前原稿</a>。</p></div><section class="paper" id="s1"><div class="concept-primer" data-concept-primer="2026-10-28"><h3>先把概念讲清楚，再读公式</h3><p>本课可分两次学习：先读以下解释和例子；能说清含义后，再读原理与公式，代码可以第三次再做。暂时看不懂公式，不必跳过概念直接复制命令。</p><h4>碰撞点与中介</h4><p>中介传递处理作用；碰撞点是两个原因共同影响的结果。控制两者可能分别改变目标或打开偏差路径。</p><p class="concept-example"><strong>具体例子：</strong>培训→证书→工资中的证书是中介；能力→录取←家庭资源中的录取是碰撞点，按录取筛人可能制造能力与资源关联。</p><h4>控制变量</h4><p>回归中同时纳入的其他变量，用于指定比较条件；是否应控制要由研究目标与因果关系决定。</p><p class="concept-example"><strong>具体例子：</strong>比较同经验者的教育工资差，经验是控制变量；但控制培训后取得的证书可能截断培训作用渠道。</p><h4>识别</h4><p>在给定假设下，理想地知道总体数据分布后，能否唯一确定目标参数。识别先于有限样本估计。</p><p class="concept-example"><strong>具体例子：</strong>若工资同时受教育和未观测能力影响，教育与工资的相关性本身不能唯一确定教育的因果作用。</p><details><summary>符号查阅（不要求一次学完）</summary><p>n表示样本量，i给观测编号；Σ表示对观测加总，E[·]表示总体期望，竖线“|”表示给定条件。β、θ通常是未知总体参数，b、带帽符号通常是样本估计。撇号′表示矩阵转置，⁻¹表示逆矩阵，√n表示样本量的平方根；→p与→d分别表示概率收敛和依分布收敛，不能当作普通等号。</p></details><p><a href="../v2/concepts.html">打开基础概念讲解册</a>，可查其他术语。<a href="../v2/concepts.html#c40">碰撞点与中介</a>　<a href="../v2/concepts.html#c13">控制变量</a>　<a href="../v2/concepts.html#c10">识别</a>　</p><p><strong>读下面正文时：</strong>先找“研究什么量”，再找“需要什么前提”，最后看“怎样计算”。公式表达的是前面文字的关系；软件命令不能替代这些前提。</p></div><h2>1 · 核心问题与推导</h2><p>因果图显式表达生成机制假设，箭头不是由相关系数自动学习出来的事实。D←C→Y是混杂后门，控制处理前共同原因C可阻断该路径。D→M→Y中的M是中介，控制后不再估计总效应；D→S←Y中的S是碰撞点，按S筛选可能打开原本关闭的路径。处理后变量显著不能单独证明因果机制，直接和间接效应还需顺序可忽略性等更强条件。写图应先说明目标效应，再判断调整集合。</p></section><section class="paper" id="s2"><h2>2 · 公式与统计前提</h2><div class="formula">总效应调整需阻断后门路径，同时避免中介、碰撞点与处理后选择造成的新问题。</div><p>图不能靠拟合优度验证，未测混杂和选择机制仍须作实质审查。</p></section><section class="paper" id="s3"><h2>3 · 图示与研究含义</h2><div class="diagram"><svg viewBox="0 0 680 170" role="img" aria-label="混杂后门路径示意"><title>共同原因C影响D与Y，D也可能影响Y</title><g fill="#163b49" font-size="23"><text x="325" y="35">C</text><text x="100" y="135">D</text><text x="550" y="135">Y</text></g><g stroke="#176f70" stroke-width="3" fill="none"><path d="M325 45L125 110M350 45L550 110M140 125H530"/></g><text x="255" y="158" fill="#586f76">线为方向路径示意：C→D、C→Y、D→Y</text></svg></div><p>图为概念示意；数值结论以运行代码和明确的数据来源为准。</p></section><section class="paper" id="s4"><h2>4 · 可复现实验：Stata与Python</h2><p>数据性质：固定种子的随机教学模拟，非真实研究数据。两种软件随机流不同，不要求逐行结果相同。Python已运行状态见<a href="../v2/validation.json">核验记录</a>；Stata尚未运行验证。</p><details><summary>Python · 展开代码</summary><p><a download href="../v2/labs/dag.py">下载完整脚本</a></p><button type="button" data-copy>复制代码</button><pre><code># Teaching experiment, synthetic data unless explicitly stated. Seed 20261027.
-import numpy as np
-import statsmodels.api as sm
-rng=np.random.default_rng(20261027);n=20000
-d=rng.normal(size=n);y=rng.normal(size=n)
-collider=d+y+rng.normal(size=n)
-plain=sm.OLS(y,sm.add_constant(d)).fit().params[1]
-bad=sm.OLS(y,np.column_stack([np.ones(n),d,collider])).fit().params[1]
-print(&#x27;D and Y generated independently; collider induces conditional association&#x27;)
-print(&#x27;No control&#x27;,plain,&#x27;controlling collider&#x27;,bad)
-</code></pre></details><details><summary>Stata · 展开代码</summary><p><a download href="../v2/labs/dag.do">下载完整脚本</a></p><button type="button" data-copy>复制代码</button><pre><code>version 17.0
-clear all
-set more off
-set seed 20261027
-* Synthetic teaching data. Stata and NumPy RNG streams differ.
-set obs 20000
-gen double d=rnormal()
-gen double y=rnormal()
-gen double collider=d+y+rnormal()
-regress y d
-regress y d collider
-</code></pre></details></section><section class="paper" id="s5"><h2>5 · 专属练习与参考答案</h2><p>估计培训对工资总效应，是否自动控制培训后获得的证书？</p><details><summary>展开答案与依据</summary><p>不应。证书可能是中介；若要直接效应，应重新定义目标并说明额外识别条件。</p></details></section><section class="paper" id="s6"><h2>6 · 学习验收</h2><p>独立解释本模块公式中的随机对象、目标量与关键条件；运行实验，改变一个前提并说明结果为何改变。只阅读或运行命令不等于掌握。</p><label><input type="checkbox" data-module-check="M14"> 已完成 M14 的推导、实验与练习</label></section><section class="paper" id="s7"><h2>7 · 原120课映射与资料</h2><p>原课编号、标题与历史授课日期保留。下列为主题映射，合并模块并不表示每节旧课均已独立重写。</p><a class="maplink" href="../v2/../lessons/08-06.html">原课 08-06</a><a class="maplink" href="../v2/../lessons/08-07.html">原课 08-07</a><a class="maplink" href="../v2/../lessons/04-13.html">原课 04-13</a><a class="maplink" href="../v2/../lessons/05-12.html">原课 05-12</a><p><a href="../v2/review.html">评审回应与修订范围</a> · <a href="../v2/mapping.html">完整120课映射</a> · <a href="../v2/sources.html">原始文献与软件文档</a></p></section></main><script defer src="../study-progress.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第8章·第6节｜因果图（DAG） · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="研究培训是否提高工资，哪些箭头需要截断？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="08-06">
+<main><div class="hero lesson-hero"><h1>第8章·第6节｜因果图（DAG）</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>研究培训是否提高工资，哪些箭头需要截断？</h2>
+<p>主管更愿意推荐优秀员工参加培训，结业后还有机会转入高薪岗位。有同事准备把培训前考评、培训后岗位全部放进工资回归。先用笔把这些事件连起来，再决定该固定哪一个。进入模型的先后有时比加入多少列更重要。</p><p class="caption">本节用构造情境演算。数字用于展示比较方法。</p><h3>把因果主张画成图</h3><p>有向无环图（DAG）把变量画成点，用箭头表示假设中的直接因果关系。沿箭头一直走不能回到原点。若工资反过来影响培训机会，应把上年工资、本年培训和次年工资分成带日期的节点。</p>
+<p>设 A 为培训前考评，T 为培训，M 为结业后转岗，Y 为次年工资。暂设下列路径构成全部相关关系。</p>
+<p class="identity">A → T，A → Y，T → Y，T → M → Y</p>
+<p>先圈出从 T 出发顺着箭头到 Y 的路径。直接影响和经转岗发生的影响都属于培训总效应。另有一条 T ← A → Y 从箭头的尾端反向进入考评，叫作后门路径，表现出学员与非学员原先的差异。</p></section>
+<section class="paper" id="s2"><h2>用一组数字确认后门为何有影响</h2>
+<p>设高考评员工无论是否培训，次年工资都为 9,000 元，低考评者都为 6,000 元。学员中高考评占八成，非学员中仅占两成。学员均薪为 8,400 元，非学员为 6,600 元。</p>
+<p>若让两组都按一半高考评、一半低考评加权，均薪同为 7,500 元。原来的 1,800 元差异完全来自构成。固定考评就能关闭这条后门，但还需每一层都能观察到两种培训状态。</p><div class="formula">总效应调整需阻断后门路径，并保留希望计入的因果路径。</div></section>
+<section class="paper" id="s3"><h2>图上的空白也代表假设</h2>
+<p>若主管另据未记录的进取心分配名额，而进取心还会影响工资，仅调整 A 就漏了一条后门。应向负责分配的人了解实际流程，检查名单时间、评分细则及破例记录。</p>
+<p>目标若为总效应，保留通过 M 的路径。若只想问转岗之外还有多少作用，就得重新界定干预方式，并分析转岗与工资的共同原因。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 可观察的工资差</h2>
+<p>假定未受训者基础技能均值为 5，基础每多一分、工资多 0.5 百元，培训恒定增加 2 百元。改变受训者构成，观察混杂。</p><div class="equation">\begin{equation}\Delta=2+0.5(x-5)\end{equation}</div><p class="caption">取 x 为组内受训者的基础技能均值。在这个演算中，x = 7 时，可观察的工资差约为 3 百元。</p><div class="sweep" data-grid="[0.0,0.5,14,[-0.5,-0.25,0.0,0.25,0.5,0.75,1.0,1.25,1.5,1.75,2.0,2.25,2.5,2.75,3.0,3.25,3.5,3.75,4.0,4.25,4.5]]">
+<div class="sweephead"><label for="dial">组内受训者的基础技能均值 <b class="dx">7</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>可观察的工资差</span><strong class="dy">3</strong> 百元</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="可观察的工资差随组内受训者的基础技能均值变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="20" value="14" step="1">
+<div class="ticks"><span>0</span><span>拖动或使用方向键</span><span>10</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“组内受训者的基础技能均值”的一个取值，核对两种软件算出的可观察的工资差。</p><h3>Stata</h3><pre><code class="language-stata">local x = 7
+display 2+(0.5*((`x')-5))</code></pre><h3>Python</h3><pre><code class="language-python">x = 7
+y = 2+0.5*(x-5)
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>若培训机会由抽签决定，考评只影响次年工资，是否必须调整考评才能阻断混杂？</p><details class="solution"><summary>查看答案与推理</summary><p>在合规随机分配、按分配状态分析且没有选择性流失的前提下，图中没有 A → T。考评可作为事先指定的精度变量，却不负责关闭这条已经不存在的后门。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p><a href="https://miguelhernan.org/whatifbook">Hernán 与 Robins · What If</a></p><p>相关专题　<a href="../v2/modules/M14.html">M14 · DAG、后门与不当控制</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-08.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/08-06.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/08-06.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="08-05.html">← 测量误差与变量有效性</a><a href="08-07.html">Bad Controls与Collider Bias →</a></nav></section>
+</main></body></html>

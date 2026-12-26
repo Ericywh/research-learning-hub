@@ -1,42 +1,49 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="course-revision" content="2026-10-27-v2"><meta name="course-status" content="taught"><title>第2章·第6节｜经典线性回归的主要假设</title><link rel="stylesheet" href="../v2/course.css"><script defer src="../v2/course.js"></script><script defer src="../math-typography.js?v=20261104d"></script></head><body><header><a href="../">← 计量经济学120天课程</a><a href="../v2/">36模块新主线</a></header><main><div class="hero"><span class="badge">已授课</span><h1>第2章·第6节｜经典线性回归的主要假设</h1><p class="meta">原全课程第13课 / 120 · 原日期：2026-10-19 · 本次实质修订2026-10-27</p><p>本页现采用M04 矩阵、秩与正交投影核心讲义，保留原网址、编号及标题。<a href="../archive/2026-10-27/lessons/02-06.html">阅读修订前原稿</a>。</p></div><section class="paper" id="s1"><div class="concept-primer" data-concept-primer="2026-10-28"><h3>先把概念讲清楚，再读公式</h3><p>本课可分两次学习：先读以下解释和例子；能说清含义后，再读原理与公式，代码可以第三次再做。暂时看不懂公式，不必跳过概念直接复制命令。</p><h4>向量与矩阵</h4><p>向量是一列或一行有序数；矩阵是规则排列的数表。X通常每行一个人、每列一个变量，截距对应全1列。</p><p class="concept-example"><strong>具体例子：</strong>三个人各记录教育和经验，连同截距得到3×3的X。X′表示行列互换，Xβ将每人的变量按系数加总。</p><h4>秩</h4><p>矩阵中真正提供不同方向信息的列数。列满秩表示没有一列能由其他列精确拼出。</p><p class="concept-example"><strong>具体例子：</strong>同时放身高厘米与身高米，第二列是第一列的固定倍数，无法分别识别两个系数。</p><h4>投影与正交</h4><p>投影是在可用变量张成的空间内寻找最靠近y的拟合；正交意味着向量内积为零。</p><p class="concept-example"><strong>具体例子：</strong>把点向直线作垂线，垂足是投影。回归几何发生在样本向量空间，不是简单的两个变量散点图。</p><details><summary>符号查阅（不要求一次学完）</summary><p>n表示样本量，i给观测编号；Σ表示对观测加总，E[·]表示总体期望，竖线“|”表示给定条件。β、θ通常是未知总体参数，b、带帽符号通常是样本估计。撇号′表示矩阵转置，⁻¹表示逆矩阵，√n表示样本量的平方根；→p与→d分别表示概率收敛和依分布收敛，不能当作普通等号。</p></details><p><a href="../v2/concepts.html">打开基础概念讲解册</a>，可查其他术语。<a href="../v2/concepts.html#c14">向量与矩阵</a>　<a href="../v2/concepts.html#c15">秩</a>　<a href="../v2/concepts.html#c30">投影与正交</a>　</p><p><strong>读下面正文时：</strong>先找“研究什么量”，再找“需要什么前提”，最后看“怎样计算”。公式表达的是前面文字的关系；软件命令不能替代这些前提。</p></div><h2>1 · 核心问题与推导</h2><p>将n条方程堆叠为y=Xβ+u，X′X的元素就是变量列之间的内积。列满秩时，OLS拟合值是y在X列空间的正交投影，残差垂直于这一空间。P对称且幂等，由此得到拟合与残差的直角分解。完全共线使参数不唯一；接近共线放大某些方向的不确定性。实际计算宜使用QR或最小二乘求解器，而不是机械求逆。二维投影图只是n维样本空间的示意，并不是两个解释变量的普通散点图。</p></section><section class="paper" id="s2"><h2>2 · 公式与统计前提</h2><div class="formula">\begin{equation}
-P=X(X^\top X)^{-1}X^\top,\quad P^2=P,\quad P^\top=P,\quad M=I-P
-\end{equation}</div><p>几何正交不推出随机外生；满秩也不保证因果识别。</p></section><section class="paper" id="s3"><h2>3 · 图示与研究含义</h2><div class="diagram"><svg viewBox="0 0 680 220" role="img" aria-label="投影与残差正交的示意图"><title>拟合值是投影，残差垂直于列空间</title><path d="M60 180H610M60 180L370 40M370 40V180" stroke="#176f70" stroke-width="3" fill="none"/><path d="M350 180V160H370" stroke="#b98c3b" fill="none"/><g fill="#173e49" font-size="19"><text x="380" y="45">y</text><text x="250" y="205">拟合值 Pₓy</text><text x="388" y="118">残差 Mₓy</text><text x="470" y="174">X的列空间</text></g></svg></div><p>图为概念示意；数值结论以运行代码和明确的数据来源为准。</p></section><section class="paper" id="s4"><h2>4 · 可复现实验：Stata与Python</h2><p>数据性质：固定种子的随机教学模拟，非真实研究数据。两种软件随机流不同，不要求逐行结果相同。Python已运行状态见<a href="../v2/validation.json">核验记录</a>；Stata尚未运行验证。</p><details><summary>Python · 展开代码</summary><p><a download href="../v2/labs/foundation.py">下载完整脚本</a></p><button type="button" data-copy>复制代码</button><pre><code># Teaching experiment, synthetic data unless explicitly stated. Seed 20261027.
-import numpy as np
-import statsmodels.api as sm
-rng=np.random.default_rng(20261027)
-n=800
-z=rng.normal(size=n); x=.6*z+rng.normal(size=n)
-y=1+2*x+.8*z+rng.normal(size=n)
-X=np.column_stack([np.ones(n),x,z])
-b=np.linalg.lstsq(X,y,rcond=None)[0]
-Z=np.column_stack([np.ones(n),z])
-rx=x-Z@np.linalg.lstsq(Z,x,rcond=None)[0]
-ry=y-Z@np.linalg.lstsq(Z,y,rcond=None)[0]
-fwl=rx@ry/(rx@rx)
-P=X@np.linalg.solve(X.T@X,X.T)
-assert abs(fwl-b[1])&lt;1e-10
-assert np.max(np.abs(P@P-P))&lt;1e-10
-assert np.max(np.abs(X.T@(y-X@b)))&lt;1e-8
-fit=sm.OLS(y,X).fit(cov_type=&#x27;HC1&#x27;)
-print(&#x27;OLS&#x27;,b,&#x27;FWL&#x27;,fwl,&#x27;HC1 SE&#x27;,fit.bse)
-print(&#x27;Joint Wald&#x27;,fit.wald_test(np.array([[0,1,0],[0,0,1]]),scalar=True))
-</code></pre></details><details><summary>Stata · 展开代码</summary><p><a download href="../v2/labs/foundation.do">下载完整脚本</a></p><button type="button" data-copy>复制代码</button><pre><code>version 17.0
-clear all
-set more off
-set seed 20261027
-* Synthetic teaching data. Stata and NumPy RNG streams differ.
-set obs 800
-gen double z=rnormal()
-gen double x=.6*z+rnormal()
-gen double y=1+2*x+.8*z+rnormal()
-regress y x z, vce(robust)
-scalar full_b=_b[x]
-test x z
-regress x z
-predict double rx, residuals
-regress y z
-predict double ry, residuals
-regress ry rx, noconstant
-assert abs(_b[rx]-full_b)&lt;1e-8
-* Coefficient identity only: final default SE is not full-model HC1.
-</code></pre></details></section><section class="paper" id="s5"><h2>5 · 专属练习与参考答案</h2><p>X的两列完全相同会发生什么？如何检查投影幂等性？</p><details><summary>展开答案与依据</summary><p>参数向量不唯一，X′X不可逆。程序可计算max|P²−P|并与浮点容差比较。</p></details></section><section class="paper" id="s6"><h2>6 · 学习验收</h2><p>独立解释本模块公式中的随机对象、目标量与关键条件；运行实验，改变一个前提并说明结果为何改变。只阅读或运行命令不等于掌握。</p><label><input type="checkbox" data-module-check="M04"> 已完成 M04 的推导、实验与练习</label></section><section class="paper" id="s7"><h2>7 · 原120课映射与资料</h2><p>原课编号、标题与历史授课日期保留。下列为主题映射，合并模块并不表示每节旧课均已独立重写。</p><a class="maplink" href="../v2/../lessons/02-06.html">原课 02-06</a><p><a href="../v2/review.html">评审回应与修订范围</a> · <a href="../v2/mapping.html">完整120课映射</a> · <a href="../v2/sources.html">原始文献与软件文档</a></p></section></main><script defer src="../study-progress.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第2章·第6节｜经典线性回归的主要假设 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="哪一条假设在替哪一句结论负责？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="02-06">
+<main><div class="hero lesson-hero"><h1>第2章·第6节｜经典线性回归的主要假设</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>哪一条假设在替哪一句结论负责？</h2>
+<p>即使故意漏掉产地，软件仍能算出 204.41。要从“这批车的拟合斜率”到“同类样本反复抽取时平均能估准某个参数”，中间还要跨过几道门槛。先把你要声称的结论写在左边，再查它需要哪项条件。</p></section>
+<section class="paper" id="s2"><h2>从数据到模型</h2>
+<div class="gridbox" tabindex="0" role="region" aria-label="数据表"><table><thead><tr><th>希望得到的结论</th><th>一组常用的充分条件</th><th>条件不满足时</th></tr></thead><tbody><tr><td>能用 OLS 表达</td><td>模型对未知系数线性，可含 W²、对数或交互列</td><td>若参数以非线性方式进入，需重查估计方法</td></tr><tr><td>每个系数可单独确定</td><td>设计矩阵 X 列满秩，无一列能由其余列精确拼出</td><td>只能识别一部分系数组合</td></tr><tr><td>给定 X，斜率平均估得准</td><td>模型写对，且 E(u ∣ X) = 0</td><td>估计目标可能与想问的参数不同</td></tr><tr><td>常规方差公式成立</td><td>给定 X，各误差方差相同且彼此不相关</td><td>常规标准误可能失真</td></tr><tr><td>小样本 t 和 F 有精确参考分布</td><td>再加条件联合正态，使用相应的经典方差估计</td><td>常需大样本近似或另选方法</td></tr></tbody></table></div>
+<p class="caption">X 表示把所有解释变量与截距列排在一起的数据矩阵。u 表示所有观测的总体误差。表内条件逐层使用。</p>
+<h3>独立抽样又放在哪里</h3>
+<p>随机抽取相互独立的个体是横截面课程常用的出发点。它有助于说明样本均值如何接近总体均值，以及样本量增大时估计量如何波动。若同一企业出现十次，十行记录可能共享同一冲击，直接按十个独立个体推断就有风险。</p>
+<p>在满秩、条件均值为零且误差同方差无相关等经典条件下，高斯与马尔可夫定理说明，在线性无偏估计量中，OLS 的方差最小。这个效率结论不需要正态性，也没有保证每一次抽样都比别的方法准。</p>
+<p class="prompt"><strong>读表边界</strong>　两份教学样本用来演示计算。下文稳健区间依赖独立观测等工作假设和大样本近似，无法替代对实际抽样方式、依赖结构与目标人群的论证。</p></section>
+<section class="paper" id="s3"><h2>残差与车重不相关，能证明外生吗？</h2>
+<p>试着把产地藏起来。对只含车重的回归做完<a href="02-02.html">第2章第2节</a>的检查，残差与车重的乘积和仍接近零。可是<a href="02-04.html">第2章第4节</a>显示，产地有很大的条件价差，而且进口车普遍较轻。为什么看起来没有一点警告？</p>
+<h3>先从斜率公式看偏差来自哪里</h3>
+<p>设真实关系为 Y = α + βW + u。用中心化车重 x = W − 平均车重。将 Y 代入最小二乘斜率，常数项乘上 ∑x 后消失，就只剩下两部分。</p>
+<div class="equation">\begin{equation}b = \beta  + \frac{\sum xu}{\sum {x}^{2}}\end{equation}</div>
+<p>如果给定所有解释变量后，误差的条件均值为零，分子在重复抽样中平均为零。若被遗漏的因素在重车和轻车之间系统性不同，这一步就可能失败。用拟合出来的 e 替代 u 检查分子，只会重新验证软件最小化了平方损失。</p>
+<h3>用样本精确解释 204.41 从哪里来</h3>
+<p>从模型 B 出发。若用车重单独预测产地指标 D，斜率约为 −0.03510，即每重一百磅，拟合进口比例下降约 3.51 个百分点。将模型 B 的拟合式代入一元斜率公式，就得到一条样本恒等式。</p>
+<p class="derive">$${b}_{A} = {b}_{W, B} + {b}_{D, B} \times  {b}_{D | W}$$</p>
+<p class="derive">$$204.41 \approx  332.07 + 3,637.00 \times  (-0.03510)$$</p>
+<p>正的条件价差乘上负的产地构成变化，恰好抵消了约 127.67 美元。这个分解能说明为什么两个回归的斜率不同。一次样本的系数差不能直接当作估计偏差。讨论偏差须明确总体目标和误差条件。若想解释为因果效应，还要论证加入产地后能否排除其他混杂。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 一元回归的总体偏差</h2>
+<p>假设模型线性，解释变量方差为 4，遗漏项的结构系数为 0.8，剩余扰动与解释变量不相关。将协方差调成负数，判断偏差方向。</p><div class="equation">\begin{equation}\operatorname{Bias}=0.8x/4\end{equation}</div><p class="caption">取 x 为遗漏项与解释变量的协方差。在这个演算中，x = 0.5 时，一元回归的总体偏差约为 0.1 单位。</p><div class="sweep" data-grid="[-2.0,0.05,50,[-0.4,-0.39,-0.38,-0.37,-0.36,-0.35,-0.34,-0.33,-0.32,-0.31,-0.3,-0.29,-0.28,-0.27,-0.26,-0.25,-0.24,-0.23,-0.22,-0.21,-0.2,-0.19,-0.18,-0.17,-0.16,-0.15,-0.14,-0.13,-0.12,-0.11,-0.1,-0.09,-0.08,-0.07,-0.06,-0.05,-0.04,-0.03,-0.02,-0.01,0.0,0.01,0.02,0.03,0.04,0.05,0.06,0.07,0.08,0.09,0.1,0.11,0.12,0.13,0.14,0.15,0.16,0.17,0.18,0.19,0.2,0.21,0.22,0.23,0.24,0.25,0.26,0.27,0.28,0.29,0.3,0.31,0.32,0.33,0.34,0.35,0.36,0.37,0.38,0.39,0.4]]">
+<div class="sweephead"><label for="dial">遗漏项与解释变量的协方差 <b class="dx">0.5</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>一元回归的总体偏差</span><strong class="dy">0.1</strong> 单位</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="一元回归的总体偏差随遗漏项与解释变量的协方差变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="80" value="50" step="1">
+<div class="ticks"><span>-2</span><span>拖动或使用方向键</span><span>2</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“遗漏项与解释变量的协方差”的一个取值，核对两种软件算出的一元回归的总体偏差。</p><h3>Stata</h3><pre><code class="language-stata">local x = 0.5
+display (0.8*(`x'))/4</code></pre><h3>Python</h3><pre><code class="language-python">x = 0.5
+y = 0.8*x/4
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>若遗漏变量会显著影响价格，但与车重的样本协方差恰为零。保持样本不变且模型满秩，加入它会改变车重系数吗？标准误呢？</p><details class="solution"><summary>查看答案与推理</summary><p>斜率不变，精度可以改变　样本固定、模型含截距且满秩时，新增变量与车重的样本协方差为零，它对车重的一元回归斜率也为零。分解中的乘积项随之消失。新增变量仍可能解释原先留在残差中的价格变化，残差、自由度和稳健方差估计因而都可能改变。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p>相关专题　<a href="../v2/modules/M04.html">M04 · 矩阵、秩与正交投影</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-02.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/02-06.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/02-06.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="02-05.html">← 偏回归系数与教育回报</a><a href="02-07.html">t检验 →</a></nav></section>
+</main></body></html>

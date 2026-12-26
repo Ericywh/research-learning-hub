@@ -1,20 +1,40 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第6章·第2节｜双向固定效应模型 · DAY 67</title><meta name="description" content="双向固定效应模型：理论公式、数据、双软件代码和练习答案。"><style>body{margin:0;background:#f6f9fa;color:#243a49;font:16px/1.9 system-ui,"Noto Sans SC",sans-serif}main{max-width:1050px;margin:0 auto;padding:25px}.hero{background:linear-gradient(120deg,#173c50,#226d72);border-radius:16px;padding:33px;color:#fff}.hero h1,.hero p{color:#fff}.hero h1{font-size:clamp(24px,4vw,38px)}.badge{background:#e7f1d5;color:#29484b;border-radius:13px;padding:5px 10px;font-size:12px}.paper{background:#fff;border:1px solid #d9e6e9;border-radius:12px;padding:26px;margin:17px 0}.paper h2{color:#264957;font-size:21px}.equation{padding:15px;background:#f0f6f6;overflow:auto}details{border:1px solid #d0dfe2;border-radius:9px;margin:12px 0;overflow:hidden}summary{cursor:pointer;background:#ebf3f4;padding:12px}pre{overflow:auto;background:#173044;color:#f1f9fc;margin:0;padding:17px;line-height:1.6}pre code{white-space:pre;font:12px/1.7 monospace}a{color:#14717b}@media(max-width:600px){main{padding:12px}.paper,.hero{padding:20px}}</style><meta name="course-status" content="taught"><script defer src="../math-typography.js?v=20261104d"></script></head><body><aside class="archive-note" style="margin:20px auto;padding:18px;max-width:940px;background:#fff8e6;border-left:4px solid #b98c3b"><strong>本课保留原稿，尚未逐课实质重写。</strong><p>历史“已授课”为展示状态，不代表本次审校通过。旧文可能包含评审指出的占位代码或重复练习，请优先学习对应新模块：<a href="../v2/modules/M25.html">M25</a>　</p><a href="../archive/2026-10-27/lessons/06-02.html">未经修改的历史档案</a> · <a href="../v2/review.html">修订范围</a><p><a href="../v2/concepts.html">术语不熟悉？先读基础概念讲解册</a></p></aside><main><p><a href="../index.html">← 返回计量经济学120天课程目录</a></p><div class="hero"><small>DAY 67 / 120 · CHAPTER 6</small><h1>第6章·第2节｜双向固定效应模型</h1><span class="badge">已授课</span><p>七模块课程正文 · Stata + Python · 约10—15分钟</p></div><article><section class="paper" id="s1"><h2>一、通俗理解</h2><p>本节围绕<strong>双向固定效应模型</strong>这一核心问题展开。双向固定效应在主体效应之外控制各期共同冲击，但不能自动消除时变混杂；政策处理效应异质时更需审查估计权重。</p><p>面板与时间序列模型的统计对象不同，不能机械使用同一估计器。FE着重组内变异，非线性与分位数模型则改变了结果尺度。理解方法时首先要区分总体参数、样本估计量和软件结果；一个模型能够运行，不代表研究问题已经被正确识别。读回归表前先确认观测单位、变量单位、比较对象与可观察证据。</p><p>直觉上问：这次比较改变了什么，哪些其他条件被控制，以及剩余不确定性来自抽样、设定还是无法观测的反事实？这些问题有助于防止只看显著性星号就作出超出证据范围的解释。</p></section>
-<section class="paper" id="s2"><h2>二、核心理论与公式</h2><p>双向固定效应在主体效应之外控制各期共同冲击，但不能自动消除时变混杂；政策处理效应异质时更需审查估计权重。 本课可用以下数学表达式把估计对象和条件写清：</p><div class="equation">\begin{equation}
-Y_{it}=\alpha_i+\lambda_t+\beta X_{it}+u_{it}
-\end{equation}</div><p>式中概率、期望、变换或估计系数的含义取决于具体变量与目标人群。模型是否可识别、估计器是否一致以及标准误是否正确，分别需要对应的秩条件、分布或误差结构假设。不能以更换HC1或增加样本量自动替代这些前提。</p><p>面板与时间序列模型的统计对象不同，不能机械使用同一估计器。FE着重组内变异，非线性与分位数模型则改变了结果尺度。如果研究问题对应预测，需报告样本外表现；如果对应因果干预，必须另外定义潜在结果与处理分配机制。统计量的显著性不能推导出不存在遗漏变量、选择偏误或错误测量。</p></section>
-<section class="paper" id="s3"><h2>三、实证案例与数据</h2><p>本课使用<strong>Stata官方nlswork.dta美国劳动市场纵向示例</strong>。数据来源：<a href="https://www.stata-press.com/data/r19/nlswork.dta">Stata Press公开文件</a>。核心变量为：个体编号idcode、年份year、对数工资ln_wage、年龄age和工作资历tenure。</p><p>个体固定效应只能识别组内变化；动态面板GMM需要额外的工具与矩条件。从原始数据到估计样本，应先检查缺失编码、变量量纲、重复观测和筛选标准；如果按主体或年份分组，还应检查键是否唯一。代码产生的结果只有在实际运行后才能引用。本次不报告没有经过计算核验的估计值、置信区间和检验p值。</p></section>
-<section class="paper" id="s4"><h2>四、Stata与Python实现</h2><p>下列示例使用相同数据源或确定性数据生成过程，显示本节可复核的准备、估计或诊断步骤。对于尚未实现的方法专属估计与方差合并，正文会明确保留其限制。</p><h3>Stata</h3><details><summary>展开 Stata 完整代码</summary><pre><code class="language-stata">use &quot;https://www.stata-press.com/data/r19/nlswork.dta&quot;, clear
-keep if !missing(idcode,year,ln_wage,age,tenure)
-xtset idcode year
-xtdescribe
-xtreg ln_wage age tenure, fe vce(cluster idcode)</code></pre></details><h3>Python</h3><details><summary>展开 Python 完整代码</summary><pre><code class="language-python">import pandas as pd,statsmodels.api as sm
-df=pd.read_stata(&quot;https://www.stata-press.com/data/r19/nlswork.dta&quot;,convert_categoricals=False)
-df=df[[&quot;idcode&quot;,&quot;year&quot;,&quot;ln_wage&quot;,&quot;age&quot;,&quot;tenure&quot;]].dropna()
-a=[&quot;ln_wage&quot;,&quot;age&quot;,&quot;tenure&quot;]
-w=df[a]-df.groupby(&quot;idcode&quot;)[a].transform(&quot;mean&quot;)
-r=sm.OLS(w.ln_wage,w[[&quot;age&quot;,&quot;tenure&quot;]]).fit(
- cov_type=&quot;cluster&quot;,cov_kwds={&quot;groups&quot;:df.idcode})
-print(&quot;N/主体:&quot;,len(df),df.idcode.nunique());print(r.summary())</code></pre></details><p>Python是组内去均值的单向FE，非动态面板GMM，也不自动含年份固定效应。两端聚类自由度修正可能存在差异。核对两端结果时要检查观察数、类别编码、误差修正和默认自由度，而不是为了更小的p值任意选取软件。</p></section>
-<section class="paper" id="s5"><h2>五、初学者避坑</h2><p><strong>误区一：</strong>忽视模型与数据类型是否匹配。双向固定效应在主体效应之外控制各期共同冲击，但不能自动消除时变混杂；政策处理效应异质时更需审查估计权重。这会改变参数的经济意义或有效比较集合。</p><p><strong>误区二：</strong>把统计显著性误解为识别假设已经成立。面板与时间序列模型的统计对象不同，不能机械使用同一估计器。FE着重组内变异，非线性与分位数模型则改变了结果尺度。基于观察数据的OLS、FE与其他模型仍需额外论证条件。</p><p><strong>误区三：</strong>没有说明软件与样本的差别。Python是组内去均值的单向FE，非动态面板GMM，也不自动含年份固定效应。两端聚类自由度修正可能存在差异。发表或提交分析前必须保留代码版本、数据来源、筛选数量、标准误结构和不利结果。</p></section>
-<section class="paper" id="s6"><h2>六、今日练习</h2><p><strong>概念题：</strong>以《双向固定效应模型》为研究主题，指出其核心统计对象、一个必要的模型或识别条件，以及为何仅有显著p值不能证明该条件成立。</p><details><summary>概念题参考答案</summary><p>双向固定效应在主体效应之外控制各期共同冲击，但不能自动消除时变混杂；政策处理效应异质时更需审查估计权重。 其中关键条件必须结合采样、测量或处理分配机制另行论证，不能由一个系数检验自动保证。</p></details><p><strong>计算或实操解释题：</strong>主体内部X增加2单位、估计斜率0.15，线性拟合结果改变多少？</p><details><summary>计算或实操题参考答案</summary><p>改变0.30单位；FE吸收主体不变特征，仍可能存在时变混杂。</p></details></section>
-<section class="paper" id="s7"><h2>七、学习进度</h2><p><strong>第6章·第2节｜双向固定效应模型（全课程第67课 / 共120课）</strong>，课程网站状态：<strong>已授课</strong>。本课正文、公式、Stata与Python示例及练习答案已在GitHub归档。</p><p>下一课：<a href="06-03.html">第6章·第3节｜动态面板与GMM</a>（全课程第68课）。具体软件结果以实际运行核验为准，不补造未经执行的估计数值。</p></section></article></main></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第6章·第2节｜双向固定效应模型 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="吸收企业和年份后，究竟剩下哪一笔投入？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="06-02">
+<main><div class="hero lesson-hero"><h1>第6章·第2节｜双向固定效应模型</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>吸收企业和年份后，究竟剩下哪一笔投入？</h2>
+<p>上一节两家企业的投入同步上升，培训与年份分不开。现在换一张构造台账，甲的投入增幅比乙大。要判断软件为什么能估出系数，可以把企业和年份两层平均当作两次扣款，检查最后哪些格子仍有余额。</p><p class="caption">本节用构造情境演算。数字用于展示比较方法。</p><h3>先手算变化之差</h3><div class="gridbox" tabindex="0" role="region" aria-label="数据表"><table><thead><tr><th>企业</th><th>第一年投入</th><th>第二年投入</th><th>第一年产出</th><th>第二年产出</th></tr></thead><tbody><tr><td>甲</td><td>2</td><td>6</td><td>10</td><td>19</td></tr><tr><td>乙</td><td>5</td><td>7</td><td>20</td><td>25</td></tr></tbody></table></div>
+<p>投入以万元计，产出按指数计。甲的投入增加 4，乙增加 2。甲的产出提高 9，乙提高 5。若两家共同经历相同的时间冲击，甲额外增加的 2 万元对应额外提高 4 个指数点，斜率为 2。</p>
+<p class="identity">β 估计值 = [(19 − 10) − (25 − 20)] / [(6 − 2) − (7 − 5)] = 2</p></section>
+<section class="paper" id="s2"><h2>为什么要把总均值加回来</h2>
+<p>在等权、平衡的矩形表中，先扣企业均值，再扣年份均值。两种均值都包含总均值，直接相减会重复扣除一次，所以最后加回总均值。以甲第二年为例，本企业平均投入 4，当年两家平均 6.5，四格总平均为 5。</p>
+<p class="identity">甲第二年剩余投入 = 6 − 4 − 6.5 + 5 = 0.5</p>
+<p>按甲一、甲二、乙一、乙二排列，投入残差为 −0.5、0.5、0.5、−0.5。产出用同一方法算出 −1、1、1、−1。残差乘积和为 2，投入残差平方和为 1，斜率同样为 2。四格中每行和与每列和都为零，这是检查符号的捷径。</p></section>
+<section class="paper" id="s3"><h2>“剩余变化”仍需要经济解释</h2>
+<p>如果甲第二年获得一笔大订单，既追加了培训投入，又提高产能利用率，那么企业效应无法扣除这次新订单，年份效应也无法吸收只发生在甲的冲击。估出来的 2 仍可能包含大订单的作用。</p>
+<p>这里四个观测恰好估计四个独立参数，剩余自由度为零。计算系数并不意味着能用残差估计精度。换成缺行的非平衡面板，简单扣两次均值通常也不再等于完整的固定效应回归，应对实际入样行做联合投影或迭代吸收。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 双向固定效应斜率</h2>
+<p>甲投入从 2 万元升至滑条所示水平，乙从 5 升至 7，产出分别提高 9 和 5 个指数点。调整两家投入变化的差距，观察分母变小时斜率对数据的敏感程度。</p><div class="equation">\begin{equation}\beta=\frac{9-5}{(x-2)-(7-5)}\end{equation}</div><p class="caption">取 x 为甲企业第二年培训投入。在这个演算中，x = 6 时，双向固定效应斜率约为 2 指数点／万元。</p><div class="sweep" data-grid="[5.0,0.5,2,[4.0,2.6666666667,2.0,1.6,1.3333333333,1.1428571429,1.0,0.8888888889,0.8,0.7272727273,0.6666666667]]">
+<div class="sweephead"><label for="dial">甲企业第二年培训投入 <b class="dx">6</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>双向固定效应斜率</span><strong class="dy">2</strong> 指数点／万元</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="双向固定效应斜率随甲企业第二年培训投入变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="10" value="2" step="1">
+<div class="ticks"><span>5</span><span>拖动或使用方向键</span><span>10</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“甲企业第二年培训投入”的一个取值，核对两种软件算出的双向固定效应斜率。</p><h3>Stata</h3><pre><code class="language-stata">local x = 6
+display 4/((`x')-4)</code></pre><h3>Python</h3><pre><code class="language-python">x = 6
+y = 4/(x-4)
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>若把两家第二年的产出都增加 3 个指数点，斜率怎样变？若只给甲增加 3 呢？</p><details class="solution"><summary>查看答案与推理</summary><p>两家都增加时，变化之差仍为 4，斜率为 2。若只有甲增加，产出变化之差变成 7，斜率为 7 / 2 = 3.5。这正是共同冲击与企业特有冲击的区别。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p>相关专题　<a href="../v2/modules/M25.html">M25 · 静态面板：FE、FD与RE</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-06.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/06-02.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/06-02.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="06-01.html">← 面板数据、固定效应和随机效应</a><a href="06-03.html">动态面板与GMM →</a></nav></section>
+</main></body></html>

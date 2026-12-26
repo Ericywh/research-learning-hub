@@ -1,27 +1,39 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第8章·第3节｜缺失数据机制 · DAY 89</title><meta name="description" content="缺失数据机制：理论公式、数据、双软件代码和练习答案。"><style>body{margin:0;background:#f6f9fa;color:#243a49;font:16px/1.9 system-ui,"Noto Sans SC",sans-serif}main{max-width:1050px;margin:0 auto;padding:25px}.hero{background:linear-gradient(120deg,#173c50,#226d72);border-radius:16px;padding:33px;color:#fff}.hero h1,.hero p{color:#fff}.hero h1{font-size:clamp(24px,4vw,38px)}.badge{background:#e7f1d5;color:#29484b;border-radius:13px;padding:5px 10px;font-size:12px}.paper{background:#fff;border:1px solid #d9e6e9;border-radius:12px;padding:26px;margin:17px 0}.paper h2{color:#264957;font-size:21px}.equation{padding:15px;background:#f0f6f6;overflow:auto}details{border:1px solid #d0dfe2;border-radius:9px;margin:12px 0;overflow:hidden}summary{cursor:pointer;background:#ebf3f4;padding:12px}pre{overflow:auto;background:#173044;color:#f1f9fc;margin:0;padding:17px;line-height:1.6}pre code{white-space:pre;font:12px/1.7 monospace}a{color:#14717b}@media(max-width:600px){main{padding:12px}.paper,.hero{padding:20px}}</style><meta name="course-status" content="taught"><script defer src="../math-typography.js?v=20261104d"></script></head><body><aside class="archive-note" style="margin:20px auto;padding:18px;max-width:940px;background:#fff8e6;border-left:4px solid #b98c3b"><strong>本课保留原稿，尚未逐课实质重写。</strong><p>历史“已授课”为展示状态，不代表本次审校通过。旧文可能包含评审指出的占位代码或重复练习，请优先学习对应新模块：<a href="../v2/modules/M36.html">M36</a>　</p><a href="../archive/2026-10-27/lessons/08-03.html">未经修改的历史档案</a> · <a href="../v2/review.html">修订范围</a><p><a href="../v2/concepts.html">术语不熟悉？先读基础概念讲解册</a></p></aside><main><p><a href="../index.html">← 返回计量经济学120天课程目录</a></p><div class="hero"><small>DAY 89 / 120 · CHAPTER 8</small><h1>第8章·第3节｜缺失数据机制</h1><span class="badge">已授课</span><p>七模块课程正文 · Stata + Python · 约10—15分钟</p></div><article><section class="paper" id="s1"><h2>一、通俗理解</h2><p>本节围绕<strong>缺失数据机制</strong>这一核心问题展开。MCAR、MAR与MNAR指缺失机制对结果及协变量的依赖结构。是否满足MAR通常无法仅凭观测数据完全检验。</p><p>稳健统计推断要审查抽样、缺失、测量、控制集合与多重检验。许多核心假设不能仅由同一份数据检验通过。理解方法时首先要区分总体参数、样本估计量和软件结果；一个模型能够运行，不代表研究问题已经被正确识别。读回归表前先确认观测单位、变量单位、比较对象与可观察证据。</p><p>直觉上问：这次比较改变了什么，哪些其他条件被控制，以及剩余不确定性来自抽样、设定还是无法观测的反事实？这些问题有助于防止只看显著性星号就作出超出证据范围的解释。</p></section>
-<section class="paper" id="s2"><h2>二、核心理论与公式</h2><p>MCAR、MAR与MNAR指缺失机制对结果及协变量的依赖结构。是否满足MAR通常无法仅凭观测数据完全检验。 本课可用以下数学表达式把估计对象和条件写清：</p><div class="equation">\begin{equation}
-P(R\mid Y_{obs},Y_{mis})=P(R\mid Y_{obs})
-\end{equation}</div><p>式中概率、期望、变换或估计系数的含义取决于具体变量与目标人群。模型是否可识别、估计器是否一致以及标准误是否正确，分别需要对应的秩条件、分布或误差结构假设。不能以更换HC1或增加样本量自动替代这些前提。</p><p>稳健统计推断要审查抽样、缺失、测量、控制集合与多重检验。许多核心假设不能仅由同一份数据检验通过。如果研究问题对应预测，需报告样本外表现；如果对应因果干预，必须另外定义潜在结果与处理分配机制。统计量的显著性不能推导出不存在遗漏变量、选择偏误或错误测量。</p></section>
-<section class="paper" id="s3"><h2>三、实证案例与数据</h2><p>本课使用<strong>Stata官方汽车数据及透明构造的缺失模式</strong>。数据来源：<a href="https://www.stata-press.com/data/r19/auto.dta">Stata Press公开文件</a>。核心变量为：价格price、重量weight、油耗mpg，并按固定行号将部分结果人为标为缺失以演示处理流程。</p><p>人为缺失只用于练习操作，不能证明现实数据满足MAR或MNAR，也不能代表真实插补性能。从原始数据到估计样本，应先检查缺失编码、变量量纲、重复观测和筛选标准；如果按主体或年份分组，还应检查键是否唯一。代码产生的结果只有在实际运行后才能引用。本次不报告没有经过计算核验的估计值、置信区间和检验p值。</p></section>
-<section class="paper" id="s4"><h2>四、Stata与Python实现</h2><p>下列示例使用相同数据源或确定性数据生成过程，显示本节可复核的准备、估计或诊断步骤。对于尚未实现的方法专属估计与方差合并，正文会明确保留其限制。</p><h3>Stata</h3><details><summary>展开 Stata 完整代码</summary><pre><code class="language-stata">use &quot;https://www.stata-press.com/data/r19/auto.dta&quot;, clear
-keep if !missing(price,weight,mpg)
-gen double target=price
-replace target=. if mod(_n,10)==0
-misstable summarize target weight mpg
-mi set mlong
-mi register imputed target
-mi register regular weight mpg
-mi impute chained (regress) target=weight mpg, add(5) rseed(20261027)
-mi estimate: regress target weight mpg</code></pre></details><h3>Python</h3><details><summary>展开 Python 完整代码</summary><pre><code class="language-python">import numpy as np,pandas as pd,statsmodels.api as sm
-from sklearn.experimental import enable_iterative_imputer
-from sklearn.impute import IterativeImputer
-df=pd.read_stata(&quot;https://www.stata-press.com/data/r19/auto.dta&quot;,convert_categoricals=False)
-df=df[[&quot;price&quot;,&quot;weight&quot;,&quot;mpg&quot;]].dropna().copy()
-df[&quot;target&quot;]=df.price.astype(float)
-df.iloc[9::10,df.columns.get_loc(&quot;target&quot;)]=np.nan
-completed=IterativeImputer(random_state=20261027).fit_transform(df[[&quot;target&quot;,&quot;weight&quot;,&quot;mpg&quot;]])
-print(&quot;插补后数值示例:&quot;,completed[:5])
-# 单次插补不等于完整的Rubin多重插补方差合并</code></pre></details><p>Stata执行多重插补，Python仅演示一次迭代填补；两端不属于完整等价推断，正式研究需独立实现多套填补与Rubin合并。核对两端结果时要检查观察数、类别编码、误差修正和默认自由度，而不是为了更小的p值任意选取软件。</p></section>
-<section class="paper" id="s5"><h2>五、初学者避坑</h2><p><strong>误区一：</strong>忽视模型与数据类型是否匹配。MCAR、MAR与MNAR指缺失机制对结果及协变量的依赖结构。是否满足MAR通常无法仅凭观测数据完全检验。这会改变参数的经济意义或有效比较集合。</p><p><strong>误区二：</strong>把统计显著性误解为识别假设已经成立。稳健统计推断要审查抽样、缺失、测量、控制集合与多重检验。许多核心假设不能仅由同一份数据检验通过。基于观察数据的OLS、FE与其他模型仍需额外论证条件。</p><p><strong>误区三：</strong>没有说明软件与样本的差别。Stata执行多重插补，Python仅演示一次迭代填补；两端不属于完整等价推断，正式研究需独立实现多套填补与Rubin合并。发表或提交分析前必须保留代码版本、数据来源、筛选数量、标准误结构和不利结果。</p></section>
-<section class="paper" id="s6"><h2>六、今日练习</h2><p><strong>概念题：</strong>以《缺失数据机制》为研究主题，指出其核心统计对象、一个必要的模型或识别条件，以及为何仅有显著p值不能证明该条件成立。</p><details><summary>概念题参考答案</summary><p>MCAR、MAR与MNAR指缺失机制对结果及协变量的依赖结构。是否满足MAR通常无法仅凭观测数据完全检验。 其中关键条件必须结合采样、测量或处理分配机制另行论证，不能由一个系数检验自动保证。</p></details><p><strong>计算或实操解释题：</strong>某构造示例的系数2，标准误0.5，求t统计量并说明推断限制。</p><details><summary>计算或实操题参考答案</summary><p>t=4；统计显著不能自动证明测量有效性、外生性或可复现性。</p></details></section>
-<section class="paper" id="s7"><h2>七、学习进度</h2><p><strong>第8章·第3节｜缺失数据机制（全课程第89课 / 共120课）</strong>，课程网站状态：<strong>已授课</strong>。本课正文、公式、Stata与Python示例及练习答案已在GitHub归档。</p><p>下一课：<a href="08-04.html">第8章·第4节｜多重插补</a>（全课程第90课）。具体软件结果以实际运行核验为准，不补造未经执行的估计数值。</p></section></article></main></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第8章·第3节｜缺失数据机制 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="看不到工资的人，恰好是工资最高的人吗？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="08-03">
+<main><div class="hero lesson-hero"><h1>第8章·第3节｜缺失数据机制</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>看不到工资的人，恰好是工资最高的人吗？</h2>
+<p>一家企业请 100 名员工填写收入问卷，80 人作答，月均收入 6,000 元。若未作答者平均收入为 4,000 元，全员均值为 5,600 元。若他们平均收入为 10,000 元，全员均值就升至 6,800 元。两种情形给调查员留下完全相同的可见记录。</p><p class="caption">本节用构造情境演算。数字用于展示比较方法。</p><h3>缺失机制讨论的是谁更容易留下答案</h3><p>设 R = 1 表示作答，Y 表示收入，X 表示每个人都已知的岗位。若问卷被随机打湿，损伤机会与收入、岗位等资料都无关，符合完全随机缺失（MCAR）。在这种情形下，直接计算作答者的平均收入仍能估计总体均值，但精度下降。</p>
+<p>若轮班安排决定能否参加填表，已知岗位能解释全部相关的出席差异，并且同岗位中作答机会与收入无关，称为随机缺失（MAR）。这里的随机性有条件。若同岗位内高收入者仍因隐私顾虑更常拒答，缺失机会依赖未观察到的收入，属于非随机缺失（MNAR）。</p></section>
+<section class="paper" id="s2"><h2>把岗位构成放回去</h2>
+<p>另设构造例中生产岗 60 人，有 30 人作答，均值 5,000 元。行政岗 40 人全部作答，均值 8,000 元。直接平均给出 470,000 / 70 ≈ 6,714 元。生产岗只占已答样本的 43%，权重不足。</p>
+<p class="identity">按岗位还原的均值 = 0.60 × 5,000 + 0.40 × 8,000 = 6,200 元</p>
+<p>这一步需要每个岗位都有作答者，并假定同岗位内未作答者的平均收入与作答者相同。若生产岗未答者平均低 1,000 元，全员均值还要减去 30 / 100 × 1,000 = 300 元。</p></section>
+<section class="paper" id="s3"><h2>怎样利用看得到的信息</h2>
+<p>把能从名册得到的岗位、入职时间和上年收入按是否作答分组比较。若差异明显，就应质疑完全随机缺失。即便没有观察到差异，未观测收入与拒答之间的关系仍无法仅凭这张问卷判定。</p>
+<p>下一步可对未答者随机抽取一部分，通过独立、获准的渠道补访。保留初访和补访标记，比较同岗位的两次结果，并报告仍未联系到的人数。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 总体平均工资</h2>
+<p>八成受访者回答且平均工资五千元。其余两成不知道，试做不同情景。这个计算只展示敏感性，不能辨认缺失机制。</p><div class="equation">\begin{equation}\mu=0.8(5000)+0.2x\end{equation}</div><p class="caption">取 x 为未回应者平均工资。在这个演算中，x = 6000 时，总体平均工资约为 5200 元。</p><div class="sweep" data-grid="[2000.0,100.0,40,[4400.0,4420.0,4440.0,4460.0,4480.0,4500.0,4520.0,4540.0,4560.0,4580.0,4600.0,4620.0,4640.0,4660.0,4680.0,4700.0,4720.0,4740.0,4760.0,4780.0,4800.0,4820.0,4840.0,4860.0,4880.0,4900.0,4920.0,4940.0,4960.0,4980.0,5000.0,5020.0,5040.0,5060.0,5080.0,5100.0,5120.0,5140.0,5160.0,5180.0,5200.0,5220.0,5240.0,5260.0,5280.0,5300.0,5320.0,5340.0,5360.0,5380.0,5400.0,5420.0,5440.0,5460.0,5480.0,5500.0,5520.0,5540.0,5560.0,5580.0,5600.0,5620.0,5640.0,5660.0,5680.0,5700.0,5720.0,5740.0,5760.0,5780.0,5800.0,5820.0,5840.0,5860.0,5880.0,5900.0,5920.0,5940.0,5960.0,5980.0,6000.0,6020.0,6040.0,6060.0,6080.0,6100.0,6120.0,6140.0,6160.0,6180.0,6200.0,6220.0,6240.0,6260.0,6280.0,6300.0,6320.0,6340.0,6360.0,6380.0,6400.0]]">
+<div class="sweephead"><label for="dial">未回应者平均工资 <b class="dx">6000</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>总体平均工资</span><strong class="dy">5200</strong> 元</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="总体平均工资随未回应者平均工资变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="100" value="40" step="1">
+<div class="ticks"><span>2000</span><span>拖动或使用方向键</span><span>12000</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“未回应者平均工资”的一个取值，核对两种软件算出的总体平均工资。</p><h3>Stata</h3><pre><code class="language-stata">local x = 6000
+display (0.8*5000)+(0.2*(`x'))</code></pre><h3>Python</h3><pre><code class="language-python">x = 6000
+y = 0.8*5000+0.2*x
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>若一类员工无人作答，仅根据其余岗位的均值和全员岗位构成，能否恢复全员均值？</p><details class="solution"><summary>查看答案与推理</summary><p>不能。该岗位的权重已知，岗位均值却没有可直接估计的记录。需要补访、外部基准或明确的跨岗位推断假设。任何依赖该假设的结果都应附上替代情景。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p>相关专题　<a href="../v2/modules/M36.html">M36 · 论文复现项目与验收标准</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-08.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/08-03.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/08-03.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="08-02.html">← 复杂抽样与统计推断</a><a href="08-04.html">多重插补 →</a></nav></section>
+</main></body></html>

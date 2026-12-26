@@ -1,18 +1,47 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第10章·第4节｜复现基准模型 · DAY 114</title><meta name="description" content="复现基准模型：理论公式、数据、双软件代码和练习答案。"><style>body{margin:0;background:#f6f9fa;color:#243a49;font:16px/1.9 system-ui,"Noto Sans SC",sans-serif}main{max-width:1050px;margin:0 auto;padding:25px}.hero{background:linear-gradient(120deg,#173c50,#226d72);border-radius:16px;padding:33px;color:#fff}.hero h1,.hero p{color:#fff}.hero h1{font-size:clamp(24px,4vw,38px)}.badge{background:#e7f1d5;color:#29484b;border-radius:13px;padding:5px 10px;font-size:12px}.paper{background:#fff;border:1px solid #d9e6e9;border-radius:12px;padding:26px;margin:17px 0}.paper h2{color:#264957;font-size:21px}.equation{padding:15px;background:#f0f6f6;overflow:auto}details{border:1px solid #d0dfe2;border-radius:9px;margin:12px 0;overflow:hidden}summary{cursor:pointer;background:#ebf3f4;padding:12px}pre{overflow:auto;background:#173044;color:#f1f9fc;margin:0;padding:17px;line-height:1.6}pre code{white-space:pre;font:12px/1.7 monospace}a{color:#14717b}@media(max-width:600px){main{padding:12px}.paper,.hero{padding:20px}}</style><meta name="course-status" content="taught"><script defer src="../math-typography.js?v=20261104d"></script></head><body><aside class="archive-note" style="margin:20px auto;padding:18px;max-width:940px;background:#fff8e6;border-left:4px solid #b98c3b"><strong>本课保留原稿，尚未逐课实质重写。</strong><p>历史“已授课”为展示状态，不代表本次审校通过。旧文可能包含评审指出的占位代码或重复练习，请优先学习对应新模块：<a href="../v2/modules/M36.html">M36</a>　</p><a href="../archive/2026-10-27/lessons/10-04.html">未经修改的历史档案</a> · <a href="../v2/review.html">修订范围</a><p><a href="../v2/concepts.html">术语不熟悉？先读基础概念讲解册</a></p></aside><main><p><a href="../index.html">← 返回计量经济学120天课程目录</a></p><div class="hero"><small>DAY 114 / 120 · CHAPTER 10</small><h1>第10章·第4节｜复现基准模型</h1><span class="badge">已授课</span><p>七模块课程正文 · Stata + Python · 约10—15分钟</p></div><article><section class="paper" id="s1"><h2>一、通俗理解</h2><p>本节围绕<strong>复现基准模型</strong>这一核心问题展开。基准复现应首先核对有效样本量、变量分布和模型设定，再比较系数与标准误，查清差异来源。</p><p>论文复现要求公开可得的数据、代码和环境说明；无法访问的授权材料要记录限制，不得编造其结果。理解方法时首先要区分总体参数、样本估计量和软件结果；一个模型能够运行，不代表研究问题已经被正确识别。读回归表前先确认观测单位、变量单位、比较对象与可观察证据。</p><p>直觉上问：这次比较改变了什么，哪些其他条件被控制，以及剩余不确定性来自抽样、设定还是无法观测的反事实？这些问题有助于防止只看显著性星号就作出超出证据范围的解释。</p></section>
-<section class="paper" id="s2"><h2>二、核心理论与公式</h2><p>基准复现应首先核对有效样本量、变量分布和模型设定，再比较系数与标准误，查清差异来源。 本课可用以下数学表达式把估计对象和条件写清：</p><div class="equation">\begin{equation}
-\Delta_{rep}=\widehat\beta_{rep}-\widehat\beta_{original}
-\end{equation}</div><p>式中概率、期望、变换或估计系数的含义取决于具体变量与目标人群。模型是否可识别、估计器是否一致以及标准误是否正确，分别需要对应的秩条件、分布或误差结构假设。不能以更换HC1或增加样本量自动替代这些前提。</p><p>论文复现要求公开可得的数据、代码和环境说明；无法访问的授权材料要记录限制，不得编造其结果。如果研究问题对应预测，需报告样本外表现；如果对应因果干预，必须另外定义潜在结果与处理分配机制。统计量的显著性不能推导出不存在遗漏变量、选择偏误或错误测量。</p></section>
-<section class="paper" id="s3"><h2>三、实证案例与数据</h2><p>本课使用<strong>Stata官方1978年汽车示例auto.dta</strong>。数据来源：<a href="https://www.stata-press.com/data/r19/auto.dta">Stata Press公开文件</a>。核心变量为：价格price、重量weight、油耗mpg、进口标记foreign，示例展示研究数据完整案例与OLS推断。</p><p>这里是通用的数据工作流和基线回归，不构成该高级统计主题的专用因果识别。从原始数据到估计样本，应先检查缺失编码、变量量纲、重复观测和筛选标准；如果按主体或年份分组，还应检查键是否唯一。代码产生的结果只有在实际运行后才能引用。本次不报告没有经过计算核验的估计值、置信区间和检验p值。</p></section>
-<section class="paper" id="s4"><h2>四、Stata与Python实现</h2><p>下列示例使用相同数据源或确定性数据生成过程，显示本节可复核的准备、估计或诊断步骤。对于尚未实现的方法专属估计与方差合并，正文会明确保留其限制。</p><h3>Stata</h3><details><summary>展开 Stata 完整代码</summary><pre><code class="language-stata">use &quot;https://www.stata-press.com/data/r19/auto.dta&quot;, clear
-keep if !missing(price,weight,mpg,foreign)
-count
-summarize price weight mpg
-regress price weight mpg i.foreign, vce(robust)</code></pre></details><h3>Python</h3><details><summary>展开 Python 完整代码</summary><pre><code class="language-python">import pandas as pd,statsmodels.formula.api as smf
-df=pd.read_stata(&quot;https://www.stata-press.com/data/r19/auto.dta&quot;,convert_categoricals=False)
-df=df[[&quot;price&quot;,&quot;weight&quot;,&quot;mpg&quot;,&quot;foreign&quot;]].dropna()
-r=smf.ols(&quot;price ~ weight + mpg + C(foreign)&quot;,df).fit(
- cov_type=&quot;HC1&quot;,use_t=True)
-print(&quot;N:&quot;,len(df));print(r.summary())</code></pre></details><p>同一公开数据的OLS代码可以核对样本、变量定义和HC1标准误；DAG、敏感性或论文写作的识别工作不能仅凭该OLS完成。核对两端结果时要检查观察数、类别编码、误差修正和默认自由度，而不是为了更小的p值任意选取软件。</p></section>
-<section class="paper" id="s5"><h2>五、初学者避坑</h2><p><strong>误区一：</strong>忽视模型与数据类型是否匹配。基准复现应首先核对有效样本量、变量分布和模型设定，再比较系数与标准误，查清差异来源。这会改变参数的经济意义或有效比较集合。</p><p><strong>误区二：</strong>把统计显著性误解为识别假设已经成立。论文复现要求公开可得的数据、代码和环境说明；无法访问的授权材料要记录限制，不得编造其结果。基于观察数据的OLS、FE与其他模型仍需额外论证条件。</p><p><strong>误区三：</strong>没有说明软件与样本的差别。同一公开数据的OLS代码可以核对样本、变量定义和HC1标准误；DAG、敏感性或论文写作的识别工作不能仅凭该OLS完成。发表或提交分析前必须保留代码版本、数据来源、筛选数量、标准误结构和不利结果。</p></section>
-<section class="paper" id="s6"><h2>六、今日练习</h2><p><strong>概念题：</strong>以《复现基准模型》为研究主题，指出其核心统计对象、一个必要的模型或识别条件，以及为何仅有显著p值不能证明该条件成立。</p><details><summary>概念题参考答案</summary><p>基准复现应首先核对有效样本量、变量分布和模型设定，再比较系数与标准误，查清差异来源。 其中关键条件必须结合采样、测量或处理分配机制另行论证，不能由一个系数检验自动保证。</p></details><p><strong>计算或实操解释题：</strong>原论文系数0.10，复现系数0.12，差异为多少，应先检查什么？</p><details><summary>计算或实操题参考答案</summary><p>差异0.02；先核对样本数、数据版本、变量单位和模型规格。</p></details></section>
-<section class="paper" id="s7"><h2>七、学习进度</h2><p><strong>第10章·第4节｜复现基准模型（全课程第114课 / 共120课）</strong>，课程网站状态：<strong>已授课</strong>。本课正文、公式、Stata与Python示例及练习答案已在GitHub归档。</p><p>下一课：<a href="10-05.html">第10章·第5节｜复现稳健性分析</a>（全课程第115课）。具体软件结果以实际运行核验为准，不补造未经执行的估计数值。</p></section></article></main></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第10章·第4节｜复现基准模型 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="不调用回归包，如何独立还原 8.5 和 3.19？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="10-04">
+<main><div class="hero lesson-hero"><h1>第10章·第4节｜复现基准模型</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>不调用回归包，如何独立还原 8.5 和 3.19？</h2>
+<p>复现时先写出希望从程序看到的四个比例。若按新加发、新常规、老加发、老常规排列，应该得到 0.60、0.50、0.88、0.80。这一步能在任何回归输出之前检查分子、分母和组别方向。</p><p class="caption">项目演练采用构造的续保试验。文中引用的外部研究单独列出来源。</p><h3>把层内差写成一个带符号的加权和</h3><p>每个括号给出该格人数及截至第 30 天的续保人数。新客户权重为全名单的四分之一，老客户为四分之三。常规组前的负号完成组内相减。下面是独立脚本，无需保留上一节的变量。</p>
+<pre class="worked"><code class="language-python">from math import sqrt
+rows = [(150, 90), (50, 25), (150, 132), (450, 360)]
+p = [y/n for n, y in rows]
+v = [r*(1-r)/(n-1) for r, (n, y) in zip(p, rows)]
+w = [0.25, -0.25, 0.75, -0.75]
+b = sum(x*r for x, r in zip(w, p))
+se = sqrt(sum(x*x*s for x, s in zip(w, v)))
+print(p)
+print([round(z*100, 4) for z in (b, se, b-1.96*se, b+1.96*se)])</code></pre>
+<p>最后一行按百分点输出 [8.5, 3.1916, 2.2444, 14.7556]，依次是估计差额、标准误以及正态近似区间两端。</p></section>
+<section class="paper" id="s2"><h2>为什么算标准误时负号消失</h2>
+<p>按层内固定名额随机分配的保守方差公式，每格贡献 p(1−p)/(n−1)。组内差额的两项贡献相加。两层分配相互独立，合并时分别乘以层权重的平方。程序里的 x*x 把每个权重先平方，常规组的贡献因而仍为正。</p>
+<p>试将程序中的 n−1 错写成 n。四个比例和主估计都不会变化，标准误却略有区别。核对时应保存未四舍五入的数值，避免只看到最终表中两位小数。</p></section>
+<section class="paper" id="s3"><h2>给回归结果设置第二条核对路线</h2>
+<p>以新客户常规组为基准，截距为 0.50。新客户加发差为 0.10，常规老客户比新客户高 0.30，老客户的加发差又比新客户低 0.02。合并后为 0.10 − 0.75 × 0.02 = 0.085。</p>
+<p>四行汇总均值若直接估计四个参数，剩余自由度为零。组均值足以复原点估计，报告中的标准误来自各组内部的二元波动，需要上面的计数信息。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 复算的总差</h2>
+<p>锁定目标权重与另外三格，仅修改一格用于排查。观察少计一笔成功对总差的影响，复核完成后恢复原数。</p><div class="equation">\begin{equation}\widehat\tau=100[0.025+0.75(x/150-0.8)]\end{equation}</div><p class="caption">取 x 为老客户加发组的成功人数。在这个演算中，x = 132 时，复算的总差约为 8.5 个百分点。</p><div class="sweep" data-grid="[100.0,1.0,32,[-7.5,-7.0,-6.5,-6.0,-5.5,-5.0,-4.5,-4.0,-3.5,-3.0,-2.5,-2.0,-1.5,-1.0,-0.5,0.0,0.5,1.0,1.5,2.0,2.5,3.0,3.5,4.0,4.5,5.0,5.5,6.0,6.5,7.0,7.5,8.0,8.5,9.0,9.5,10.0,10.5,11.0,11.5,12.0,12.5,13.0,13.5,14.0,14.5,15.0,15.5,16.0,16.5,17.0,17.5]]">
+<div class="sweephead"><label for="dial">老客户加发组的成功人数 <b class="dx">132</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>复算的总差</span><strong class="dy">8.5</strong> 个百分点</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="复算的总差随老客户加发组的成功人数变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="50" value="32" step="1">
+<div class="ticks"><span>100</span><span>拖动或使用方向键</span><span>150</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“老客户加发组的成功人数”的一个取值，核对两种软件算出的复算的总差。</p><h3>Stata</h3><pre><code class="language-stata">local x = 132
+display 100*((0.25*0.1)+(0.75*(((`x')/150)-0.8)))</code></pre><h3>Python</h3><pre><code class="language-python">x = 132
+y = 100*(0.25*0.1+0.75*(x/150-0.8))
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>若程序输出首行正确，第二行的点估计为 −8.5，标准误仍为 3.1916，先检查哪里？</p><details class="solution"><summary>查看答案与推理</summary><p>检查 w 中四个符号，尤其是是否计算成常规减加发。把全部权重取反会令点估计翻转，权重平方不变。区间也要将原上端取负作为新下端。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p>相关专题　<a href="../v2/modules/M36.html">M36 · 论文复现项目与验收标准</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-10.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/10-04.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/10-04.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="10-03.html">← 配置复现环境</a><a href="10-05.html">复现稳健性分析 →</a></nav></section>
+</main></body></html>

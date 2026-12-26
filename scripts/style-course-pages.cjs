@@ -90,7 +90,8 @@ for(const [directory,theme] of Object.entries(themes)){
       '<link rel="stylesheet" href="'+path.relative(path.dirname(file),progressCss).split(path.sep).join('/')+(sha?'?v='+sha:'')+'">'+
       '<script defer src="'+path.relative(path.dirname(file),progressJs).split(path.sep).join('/')+(sha?'?v='+sha:'')+'"></script>':
       '';
-    let html=original.replace(/<\/head\s*>/i,link+'\\n'+extra+'\\n'+progress+'\\n</head>');
+    const lineEnd=directory==='econometrics'?'\n':'\\n';
+    let html=original.replace(/<\/head\s*>/i,link+lineEnd+extra+lineEnd+progress+lineEnd+'</head>');
     html=html.replace(/<body(\s[^>]*?)?>/i,(_,attrs='')=>'<body'+attrs+' data-course-theme="'+theme+'">');
     if(isLesson){
       const home=path.relative(path.dirname(file),path.join(courseRoot,'index.html')).split(path.sep).join('/');

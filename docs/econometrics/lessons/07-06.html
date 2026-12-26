@@ -1,20 +1,39 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第7章·第6节｜时间趋势与滞后项 · DAY 80</title><meta name="description" content="时间趋势与滞后项：理论公式、数据、双软件代码和练习答案。"><style>body{margin:0;background:#f6f9fa;color:#243a49;font:16px/1.9 system-ui,"Noto Sans SC",sans-serif}main{max-width:1050px;margin:0 auto;padding:25px}.hero{background:linear-gradient(120deg,#173c50,#226d72);border-radius:16px;padding:33px;color:#fff}.hero h1,.hero p{color:#fff}.hero h1{font-size:clamp(24px,4vw,38px)}.badge{background:#e7f1d5;color:#29484b;border-radius:13px;padding:5px 10px;font-size:12px}.paper{background:#fff;border:1px solid #d9e6e9;border-radius:12px;padding:26px;margin:17px 0}.paper h2{color:#264957;font-size:21px}.equation{padding:15px;background:#f0f6f6;overflow:auto}details{border:1px solid #d0dfe2;border-radius:9px;margin:12px 0;overflow:hidden}summary{cursor:pointer;background:#ebf3f4;padding:12px}pre{overflow:auto;background:#173044;color:#f1f9fc;margin:0;padding:17px;line-height:1.6}pre code{white-space:pre;font:12px/1.7 monospace}a{color:#14717b}@media(max-width:600px){main{padding:12px}.paper,.hero{padding:20px}}</style><meta name="course-status" content="taught"><script defer src="../math-typography.js?v=20261104d"></script></head><body><aside class="archive-note" style="margin:20px auto;padding:18px;max-width:940px;background:#fff8e6;border-left:4px solid #b98c3b"><strong>本课保留原稿，尚未逐课实质重写。</strong><p>历史“已授课”为展示状态，不代表本次审校通过。旧文可能包含评审指出的占位代码或重复练习，请优先学习对应新模块：<a href="../v2/modules/M30.html">M30</a>　</p><a href="../archive/2026-10-27/lessons/07-06.html">未经修改的历史档案</a> · <a href="../v2/review.html">修订范围</a><p><a href="../v2/concepts.html">术语不熟悉？先读基础概念讲解册</a></p></aside><main><p><a href="../index.html">← 返回计量经济学120天课程目录</a></p><div class="hero"><small>DAY 80 / 120 · CHAPTER 7</small><h1>第7章·第6节｜时间趋势与滞后项</h1><span class="badge">已授课</span><p>七模块课程正文 · Stata + Python · 约10—15分钟</p></div><article><section class="paper" id="s1"><h2>一、通俗理解</h2><p>本节围绕<strong>时间趋势与滞后项</strong>这一核心问题展开。线性时间趋势可能吸收政策变量的长期变化，滞后因变量也可能引入动态偏误，不能把趋势与滞后项机械称为稳健性。</p><p>软件实操必须记录面板索引、估计样本、固定效应和误差相关。模型默认设置的差异可能让结果表看似冲突。理解方法时首先要区分总体参数、样本估计量和软件结果；一个模型能够运行，不代表研究问题已经被正确识别。读回归表前先确认观测单位、变量单位、比较对象与可观察证据。</p><p>直觉上问：这次比较改变了什么，哪些其他条件被控制，以及剩余不确定性来自抽样、设定还是无法观测的反事实？这些问题有助于防止只看显著性星号就作出超出证据范围的解释。</p></section>
-<section class="paper" id="s2"><h2>二、核心理论与公式</h2><p>线性时间趋势可能吸收政策变量的长期变化，滞后因变量也可能引入动态偏误，不能把趋势与滞后项机械称为稳健性。 本课可用以下数学表达式把估计对象和条件写清：</p><div class="equation">\begin{equation}
-Y_{it}=\alpha_i+\lambda_t+\beta X_{it}+u_{it}
-\end{equation}</div><p>式中概率、期望、变换或估计系数的含义取决于具体变量与目标人群。模型是否可识别、估计器是否一致以及标准误是否正确，分别需要对应的秩条件、分布或误差结构假设。不能以更换HC1或增加样本量自动替代这些前提。</p><p>软件实操必须记录面板索引、估计样本、固定效应和误差相关。模型默认设置的差异可能让结果表看似冲突。如果研究问题对应预测，需报告样本外表现；如果对应因果干预，必须另外定义潜在结果与处理分配机制。统计量的显著性不能推导出不存在遗漏变量、选择偏误或错误测量。</p></section>
-<section class="paper" id="s3"><h2>三、实证案例与数据</h2><p>本课使用<strong>Stata官方nlswork.dta美国劳动市场纵向示例</strong>。数据来源：<a href="https://www.stata-press.com/data/r19/nlswork.dta">Stata Press公开文件</a>。核心变量为：个体编号idcode、年份year、对数工资ln_wage、年龄age和工作资历tenure。</p><p>个体固定效应只能识别组内变化；动态面板GMM需要额外的工具与矩条件。从原始数据到估计样本，应先检查缺失编码、变量量纲、重复观测和筛选标准；如果按主体或年份分组，还应检查键是否唯一。代码产生的结果只有在实际运行后才能引用。本次不报告没有经过计算核验的估计值、置信区间和检验p值。</p></section>
-<section class="paper" id="s4"><h2>四、Stata与Python实现</h2><p>下列示例使用相同数据源或确定性数据生成过程，显示本节可复核的准备、估计或诊断步骤。对于尚未实现的方法专属估计与方差合并，正文会明确保留其限制。</p><h3>Stata</h3><details><summary>展开 Stata 完整代码</summary><pre><code class="language-stata">use &quot;https://www.stata-press.com/data/r19/nlswork.dta&quot;, clear
-keep if !missing(idcode,year,ln_wage,age,tenure)
-xtset idcode year
-xtdescribe
-xtreg ln_wage age tenure, fe vce(cluster idcode)</code></pre></details><h3>Python</h3><details><summary>展开 Python 完整代码</summary><pre><code class="language-python">import pandas as pd,statsmodels.api as sm
-df=pd.read_stata(&quot;https://www.stata-press.com/data/r19/nlswork.dta&quot;,convert_categoricals=False)
-df=df[[&quot;idcode&quot;,&quot;year&quot;,&quot;ln_wage&quot;,&quot;age&quot;,&quot;tenure&quot;]].dropna()
-a=[&quot;ln_wage&quot;,&quot;age&quot;,&quot;tenure&quot;]
-w=df[a]-df.groupby(&quot;idcode&quot;)[a].transform(&quot;mean&quot;)
-r=sm.OLS(w.ln_wage,w[[&quot;age&quot;,&quot;tenure&quot;]]).fit(
- cov_type=&quot;cluster&quot;,cov_kwds={&quot;groups&quot;:df.idcode})
-print(&quot;N/主体:&quot;,len(df),df.idcode.nunique());print(r.summary())</code></pre></details><p>Python是组内去均值的单向FE，非动态面板GMM，也不自动含年份固定效应。两端聚类自由度修正可能存在差异。核对两端结果时要检查观察数、类别编码、误差修正和默认自由度，而不是为了更小的p值任意选取软件。</p></section>
-<section class="paper" id="s5"><h2>五、初学者避坑</h2><p><strong>误区一：</strong>忽视模型与数据类型是否匹配。线性时间趋势可能吸收政策变量的长期变化，滞后因变量也可能引入动态偏误，不能把趋势与滞后项机械称为稳健性。这会改变参数的经济意义或有效比较集合。</p><p><strong>误区二：</strong>把统计显著性误解为识别假设已经成立。软件实操必须记录面板索引、估计样本、固定效应和误差相关。模型默认设置的差异可能让结果表看似冲突。基于观察数据的OLS、FE与其他模型仍需额外论证条件。</p><p><strong>误区三：</strong>没有说明软件与样本的差别。Python是组内去均值的单向FE，非动态面板GMM，也不自动含年份固定效应。两端聚类自由度修正可能存在差异。发表或提交分析前必须保留代码版本、数据来源、筛选数量、标准误结构和不利结果。</p></section>
-<section class="paper" id="s6"><h2>六、今日练习</h2><p><strong>概念题：</strong>以《时间趋势与滞后项》为研究主题，指出其核心统计对象、一个必要的模型或识别条件，以及为何仅有显著p值不能证明该条件成立。</p><details><summary>概念题参考答案</summary><p>线性时间趋势可能吸收政策变量的长期变化，滞后因变量也可能引入动态偏误，不能把趋势与滞后项机械称为稳健性。 其中关键条件必须结合采样、测量或处理分配机制另行论证，不能由一个系数检验自动保证。</p></details><p><strong>计算或实操解释题：</strong>主体内部X增加2单位、估计斜率0.15，线性拟合结果改变多少？</p><details><summary>计算或实操题参考答案</summary><p>改变0.30单位；FE吸收主体不变特征，仍可能存在时变混杂。</p></details></section>
-<section class="paper" id="s7"><h2>七、学习进度</h2><p><strong>第7章·第6节｜时间趋势与滞后项（全课程第80课 / 共120课）</strong>，课程网站状态：<strong>已授课</strong>。本课正文、公式、Stata与Python示例及练习答案已在GitHub归档。</p><p>下一课：<a href="07-07.html">第7章·第7节｜时间序列预测与因果推断</a>（全课程第81课）。具体软件结果以实际运行核验为准，不补造未经执行的估计数值。</p></section></article></main></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第7章·第6节｜时间趋势与滞后项 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="旺季之前的培训，真能预测下个月的业绩吗？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="07-06">
+<main><div class="hero lesson-hero"><h1>第7章·第6节｜时间趋势与滞后项</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>旺季之前的培训，真能预测下个月的业绩吗？</h2>
+<p>某机构每年 9 月培训、10 月促销。直接回归发现培训越多，下月签单越多。培训在前，签单在后，看似顺序无误。若二者都按事先制定的促销日历安排，日期本身就能制造这种领先关系。</p><p class="caption">本节用构造情境演算。数字用于展示比较方法。</p><h3>趋势与季节必须分开</h3><p>趋势是随时间持续改变的基准水平。季节效应是日历中反复出现的特征。设一家分支连续两年 9 至 11 月的月签单数为 10、18、12 和 14、22、16。每个同月都比上年多 4 单，而每年 10 月都比当年 9 月多 8 单。</p>
+<p>用一个年度指示项和两个自然月指示项即可复原这六个数。以第一年 9 月为起点，截距为 10，第二年加 4，10 月加 8，11 月加 2。若每年只在 9 月培训，而且每次数量完全一样，上期培训和 10 月指示项可能完全重合。</p></section>
+<section class="paper" id="s2"><h2>一阶滞后究竟在用哪一行</h2>
+<p>设 t 月签单由 t−1 月的签单、t−1 月培训和日历变量共同预测。10 月这一行可以用 9 月的信息。第二年 9 月的上月是第二年 8 月，绝不能拿第一年 11 月充当。上述六行只有四个可见的一阶配对，无法支撑一张放满变量的回归表。</p>
+<p class="identity">一期预测误差 = 当期实现值 − 在上期末作出的预测</p>
+<p>如果 9 月培训记录直到 10 月 15 日才入库，9 月底的预测就不能使用最终的 9 月记录。真正的时间顺序要同时看业务发生日、入库日与模型运行日。</p></section>
+<section class="paper" id="s3"><h2>用一个递推例子理解持续性</h2>
+<p>另设月签单的偏离值满足今天等于上月偏离的一半，再加本月新冲击。一次多出的 8 单若以后没有新冲击，余下的预期偏离将依次为 4、2、1。这个递推讨论动态延续，并没有从上面的六行里估出 0.5。</p>
+<p>真实建模前，画出序列和缺口，按发布日期切训练与验证样本。若加入趋势与季节后培训不再独立变化，先寻找日历相同、培训不同的时期或机构。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 剩余的预期偏离</h2>
+<p>起点额外 8 单，每月只保留一半，后续无新冲击。观察它何时低于一单。期望值可以有小数。</p><div class="equation">\begin{equation}d_x=8(0.5)^x\end{equation}</div><p class="caption">取 x 为冲击后经过的月份。在这个演算中，x = 2 时，剩余的预期偏离约为 2 单。</p><div class="sweep" data-grid="[0.0,1.0,2,[8.0,4.0,2.0,1.0,0.5,0.25,0.125,0.0625,0.03125,0.015625,0.0078125]]">
+<div class="sweephead"><label for="dial">冲击后经过的月份 <b class="dx">2</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>剩余的预期偏离</span><strong class="dy">2</strong> 单</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="剩余的预期偏离随冲击后经过的月份变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="10" value="2" step="1">
+<div class="ticks"><span>0</span><span>拖动或使用方向键</span><span>10</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“冲击后经过的月份”的一个取值，核对两种软件算出的剩余的预期偏离。</p><h3>Stata</h3><pre><code class="language-stata">local x = 2
+display 8*(0.5^(`x'))</code></pre><h3>Python</h3><pre><code class="language-python">x = 2
+y = 8*0.5**x
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>若一次新冲击为 12，持续系数为 0.5，未来两期预期偏离各是多少？下一期出现新的 −4 冲击呢？</p><details class="solution"><summary>查看答案与推理</summary><p>没有新冲击时为 6、3。若下一期新冲击为 −4，则该期为 6 − 4 = 2，再下一期无新冲击时为 1。系数描述延续，冲击描述此前信息无法解释的部分。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p>相关专题　<a href="../v2/modules/M30.html">M30 · 合成控制凸权重与安慰剂</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-07.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/07-06.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/07-06.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="07-05.html">← 面板模型结果报告</a><a href="07-07.html">时间序列预测与因果推断 →</a></nav></section>
+</main></body></html>

@@ -1,45 +1,40 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第3章·第5节｜异方差检验与稳健标准误 · DAY 27</title><meta name="description" content="第27课完整讲义：异方差、HC1稳健标准误、Koenker型BP检验、Stata与Python实操。"><meta name="course-status" content="taught"><style>body{margin:0;background:#f5f8fa;color:#243747;font:16px/1.85 system-ui,"Noto Sans SC",sans-serif}main{max-width:980px;margin:auto;padding:24px}.hero{background:#183f50;color:white;border-radius:16px;padding:28px}.hero h1{font-size:clamp(24px,3.5vw,34px);margin:8px 0}.hero p{margin:4px 0}.paper{background:white;border:1px solid #d9e5e8;border-radius:13px;padding:24px;margin:18px 0}.paper h2{font-size:22px;color:#23586a;margin-top:0}.paper h3{font-size:17px}.equation{background:#eef6f6;padding:16px;overflow-x:auto;border-radius:8px;margin:18px 0}pre{background:#142d3d;color:#edf6fc;padding:18px;overflow-x:auto;line-height:1.55}pre code{font-size:12px;white-space:pre}details{border:1px solid #d5e3e7;border-radius:10px;overflow:hidden;margin:16px 0}summary{padding:10px;background:#eaf3f5;cursor:pointer}a{color:#12707c}@media(max-width:600px){main{padding:12px}.paper,.hero{padding:18px}}</style><script defer src="../math-typography.js?v=20261104d"></script></head><body><main><p><a href="../index.html">← 返回120天课程目录</a></p><header class="hero"><small>DAY 27 / 120 · 2026-11-03</small><h1>第3章·第5节｜异方差检验与稳健标准误</h1><p>全课程第27课 / 共120课 · 预计10—15分钟</p></header><article><section class="paper" id="s1"><h2>一、通俗理解</h2><p>回归汽车价格时，大型车和小型车的价格预测误差未必同样分散。若车辆重量增加后，价格残差的波动范围也扩大，就可能存在异方差（heteroskedasticity）：误差的条件方差随解释变量而变化。</p><p>可以把OLS想成寻找一条最能拟合平均价格的直线。异方差改变的是直线周围“云团”的宽度。若解释变量外生且满足适当矩条件，OLS系数仍可一致；但把所有观测的误差波动都视为相同，通常会算错标准误，进而影响t检验和置信区间。</p><p>本课要区分三个问题：残差图是否提示异方差、正式检验是否拒绝同方差、采用HC1后推断如何改变。三者提供的信息并不相同。</p></section><section class="paper" id="s2"><h2>二、核心理论与公式</h2><p>在含截距的线性模型中，设 \(x_i\) 为包含解释变量的列向量，\(u_i\) 为误差项。同方差假设与异方差情形可写为：</p><div class="equation">\begin{equation}
-\operatorname{Var}(u_i\mid x_i)=\sigma^2\quad\text{或}\quad\operatorname{Var}(u_i\mid x_i)=\sigma_i^2.
-\end{equation}</div><p>在独立观测、\(E[u_i\mid x_i]=0\)、设计矩阵满秩及适当矩条件下，HC1估计OLS系数协方差矩阵：</p><div class="equation">\begin{equation}
-\widehat V_{HC1}=\frac{n}{n-k}(X^\top X)^{-1}\left(\sum_{i=1}^{n}x_ix_i^\top\widehat u_i^2\right)(X^\top X)^{-1}.
-\end{equation}</div><p>其中 \(n\) 是样本量，\(k\) 是包含截距的参数个数，\(\widehat u_i\) 为OLS残差。HC1保留原OLS点估计，只调整协方差估计。</p><p>检验方面，Koenker型Breusch–Pagan方法将残差平方对解释变量做辅助OLS，取 \(LM=nR^2_{\mathrm{aux}}\)。在同方差原假设及适当独立性、矩条件下，该统计量渐近服从自由度等于辅助回归非截距变量数的卡方分布。</p></section><section class="paper" id="s3"><h2>三、实证案例与数据</h2><p>使用Stata Press官方1978年汽车教学数据 <a href="https://www.stata-press.com/data/r19/auto.dta">auto.dta</a>，原始文件含74辆汽车。变量为价格 <code>price</code>（美元）、重量 <code>weight</code>（磅）、油耗 <code>mpg</code>（英里/加仑）、进口标记 <code>foreign</code>（0/1）。</p><p>两种软件均只保留这四个变量无缺失的汽车，估计价格对重量、油耗和进口标记的含截距OLS。残差—拟合值散点图用于观察波动模式；再用相同的残差平方辅助回归计算Koenker型BP统计量。</p><p>汽车样本并非随机处理实验；回归结果描述条件关联。代码未在本次授课中执行，样本量和检验结果以实际运行输出为准。</p></section><section class="paper" id="s4"><h2>四、Stata与Python实现</h2><p>两套代码使用同一公开文件、同一完整案例筛选、相同OLS设计矩阵与HC1标准误；辅助回归均采用残差平方对原三个解释变量回归，以便比较LM统计量。Stata默认的其他异方差检验选项不一定与这一版本相同。</p><h3>Stata</h3><details open><summary>Stata 可复制代码</summary><pre><code class="language-stata">* 公开汽车数据：与Python使用相同样本
-clear all
-set more off
-use &quot;https://www.stata-press.com/data/r19/auto.dta&quot;, clear
-keep if !missing(price, weight, mpg, foreign)
-count
-
-* 含截距OLS；Stata的vce(robust)为HC1
-regress price weight mpg foreign, vce(robust)
-predict double ehat, resid
-predict double yhat, xb
-twoway scatter ehat yhat, yline(0)
-
-* Koenker型BP检验：辅助回归残差平方
-gen double ehat2 = ehat^2
-quietly regress ehat2 weight mpg foreign
-scalar LM = e(N)*e(r2)
-display &quot;BP/Koenker LM = &quot; %9.4f LM
-display &quot;chi2(3) p-value = &quot; %9.5f chi2tail(3, LM)</code></pre></details><h3>Python</h3><details open><summary>Python 可复制代码</summary><pre><code class="language-python"># pip install pandas numpy statsmodels scipy
-import pandas as pd
-import statsmodels.formula.api as smf
-from scipy.stats import chi2
-
-url = &quot;https://www.stata-press.com/data/r19/auto.dta&quot;
-df = pd.read_stata(url, convert_categoricals=False)
-cols = [&quot;price&quot;, &quot;weight&quot;, &quot;mpg&quot;, &quot;foreign&quot;]
-df = df.dropna(subset=cols).copy()
-print(&quot;共同样本量：&quot;, len(df))
-
-# 与Stata完全相同的含截距OLS和HC1标准误
-m = smf.ols(&quot;price ~ weight + mpg + foreign&quot;, data=df).fit(
-    cov_type=&quot;HC1&quot;, use_t=True
-)
-print(m.summary())
-
-# 用同一OLS残差构造Koenker型BP的nR²统计量
-df[&quot;ehat2&quot;] = m.resid ** 2
-aux = smf.ols(&quot;ehat2 ~ weight + mpg + foreign&quot;, data=df).fit()
-lm = len(df) * aux.rsquared
-print(&quot;BP/Koenker LM =&quot;, lm)
-print(&quot;chi2(3) p-value =&quot;, chi2.sf(lm, 3))</code></pre></details><p>运行时核对共同样本量、OLS系数、HC1标准误、LM统计量和p值。若拒绝同方差，表示这一检验针对的方差限制与数据不相容；未拒绝也不等于证明同方差。</p></section><section class="paper" id="s5"><h2>五、初学者避坑</h2><p>1. <strong>把异方差当成OLS系数一定有偏。</strong> 若条件均值外生，异方差主要影响常规标准误和效率；内生性是另一个问题。</p><p>2. <strong>认为HC1会修复遗漏变量或时间相关。</strong> HC1不改变系数，也不能自动处理组内相关、序列相关。</p><p>3. <strong>把检验p值当作是否使用稳健标准误的唯一开关。</strong> 检验可能功效不足；推断方案应结合抽样方式、数据依赖结构及研究设计预先确定。</p></section><section class="paper" id="s6"><h2>六、今日练习</h2><p><strong>概念题：</strong> 在解释变量外生、观测独立的前提下，发现异方差后，为什么不必重新计算OLS系数，却应重新考虑标准误？</p><p><strong>答案：</strong> OLS系数仍是同一平方和最小化问题的解；常规同方差协方差公式不再适用。HC1根据残差平方估计异方差下的协方差，不改变OLS点估计。</p><p><strong>计算题：</strong> 某次辅助回归的样本量为80，\(R^2_{mathrm{aux}}=0.10\)，有3个非截距解释变量。计算Koenker型BP的LM统计量，并说明如何判断。</p><p><strong>答案：</strong> \(LM=80\times0.10=8\)，与自由度为3的卡方分布比较；5%临界值约为7.815，因此在渐近近似下拒绝同方差原假设。这是教学假设数据，不是汽车样本的运行结果。</p></section><section class="paper" id="s7"><h2>七、学习进度</h2><p>本课为第3章·第5节《异方差检验与稳健标准误》，全课程第27课 / 共120课。此前26课已在普通聊天正式交付，本课完成后累计27/120（22.5%）。下一课按唯一原纲为第3章·第6节《自相关》（全课程第28课）。</p></section></article></main></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第3章·第5节｜异方差检验与稳健标准误 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="看见残差像扇子，如何把直觉变成一项检验？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="03-05">
+<main><div class="hero lesson-hero"><h1>第3章·第5节｜异方差检验与稳健标准误</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>看见残差像扇子，如何把直觉变成一项检验？</h2>
+<p>小公司和大公司的年度利润都可能高于或低于预测值，偏差的金额却很不一样。你在散点图上看到右侧越来越宽。一个同事主张改用稳健标准误，另一个要求先检验。先看清这张图回答的究竟是哪一个问题。</p><p class="caption">本节用构造情境演算。数字用于展示比较方法。</p><h3>辨认中心线和散布</h3><p>若把残差对拟合值作图，同一横坐标附近的点平均落在何处，反映均值式是否还漏掉了规律。若中间偏低、两端偏高，先检查非线性项。中心位置相近，点云宽度却随横轴增大，才更像条件方差不同。</p>
+<p>为什么不能直接用残差与原解释变量的相关系数？带截距的最小二乘回归已经强制残差与每个入模变量的样本协方差为零。把残差平方后，正负号不再抵消，离中心越远的点就越能留下痕迹。</p></section>
+<section class="paper" id="s2"><h2>把平方残差当成第二次回归的结果变量</h2>
+<p>先估计平均利润，保存残差 e。再用常数项和预先指定的规模、资产负债率解释 e²。检验的原假设是条件同方差。若两列指标能系统解释平方残差，就找到了反对原假设的线索。</p>
+<p>在独立观测、均值式正确、矩条件合适等前提下，学生化的 Breusch–Pagan 检验可用下式作大样本近似。自由度取辅助回归中不含截距的独立解释列数。不同版本的统计量并非总能互换。</p>
+<p class="identity">LM = n × 辅助回归 R²</p>
+<p>构造 100 家公司的例子，辅助回归 R² 为 0.08，则 LM = 8。按 2 个自由度的卡方分布，右尾概率约 0.018。这里 0.08 度量的是对平方残差的拟合，不能改用利润回归的 R²。</p></section>
+<section class="paper" id="s3"><h2>检验过后做两种不同的修订</h2>
+<p>若收入规模本应以比例进入均值式，先重新考虑研究对象与函数形式。若均值式有依据且观测相互独立，允许异方差的协方差估计能改进大样本推断，同时保留原来的点估计。若还存在共同冲击，独立观测的前提也要重新审查。</p>
+<p>检验未拒绝可能因为样本小，或只考察了线性方向。事先约定推断方法，把检验作为诊断证据，避免每次都根据 p 值选择最有利的标准误。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 学生化检验统计量</h2>
+<p>用 100 家企业的平方残差对规模和资产负债率做含截距回归。调整辅助回归的拟合优度，比较统计量与两个自由度的卡方分布约 5.99 的上侧 5% 临界值。</p><div class="equation">\begin{equation}LM=100x\end{equation}</div><p class="caption">取 x 为辅助回归的拟合优度。在这个演算中，x = 0.08 时，学生化检验统计量约为 8 无量纲。</p><div class="sweep" data-grid="[0.0,0.005,16,[0.0,0.5,1.0,1.5,2.0,2.5,3.0,3.5,4.0,4.5,5.0,5.5,6.0,6.5,7.0,7.5,8.0,8.5,9.0,9.5,10.0,10.5,11.0,11.5,12.0,12.5,13.0,13.5,14.0,14.5,15.0,15.5,16.0,16.5,17.0,17.5,18.0,18.5,19.0,19.5,20.0]]">
+<div class="sweephead"><label for="dial">辅助回归的拟合优度 <b class="dx">0.08</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>学生化检验统计量</span><strong class="dy">8</strong> 无量纲</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="学生化检验统计量随辅助回归的拟合优度变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="40" value="16" step="1">
+<div class="ticks"><span>0</span><span>拖动或使用方向键</span><span>0.2</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“辅助回归的拟合优度”的一个取值，核对两种软件算出的学生化检验统计量。</p><h3>Stata</h3><pre><code class="language-stata">local x = 0.08
+display 100*(`x')</code></pre><h3>Python</h3><pre><code class="language-python">x = 0.08
+y = 100*x
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>180 条记录，原始回归 R² 为 0.72，只放规模一项的辅助回归 R² 为 0.02。学生化检验统计量是多少？5% 临界值约 3.84，能说误差一定同方差吗？</p><details class="solution"><summary>查看答案与推理</summary><p>统计量为 180 × 0.02 = 3.6，低于 3.84。这个样本没有提供足够证据反对同方差。若方差只在规模两端增大，单列线性规模可能抓不住这种变化，还需要检查图形和有理论依据的其他方向。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p><a href="https://www.stata.com/manuals/rregresspostestimation.pdf">Stata · 回归后诊断</a></p><p>相关专题　<a href="../v2/modules/M09.html">M09 · 异方差与夹心协方差</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-03.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/03-05.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/03-05.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="03-04.html">← 双向因果和同时性</a><a href="03-06.html">自相关 →</a></nav></section>
+</main></body></html>

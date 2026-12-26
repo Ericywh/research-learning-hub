@@ -1,18 +1,38 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第7章·第10节｜分位数回归实操 · DAY 84</title><meta name="description" content="分位数回归实操：理论公式、数据、双软件代码和练习答案。"><style>body{margin:0;background:#f6f9fa;color:#243a49;font:16px/1.9 system-ui,"Noto Sans SC",sans-serif}main{max-width:1050px;margin:0 auto;padding:25px}.hero{background:linear-gradient(120deg,#173c50,#226d72);border-radius:16px;padding:33px;color:#fff}.hero h1,.hero p{color:#fff}.hero h1{font-size:clamp(24px,4vw,38px)}.badge{background:#e7f1d5;color:#29484b;border-radius:13px;padding:5px 10px;font-size:12px}.paper{background:#fff;border:1px solid #d9e6e9;border-radius:12px;padding:26px;margin:17px 0}.paper h2{color:#264957;font-size:21px}.equation{padding:15px;background:#f0f6f6;overflow:auto}details{border:1px solid #d0dfe2;border-radius:9px;margin:12px 0;overflow:hidden}summary{cursor:pointer;background:#ebf3f4;padding:12px}pre{overflow:auto;background:#173044;color:#f1f9fc;margin:0;padding:17px;line-height:1.6}pre code{white-space:pre;font:12px/1.7 monospace}a{color:#14717b}@media(max-width:600px){main{padding:12px}.paper,.hero{padding:20px}}</style><meta name="course-status" content="taught"><script defer src="../math-typography.js?v=20261104d"></script></head><body><aside class="archive-note" style="margin:20px auto;padding:18px;max-width:940px;background:#fff8e6;border-left:4px solid #b98c3b"><strong>本课保留原稿，尚未逐课实质重写。</strong><p>历史“已授课”为展示状态，不代表本次审校通过。旧文可能包含评审指出的占位代码或重复练习，请优先学习对应新模块：<a href="../v2/modules/M22.html">M22</a>　</p><a href="../archive/2026-10-27/lessons/07-10.html">未经修改的历史档案</a> · <a href="../v2/review.html">修订范围</a><p><a href="../v2/concepts.html">术语不熟悉？先读基础概念讲解册</a></p></aside><main><p><a href="../index.html">← 返回计量经济学120天课程目录</a></p><div class="hero"><small>DAY 84 / 120 · CHAPTER 7</small><h1>第7章·第10节｜分位数回归实操</h1><span class="badge">已授课</span><p>七模块课程正文 · Stata + Python · 约10—15分钟</p></div><article><section class="paper" id="s1"><h2>一、通俗理解</h2><p>本节围绕<strong>分位数回归实操</strong>这一核心问题展开。分位数回归可比较多个条件分位点的相关关系，但不能直接推断同一个个体沿工资分布向上流动的因果路径。</p><p>软件实操必须记录面板索引、估计样本、固定效应和误差相关。模型默认设置的差异可能让结果表看似冲突。理解方法时首先要区分总体参数、样本估计量和软件结果；一个模型能够运行，不代表研究问题已经被正确识别。读回归表前先确认观测单位、变量单位、比较对象与可观察证据。</p><p>直觉上问：这次比较改变了什么，哪些其他条件被控制，以及剩余不确定性来自抽样、设定还是无法观测的反事实？这些问题有助于防止只看显著性星号就作出超出证据范围的解释。</p></section>
-<section class="paper" id="s2"><h2>二、核心理论与公式</h2><p>分位数回归可比较多个条件分位点的相关关系，但不能直接推断同一个个体沿工资分布向上流动的因果路径。 本课可用以下数学表达式把估计对象和条件写清：</p><div class="equation">\begin{equation}
-Y_{it}=\alpha_i+\lambda_t+\beta X_{it}+u_{it}
-\end{equation}</div><p>式中概率、期望、变换或估计系数的含义取决于具体变量与目标人群。模型是否可识别、估计器是否一致以及标准误是否正确，分别需要对应的秩条件、分布或误差结构假设。不能以更换HC1或增加样本量自动替代这些前提。</p><p>软件实操必须记录面板索引、估计样本、固定效应和误差相关。模型默认设置的差异可能让结果表看似冲突。如果研究问题对应预测，需报告样本外表现；如果对应因果干预，必须另外定义潜在结果与处理分配机制。统计量的显著性不能推导出不存在遗漏变量、选择偏误或错误测量。</p></section>
-<section class="paper" id="s3"><h2>三、实证案例与数据</h2><p>本课使用<strong>Stata官方1978年汽车数据auto.dta</strong>。数据来源：<a href="https://www.stata-press.com/data/r19/auto.dta">Stata Press公开文件</a>。核心变量为：汽车价格price为条件分位数结果，重量weight、油耗mpg为协变量。</p><p>样本的条件分位数并不是个体潜在结果分位数，不能推断固定个体的流动路径。从原始数据到估计样本，应先检查缺失编码、变量量纲、重复观测和筛选标准；如果按主体或年份分组，还应检查键是否唯一。代码产生的结果只有在实际运行后才能引用。本次不报告没有经过计算核验的估计值、置信区间和检验p值。</p></section>
-<section class="paper" id="s4"><h2>四、Stata与Python实现</h2><p>下列示例使用相同数据源或确定性数据生成过程，显示本节可复核的准备、估计或诊断步骤。对于尚未实现的方法专属估计与方差合并，正文会明确保留其限制。</p><h3>Stata</h3><details><summary>展开 Stata 完整代码</summary><pre><code class="language-stata">use &quot;https://www.stata-press.com/data/r19/auto.dta&quot;, clear
-keep if !missing(price,weight,mpg)
-qreg price weight mpg, quantile(.25)
-qreg price weight mpg, quantile(.50)
-qreg price weight mpg, quantile(.75)</code></pre></details><h3>Python</h3><details><summary>展开 Python 完整代码</summary><pre><code class="language-python">import pandas as pd,statsmodels.formula.api as smf
-df=pd.read_stata(&quot;https://www.stata-press.com/data/r19/auto.dta&quot;,convert_categoricals=False)
-df=df[[&quot;price&quot;,&quot;weight&quot;,&quot;mpg&quot;]].dropna()
-for q in [.25,.50,.75]:
- r=smf.quantreg(&quot;price ~ weight + mpg&quot;,df).fit(q=q)
- print(&quot;条件分位数&quot;,q,r.params.to_dict())</code></pre></details><p>不同分位数斜率要结合标准误判断差异，两软件的区间估计和数值优化默认项可能并不相同。核对两端结果时要检查观察数、类别编码、误差修正和默认自由度，而不是为了更小的p值任意选取软件。</p></section>
-<section class="paper" id="s5"><h2>五、初学者避坑</h2><p><strong>误区一：</strong>忽视模型与数据类型是否匹配。分位数回归可比较多个条件分位点的相关关系，但不能直接推断同一个个体沿工资分布向上流动的因果路径。这会改变参数的经济意义或有效比较集合。</p><p><strong>误区二：</strong>把统计显著性误解为识别假设已经成立。软件实操必须记录面板索引、估计样本、固定效应和误差相关。模型默认设置的差异可能让结果表看似冲突。基于观察数据的OLS、FE与其他模型仍需额外论证条件。</p><p><strong>误区三：</strong>没有说明软件与样本的差别。不同分位数斜率要结合标准误判断差异，两软件的区间估计和数值优化默认项可能并不相同。发表或提交分析前必须保留代码版本、数据来源、筛选数量、标准误结构和不利结果。</p></section>
-<section class="paper" id="s6"><h2>六、今日练习</h2><p><strong>概念题：</strong>以《分位数回归实操》为研究主题，指出其核心统计对象、一个必要的模型或识别条件，以及为何仅有显著p值不能证明该条件成立。</p><details><summary>概念题参考答案</summary><p>分位数回归可比较多个条件分位点的相关关系，但不能直接推断同一个个体沿工资分布向上流动的因果路径。 其中关键条件必须结合采样、测量或处理分配机制另行论证，不能由一个系数检验自动保证。</p></details><p><strong>计算或实操解释题：</strong>条件25%分位数和75%分位数系数分别为1和3，能否说同一个体效应必然增加？</p><details><summary>计算或实操题参考答案</summary><p>不能。它们描述条件分布不同位置的关联，非个体移动轨迹。</p></details></section>
-<section class="paper" id="s7"><h2>七、学习进度</h2><p><strong>第7章·第10节｜分位数回归实操（全课程第84课 / 共120课）</strong>，课程网站状态：<strong>已授课</strong>。本课正文、公式、Stata与Python示例及练习答案已在GitHub归档。</p><p>下一课：<a href="07-11.html">第7章·第11节｜模型选择与比较</a>（全课程第85课）。具体软件结果以实际运行核验为准，不补造未经执行的估计数值。</p></section></article></main></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第7章·第10节｜分位数回归实操 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="平均理赔额变化不大，尾部会发生什么？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="07-10">
+<main><div class="hero lesson-hero"><h1>第7章·第10节｜分位数回归实操</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>平均理赔额变化不大，尾部会发生什么？</h2>
+<p>两种理赔服务方案各有五笔正赔款，单位为千元。甲组依次为 1、2、3、4、20，乙组为 2、3、4、5、16。两组均值都是 6。若理赔部门关心典型案件和高额案件，它们真能用同一句话概括吗？</p><p class="caption">本节用构造情境演算。数字用于展示比较方法。</p><h3>用不对称损失找到分位数</h3><p>先选一条报价线。若实际赔款高于报价，差额乘以 τ。若低于报价，绝对差额乘以 1−τ。τ 越高，低估真实金额的代价越重，最优报价越向右移动。</p>
+<p>对甲组取 τ = 0.9。报 4 时，前三笔多报 3、2、1，合计罚 0.6，最后一笔少报 16，罚 14.4，总损失 15。改报 20 时，前四笔多报合计 70，罚 7，最后一笔无损失。高报价反而更好。</p></section>
+<section class="paper" id="s2"><h2>用一个虚拟变量做分位数回归</h2>
+<p>若模型只含截距和乙组指示项，各组单独找损失最小点即可。中位数为 3 与 4，组别系数为正 1。按经验分布逆函数取 90% 分位，分别为 20 与 16，组别系数为负 4。两组平均差为零，掩盖了分布不同位置上的相反方向。</p>
+<p>经验分布逆函数选取累计比例首次达到 τ 的值。某些软件默认在相邻顺序统计量间插值，小样本上结果可能不同。做核对时，先说明分位数定义，再比较输出。</p></section>
+<section class="paper" id="s3"><h2>为什么不能只保留最高 10% 的人</h2>
+<p>分位数回归用全部样本评价每个候选报价。先按实际赔款删去下面 90%，再对剩余人做最小二乘，回答的是筛选后人群的均值问题。加协变量后，条件分位数还会随协变量不同而变化。</p>
+<p>每组只有五笔，尾部几乎由单个最大值决定。真实应用需检查尾部有效观测与不确定性。条件分位数的组间差异也不能解释成同一案件切换方案后会少赔多少。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 九成分位的总损失</h2>
+<p>将甲组的五笔金额分别与候选报价作差。这个等价写法对少报部分赋权 0.9，对多报部分赋权 0.1。改变报价找出最低点。</p><div class="equation">\begin{equation}L=\sum_i[0.5\lvert y_i-x\rvert+0.4(y_i-x)]\end{equation}</div><p class="caption">取 x 为甲组的候选报价。在这个演算中，x = 4 时，九成分位的总损失约为 15 千元。</p><div class="sweep" data-grid="[1.0,0.5,6,[22.5,20.75,19.0,17.75,16.5,15.75,15.0,14.75,14.5,14.25,14.0,13.75,13.5,13.25,13.0,12.75,12.5,12.25,12.0,11.75,11.5,11.25,11.0,10.75,10.5,10.25,10.0,9.75,9.5,9.25,9.0,8.75,8.5,8.25,8.0,7.75,7.5,7.25,7.0,7.25,7.5,7.75,8.0,8.25,8.5,8.75,9.0,9.25,9.5]]">
+<div class="sweephead"><label for="dial">甲组的候选报价 <b class="dx">4</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>九成分位的总损失</span><strong class="dy">15</strong> 千元</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="九成分位的总损失随甲组的候选报价变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="48" value="6" step="1">
+<div class="ticks"><span>1</span><span>拖动或使用方向键</span><span>25</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“甲组的候选报价”的一个取值，核对两种软件算出的九成分位的总损失。</p><h3>Stata</h3><pre><code class="language-stata">local x = 4
+display (0.5*((((abs((1-(`x')))+abs((2-(`x'))))+abs((3-(`x'))))+abs((4-(`x'))))+abs((20-(`x')))))+(0.4*(30-(5*(`x'))))</code></pre><h3>Python</h3><pre><code class="language-python">x = 4
+y = 0.5*(abs(1-x)+abs(2-x)+abs(3-x)+abs(4-x)+abs(20-x))+0.4*(30-5*x)
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>若把甲组的 20 改成 40，均值、中位数、经验 90% 分位各如何改变？</p><details class="solution"><summary>查看答案与推理</summary><p>总额增加 20，均值由 6 升到 10。排序中间一笔仍为 3。经验 90% 分位是第五笔，由 20 升到 40。中位数稳定无法保证尾部也稳定。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p>相关专题　<a href="../v2/modules/M22.html">M22 · 样本选择与分位数回归</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-07.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/07-10.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/07-10.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="07-09.html">← 计数模型的过度离散</a><a href="07-11.html">模型选择与比较 →</a></nav></section>
+</main></body></html>

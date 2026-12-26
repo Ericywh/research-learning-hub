@@ -1,20 +1,38 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第7章·第12节｜综合分析与方法复习 · DAY 86</title><meta name="description" content="综合分析与方法复习：理论公式、数据、双软件代码和练习答案。"><style>body{margin:0;background:#f6f9fa;color:#243a49;font:16px/1.9 system-ui,"Noto Sans SC",sans-serif}main{max-width:1050px;margin:0 auto;padding:25px}.hero{background:linear-gradient(120deg,#173c50,#226d72);border-radius:16px;padding:33px;color:#fff}.hero h1,.hero p{color:#fff}.hero h1{font-size:clamp(24px,4vw,38px)}.badge{background:#e7f1d5;color:#29484b;border-radius:13px;padding:5px 10px;font-size:12px}.paper{background:#fff;border:1px solid #d9e6e9;border-radius:12px;padding:26px;margin:17px 0}.paper h2{color:#264957;font-size:21px}.equation{padding:15px;background:#f0f6f6;overflow:auto}details{border:1px solid #d0dfe2;border-radius:9px;margin:12px 0;overflow:hidden}summary{cursor:pointer;background:#ebf3f4;padding:12px}pre{overflow:auto;background:#173044;color:#f1f9fc;margin:0;padding:17px;line-height:1.6}pre code{white-space:pre;font:12px/1.7 monospace}a{color:#14717b}@media(max-width:600px){main{padding:12px}.paper,.hero{padding:20px}}</style><meta name="course-status" content="taught"><script defer src="../math-typography.js?v=20261104d"></script></head><body><aside class="archive-note" style="margin:20px auto;padding:18px;max-width:940px;background:#fff8e6;border-left:4px solid #b98c3b"><strong>本课保留原稿，尚未逐课实质重写。</strong><p>历史“已授课”为展示状态，不代表本次审校通过。旧文可能包含评审指出的占位代码或重复练习，请优先学习对应新模块：<a href="../v2/modules/M35.html">M35</a>　</p><a href="../archive/2026-10-27/lessons/07-12.html">未经修改的历史档案</a> · <a href="../v2/review.html">修订范围</a><p><a href="../v2/concepts.html">术语不熟悉？先读基础概念讲解册</a></p></aside><main><p><a href="../index.html">← 返回计量经济学120天课程目录</a></p><div class="hero"><small>DAY 86 / 120 · CHAPTER 7</small><h1>第7章·第12节｜综合分析与方法复习</h1><span class="badge">已授课</span><p>七模块课程正文 · Stata + Python · 约10—15分钟</p></div><article><section class="paper" id="s1"><h2>一、通俗理解</h2><p>本节围绕<strong>综合分析与方法复习</strong>这一核心问题展开。综合应用需将面板FE、时间效应、聚类推断与样本定义组织为可复现流程，并解释各设定对应的识别变异。</p><p>软件实操必须记录面板索引、估计样本、固定效应和误差相关。模型默认设置的差异可能让结果表看似冲突。理解方法时首先要区分总体参数、样本估计量和软件结果；一个模型能够运行，不代表研究问题已经被正确识别。读回归表前先确认观测单位、变量单位、比较对象与可观察证据。</p><p>直觉上问：这次比较改变了什么，哪些其他条件被控制，以及剩余不确定性来自抽样、设定还是无法观测的反事实？这些问题有助于防止只看显著性星号就作出超出证据范围的解释。</p></section>
-<section class="paper" id="s2"><h2>二、核心理论与公式</h2><p>综合应用需将面板FE、时间效应、聚类推断与样本定义组织为可复现流程，并解释各设定对应的识别变异。 本课可用以下数学表达式把估计对象和条件写清：</p><div class="equation">\begin{equation}
-Y_{it}=\alpha_i+\lambda_t+\beta X_{it}+u_{it}
-\end{equation}</div><p>式中概率、期望、变换或估计系数的含义取决于具体变量与目标人群。模型是否可识别、估计器是否一致以及标准误是否正确，分别需要对应的秩条件、分布或误差结构假设。不能以更换HC1或增加样本量自动替代这些前提。</p><p>软件实操必须记录面板索引、估计样本、固定效应和误差相关。模型默认设置的差异可能让结果表看似冲突。如果研究问题对应预测，需报告样本外表现；如果对应因果干预，必须另外定义潜在结果与处理分配机制。统计量的显著性不能推导出不存在遗漏变量、选择偏误或错误测量。</p></section>
-<section class="paper" id="s3"><h2>三、实证案例与数据</h2><p>本课使用<strong>Stata官方nlswork.dta美国劳动市场纵向示例</strong>。数据来源：<a href="https://www.stata-press.com/data/r19/nlswork.dta">Stata Press公开文件</a>。核心变量为：个体编号idcode、年份year、对数工资ln_wage、年龄age和工作资历tenure。</p><p>个体固定效应只能识别组内变化；动态面板GMM需要额外的工具与矩条件。从原始数据到估计样本，应先检查缺失编码、变量量纲、重复观测和筛选标准；如果按主体或年份分组，还应检查键是否唯一。代码产生的结果只有在实际运行后才能引用。本次不报告没有经过计算核验的估计值、置信区间和检验p值。</p></section>
-<section class="paper" id="s4"><h2>四、Stata与Python实现</h2><p>下列示例使用相同数据源或确定性数据生成过程，显示本节可复核的准备、估计或诊断步骤。对于尚未实现的方法专属估计与方差合并，正文会明确保留其限制。</p><h3>Stata</h3><details><summary>展开 Stata 完整代码</summary><pre><code class="language-stata">use &quot;https://www.stata-press.com/data/r19/nlswork.dta&quot;, clear
-keep if !missing(idcode,year,ln_wage,age,tenure)
-xtset idcode year
-xtdescribe
-xtreg ln_wage age tenure, fe vce(cluster idcode)</code></pre></details><h3>Python</h3><details><summary>展开 Python 完整代码</summary><pre><code class="language-python">import pandas as pd,statsmodels.api as sm
-df=pd.read_stata(&quot;https://www.stata-press.com/data/r19/nlswork.dta&quot;,convert_categoricals=False)
-df=df[[&quot;idcode&quot;,&quot;year&quot;,&quot;ln_wage&quot;,&quot;age&quot;,&quot;tenure&quot;]].dropna()
-a=[&quot;ln_wage&quot;,&quot;age&quot;,&quot;tenure&quot;]
-w=df[a]-df.groupby(&quot;idcode&quot;)[a].transform(&quot;mean&quot;)
-r=sm.OLS(w.ln_wage,w[[&quot;age&quot;,&quot;tenure&quot;]]).fit(
- cov_type=&quot;cluster&quot;,cov_kwds={&quot;groups&quot;:df.idcode})
-print(&quot;N/主体:&quot;,len(df),df.idcode.nunique());print(r.summary())</code></pre></details><p>Python是组内去均值的单向FE，非动态面板GMM，也不自动含年份固定效应。两端聚类自由度修正可能存在差异。核对两端结果时要检查观察数、类别编码、误差修正和默认自由度，而不是为了更小的p值任意选取软件。</p></section>
-<section class="paper" id="s5"><h2>五、初学者避坑</h2><p><strong>误区一：</strong>忽视模型与数据类型是否匹配。综合应用需将面板FE、时间效应、聚类推断与样本定义组织为可复现流程，并解释各设定对应的识别变异。这会改变参数的经济意义或有效比较集合。</p><p><strong>误区二：</strong>把统计显著性误解为识别假设已经成立。软件实操必须记录面板索引、估计样本、固定效应和误差相关。模型默认设置的差异可能让结果表看似冲突。基于观察数据的OLS、FE与其他模型仍需额外论证条件。</p><p><strong>误区三：</strong>没有说明软件与样本的差别。Python是组内去均值的单向FE，非动态面板GMM，也不自动含年份固定效应。两端聚类自由度修正可能存在差异。发表或提交分析前必须保留代码版本、数据来源、筛选数量、标准误结构和不利结果。</p></section>
-<section class="paper" id="s6"><h2>六、今日练习</h2><p><strong>概念题：</strong>以《综合分析与方法复习》为研究主题，指出其核心统计对象、一个必要的模型或识别条件，以及为何仅有显著p值不能证明该条件成立。</p><details><summary>概念题参考答案</summary><p>综合应用需将面板FE、时间效应、聚类推断与样本定义组织为可复现流程，并解释各设定对应的识别变异。 其中关键条件必须结合采样、测量或处理分配机制另行论证，不能由一个系数检验自动保证。</p></details><p><strong>计算或实操解释题：</strong>主体内部X增加2单位、估计斜率0.15，线性拟合结果改变多少？</p><details><summary>计算或实操题参考答案</summary><p>改变0.30单位；FE吸收主体不变特征，仍可能存在时变混杂。</p></details></section>
-<section class="paper" id="s7"><h2>七、学习进度</h2><p><strong>第7章·第12节｜综合分析与方法复习（全课程第86课 / 共120课）</strong>，课程网站状态：<strong>已授课</strong>。本课正文、公式、Stata与Python示例及练习答案已在GitHub归档。</p><p>下一课：<a href="08-01.html">第8章·第1节｜抽样设计与样本权重</a>（全课程第87课）。具体软件结果以实际运行核验为准，不补造未经执行的估计数值。</p></section></article></main></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第7章·第12节｜综合分析与方法复习 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="把同一份业务数据交给三位研究者">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="07-12">
+<main><div class="hero lesson-hero"><h1>第7章·第12节｜综合分析与方法复习</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>把同一份业务数据交给三位研究者</h2>
+<p>一份机构月度表包含培训、坐席数、客户数、报案件数、赔款金额和处理时长。经理关心投诉是否减少，财务人员关心极端赔款，运营人员要安排下月人手。有人建议一律采用双向固定效应。请先给三个人分别写一句目标。</p><p class="caption">本节用构造情境演算。数字用于展示比较方法。</p><h3>分清单位、分母和目标量</h3><p>第一问若关心培训对投诉的影响，应补齐投诉记录，明确分母是承保客户、来电客户还是已结案客户。只看到处理时长无法回答。若培训改变哪些客户来电，用来电人数作分母还会引入处理后的选择。</p>
+<p>第二问要估计每宗赔款的高分位，需要保留逐案金额。机构月均额不足以还原案件分布。第三问若只需预测下月来电总量，必须补齐来电数和可用时间戳，按时间顺序做样本外评估。</p></section>
+<section class="paper" id="s2"><h2>用两个机构找出加总中的陷阱</h2>
+<p>设甲有 100 位客户、10 次投诉，乙有 900 位客户、18 次投诉。假定每人最多投诉一次。按机构等权，平均投诉率为 (10% + 2%) / 2 = 6%。按客户等权，比例是 28 / 1,000 = 2.8%。两项计算都没错，前者描述典型机构，后者描述典型客户。</p>
+<p>若目标是名额分配到机构后的平均变化，可能需要机构等权。若决策者问一千名客户能少发生几次投诉，客户数量更直接。若客户数也受政策影响，权重是否使用政策前规模须事先说明。</p></section>
+<section class="paper" id="s3"><h2>给出一个可以复核的交接版本</h2>
+<p>保留三张小表。第一张记录对象、时间、处理、结果和信息可用日期。第二张逐步报告去重、形成滞后、处理缺失、应用样本条件后各剩多少行。第三张列出主要估计、单位、区间、可替代解释以及不支持原假说的结果。</p>
+<p>最后把每条结论改写成可以被反驳的句子。比如“下月客户投诉率低于 3%”有明确分母和验收日期。“培训有效”仍需补上未培训时会怎样和比较对象如何产生。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 按客户合并的投诉率</h2>
+<p>总客户固定为一千名，两家投诉率分别固定在 10% 与 2%。移动客户归属，看看总投诉率改变是否必然意味着任一家内部变化。</p><div class="equation">\begin{equation}p=(0.1x+0.02(1000-x))/10\end{equation}</div><p class="caption">取 x 为甲机构客户数量。在这个演算中，x = 100 时，按客户合并的投诉率约为 2.8 %。</p><div class="sweep" data-grid="[0.0,10.0,10,[2.0,2.08,2.16,2.24,2.32,2.4,2.48,2.56,2.64,2.72,2.8,2.88,2.96,3.04,3.12,3.2,3.28,3.36,3.44,3.52,3.6,3.68,3.76,3.84,3.92,4.0,4.08,4.16,4.24,4.32,4.4,4.48,4.56,4.64,4.72,4.8,4.88,4.96,5.04,5.12,5.2,5.28,5.36,5.44,5.52,5.6,5.68,5.76,5.84,5.92,6.0,6.08,6.16,6.24,6.32,6.4,6.48,6.56,6.64,6.72,6.8,6.88,6.96,7.04,7.12,7.2,7.28,7.36,7.44,7.52,7.6,7.68,7.76,7.84,7.92,8.0,8.08,8.16,8.24,8.32,8.4,8.48,8.56,8.64,8.72,8.8,8.88,8.96,9.04,9.12,9.2,9.28,9.36,9.44,9.52,9.6,9.68,9.76,9.84,9.92,10.0]]">
+<div class="sweephead"><label for="dial">甲机构客户数量 <b class="dx">100</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>按客户合并的投诉率</span><strong class="dy">2.8</strong> %</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="按客户合并的投诉率随甲机构客户数量变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="100" value="10" step="1">
+<div class="ticks"><span>0</span><span>拖动或使用方向键</span><span>1000</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“甲机构客户数量”的一个取值，核对两种软件算出的按客户合并的投诉率。</p><h3>Stata</h3><pre><code class="language-stata">local x = 100
+display ((0.1*(`x'))+(0.02*(1000-(`x'))))/10</code></pre><h3>Python</h3><pre><code class="language-python">x = 100
+y = (0.1*x+0.02*(1000-x))/10
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>如果甲、乙投诉率都不变，但两家客户数量交换，客户等权的投诉率是多少？能否说服务质量下降？</p><details class="solution"><summary>查看答案与推理</summary><p>变成 (900 × 10% + 100 × 2%) / 1,000 = 9.2%。两家内部比例没有变化，汇总上升完全来自客户构成变化。还需另行判断客户转移本身是否受服务质量影响。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p>相关专题　<a href="../v2/modules/M35.html">M35 · DML与交叉拟合残差化</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-07.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/07-12.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/07-12.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="07-11.html">← 模型选择与比较</a><a href="08-01.html">抽样设计与样本权重 →</a></nav></section>
+</main></body></html>

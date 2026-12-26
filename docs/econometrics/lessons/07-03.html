@@ -1,20 +1,39 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第7章·第3节｜固定效应中的识别变异 · DAY 77</title><meta name="description" content="固定效应中的识别变异：理论公式、数据、双软件代码和练习答案。"><style>body{margin:0;background:#f6f9fa;color:#243a49;font:16px/1.9 system-ui,"Noto Sans SC",sans-serif}main{max-width:1050px;margin:0 auto;padding:25px}.hero{background:linear-gradient(120deg,#173c50,#226d72);border-radius:16px;padding:33px;color:#fff}.hero h1,.hero p{color:#fff}.hero h1{font-size:clamp(24px,4vw,38px)}.badge{background:#e7f1d5;color:#29484b;border-radius:13px;padding:5px 10px;font-size:12px}.paper{background:#fff;border:1px solid #d9e6e9;border-radius:12px;padding:26px;margin:17px 0}.paper h2{color:#264957;font-size:21px}.equation{padding:15px;background:#f0f6f6;overflow:auto}details{border:1px solid #d0dfe2;border-radius:9px;margin:12px 0;overflow:hidden}summary{cursor:pointer;background:#ebf3f4;padding:12px}pre{overflow:auto;background:#173044;color:#f1f9fc;margin:0;padding:17px;line-height:1.6}pre code{white-space:pre;font:12px/1.7 monospace}a{color:#14717b}@media(max-width:600px){main{padding:12px}.paper,.hero{padding:20px}}</style><meta name="course-status" content="taught"><script defer src="../math-typography.js?v=20261104d"></script></head><body><aside class="archive-note" style="margin:20px auto;padding:18px;max-width:940px;background:#fff8e6;border-left:4px solid #b98c3b"><strong>本课保留原稿，尚未逐课实质重写。</strong><p>历史“已授课”为展示状态，不代表本次审校通过。旧文可能包含评审指出的占位代码或重复练习，请优先学习对应新模块：<a href="../v2/modules/M26.html">M26</a>　</p><a href="../archive/2026-10-27/lessons/07-03.html">未经修改的历史档案</a> · <a href="../v2/review.html">修订范围</a><p><a href="../v2/concepts.html">术语不熟悉？先读基础概念讲解册</a></p></aside><main><p><a href="../index.html">← 返回计量经济学120天课程目录</a></p><div class="hero"><small>DAY 77 / 120 · CHAPTER 7</small><h1>第7章·第3节｜固定效应中的识别变异</h1><span class="badge">已授课</span><p>七模块课程正文 · Stata + Python · 约10—15分钟</p></div><article><section class="paper" id="s1"><h2>一、通俗理解</h2><p>本节围绕<strong>固定效应中的识别变异</strong>这一核心问题展开。个体固定效应利用主体内部变化估计斜率。任何主体内完全不变的解释变量均被固定效应吸收，无法与主体效应分别识别。</p><p>软件实操必须记录面板索引、估计样本、固定效应和误差相关。模型默认设置的差异可能让结果表看似冲突。理解方法时首先要区分总体参数、样本估计量和软件结果；一个模型能够运行，不代表研究问题已经被正确识别。读回归表前先确认观测单位、变量单位、比较对象与可观察证据。</p><p>直觉上问：这次比较改变了什么，哪些其他条件被控制，以及剩余不确定性来自抽样、设定还是无法观测的反事实？这些问题有助于防止只看显著性星号就作出超出证据范围的解释。</p></section>
-<section class="paper" id="s2"><h2>二、核心理论与公式</h2><p>个体固定效应利用主体内部变化估计斜率。任何主体内完全不变的解释变量均被固定效应吸收，无法与主体效应分别识别。 本课可用以下数学表达式把估计对象和条件写清：</p><div class="equation">\begin{equation}
-\widetilde Y_{it}=Y_{it}-\overline Y_i
-\end{equation}</div><p>式中概率、期望、变换或估计系数的含义取决于具体变量与目标人群。模型是否可识别、估计器是否一致以及标准误是否正确，分别需要对应的秩条件、分布或误差结构假设。不能以更换HC1或增加样本量自动替代这些前提。</p><p>软件实操必须记录面板索引、估计样本、固定效应和误差相关。模型默认设置的差异可能让结果表看似冲突。如果研究问题对应预测，需报告样本外表现；如果对应因果干预，必须另外定义潜在结果与处理分配机制。统计量的显著性不能推导出不存在遗漏变量、选择偏误或错误测量。</p></section>
-<section class="paper" id="s3"><h2>三、实证案例与数据</h2><p>本课使用<strong>Stata官方nlswork.dta美国劳动市场纵向示例</strong>。数据来源：<a href="https://www.stata-press.com/data/r19/nlswork.dta">Stata Press公开文件</a>。核心变量为：个体编号idcode、年份year、对数工资ln_wage、年龄age和工作资历tenure。</p><p>个体固定效应只能识别组内变化；动态面板GMM需要额外的工具与矩条件。从原始数据到估计样本，应先检查缺失编码、变量量纲、重复观测和筛选标准；如果按主体或年份分组，还应检查键是否唯一。代码产生的结果只有在实际运行后才能引用。本次不报告没有经过计算核验的估计值、置信区间和检验p值。</p></section>
-<section class="paper" id="s4"><h2>四、Stata与Python实现</h2><p>下列示例使用相同数据源或确定性数据生成过程，显示本节可复核的准备、估计或诊断步骤。对于尚未实现的方法专属估计与方差合并，正文会明确保留其限制。</p><h3>Stata</h3><details><summary>展开 Stata 完整代码</summary><pre><code class="language-stata">use &quot;https://www.stata-press.com/data/r19/nlswork.dta&quot;, clear
-keep if !missing(idcode,year,ln_wage,age,tenure)
-xtset idcode year
-xtdescribe
-xtreg ln_wage age tenure, fe vce(cluster idcode)</code></pre></details><h3>Python</h3><details><summary>展开 Python 完整代码</summary><pre><code class="language-python">import pandas as pd,statsmodels.api as sm
-df=pd.read_stata(&quot;https://www.stata-press.com/data/r19/nlswork.dta&quot;,convert_categoricals=False)
-df=df[[&quot;idcode&quot;,&quot;year&quot;,&quot;ln_wage&quot;,&quot;age&quot;,&quot;tenure&quot;]].dropna()
-a=[&quot;ln_wage&quot;,&quot;age&quot;,&quot;tenure&quot;]
-w=df[a]-df.groupby(&quot;idcode&quot;)[a].transform(&quot;mean&quot;)
-r=sm.OLS(w.ln_wage,w[[&quot;age&quot;,&quot;tenure&quot;]]).fit(
- cov_type=&quot;cluster&quot;,cov_kwds={&quot;groups&quot;:df.idcode})
-print(&quot;N/主体:&quot;,len(df),df.idcode.nunique());print(r.summary())</code></pre></details><p>Python是组内去均值的单向FE，非动态面板GMM，也不自动含年份固定效应。两端聚类自由度修正可能存在差异。核对两端结果时要检查观察数、类别编码、误差修正和默认自由度，而不是为了更小的p值任意选取软件。</p></section>
-<section class="paper" id="s5"><h2>五、初学者避坑</h2><p><strong>误区一：</strong>忽视模型与数据类型是否匹配。个体固定效应利用主体内部变化估计斜率。任何主体内完全不变的解释变量均被固定效应吸收，无法与主体效应分别识别。这会改变参数的经济意义或有效比较集合。</p><p><strong>误区二：</strong>把统计显著性误解为识别假设已经成立。软件实操必须记录面板索引、估计样本、固定效应和误差相关。模型默认设置的差异可能让结果表看似冲突。基于观察数据的OLS、FE与其他模型仍需额外论证条件。</p><p><strong>误区三：</strong>没有说明软件与样本的差别。Python是组内去均值的单向FE，非动态面板GMM，也不自动含年份固定效应。两端聚类自由度修正可能存在差异。发表或提交分析前必须保留代码版本、数据来源、筛选数量、标准误结构和不利结果。</p></section>
-<section class="paper" id="s6"><h2>六、今日练习</h2><p><strong>概念题：</strong>以《固定效应中的识别变异》为研究主题，指出其核心统计对象、一个必要的模型或识别条件，以及为何仅有显著p值不能证明该条件成立。</p><details><summary>概念题参考答案</summary><p>个体固定效应利用主体内部变化估计斜率。任何主体内完全不变的解释变量均被固定效应吸收，无法与主体效应分别识别。 其中关键条件必须结合采样、测量或处理分配机制另行论证，不能由一个系数检验自动保证。</p></details><p><strong>计算或实操解释题：</strong>主体内部X增加2单位、估计斜率0.15，线性拟合结果改变多少？</p><details><summary>计算或实操题参考答案</summary><p>改变0.30单位；FE吸收主体不变特征，仍可能存在时变混杂。</p></details></section>
-<section class="paper" id="s7"><h2>七、学习进度</h2><p><strong>第7章·第3节｜固定效应中的识别变异（全课程第77课 / 共120课）</strong>，课程网站状态：<strong>已授课</strong>。本课正文、公式、Stata与Python示例及练习答案已在GitHub归档。</p><p>下一课：<a href="07-04.html">第7章·第4节｜聚类标准误</a>（全课程第78课）。具体软件结果以实际运行核验为准，不补造未经执行的估计数值。</p></section></article></main></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第7章·第3节｜固定效应中的识别变异 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="加入机构固定效应，哪几行在决定斜率？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="07-03">
+<main><div class="hero lesson-hero"><h1>第7章·第3节｜固定效应中的识别变异</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>加入机构固定效应，哪几行在决定斜率？</h2>
+<p>乙通常培训更多，签单也更多。可能是乙位于繁华商圈，机构基础条件同时推高两者。要尽量扣除这种不随时间变化的差异，可以问一家机构在哪些年份比自己平时多培训，又比自己平时多签了几单。</p><p class="caption">本节用构造情境演算。数字用于展示比较方法。</p><p class="caption">前五节使用同一组机构记录。回看<a href="07-01.html">第7章第1节</a>的原始七行数据。</p><h3>扣掉各自的起点</h3><p>在 yᵢₜ = αᵢ + βxᵢₜ + uᵢₜ 中，αᵢ 允许每家机构拥有自己的平均基准。对每家分别取时间均值，再用当期值减去均值，所有年份相同的 αᵢ 刚好被消去。剩下两列离差可以直接使用最小二乘公式。</p>
+<p>甲的培训时长为 2 和 5，平均 3.5，离差为 −1.5 和 1.5。签单数的离差为 −2.5 和 2.5。因此交叉乘积和是 7.5，培训离差平方和是 4.5。甲的两年虽不相邻，仍能做这一比较。</p></section>
+<section class="paper" id="s2"><h2>把每家的贡献列出来</h2>
+<div class="gridbox" tabindex="0" role="region" aria-label="数据表"><table><thead><tr><th>机构</th><th>培训离差平方和</th><th>培训与签单离差乘积和</th><th>单独斜率</th></tr></thead><tbody><tr><td>甲</td><td>4.5</td><td>7.5</td><td>1.667</td></tr><tr><td>乙</td><td>2</td><td>4</td><td>2</td></tr><tr><td>丙</td><td>2</td><td>2</td><td>1</td></tr></tbody></table></div>
+<p>三家合并后，分子为 13.5，分母为 8.5，斜率约为 1.588。它将各自斜率按培训的机构内离差平方和加权。甲只有两行，权重却超过一半，因为这两年的培训相差较大。</p>
+<p class="identity">b = (7.5 + 4 + 2) ÷ (4.5 + 2 + 2)</p></section>
+<section class="paper" id="s3"><h2>为什么固定效应仍可能漏掉关键变量</h2>
+<p>若总部在需求强劲的年份同时增加广告和培训，需求和广告随年份变化，减去机构均值也不能消掉。若本年签单不好引来次年补训，未来的培训还可能响应本年的冲击。把全部年份的培训都给定时，误差条件均值为零就值得怀疑。</p>
+<p>再加入年度效应会扣除三家共同的年份变化。在不平衡面板中，简单依次减一次机构均值和年份均值通常不等价于联合回归。可直接使用机构、年份两组指示变量核对，先检查剩余的培训变化是否足以区分两种效应。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 机构内共同斜率</h2>
+<p>假设甲的单独斜率固定为 5/3，乙和丙贡献不变。让甲的独立变化接近零，看看合并估计如何接近其他两家的结果。</p><div class="equation">\begin{equation}b=\frac{5x/3+6}{x+4}\end{equation}</div><p class="caption">取 x 为甲的培训离差平方和。在这个演算中，x = 4.5 时，机构内共同斜率约为 1.58824 单 / 小时。</p><div class="sweep" data-grid="[0.1,0.1,44,[1.5040650407,1.5079365079,1.511627907,1.5151515152,1.5185185185,1.5217391304,1.524822695,1.5277777778,1.5306122449,1.5333333333,1.5359477124,1.5384615385,1.5408805031,1.5432098765,1.5454545455,1.5476190476,1.5497076023,1.5517241379,1.5536723164,1.5555555556,1.5573770492,1.5591397849,1.5608465608,1.5625,1.5641025641,1.5656565657,1.5671641791,1.568627451,1.5700483092,1.5714285714,1.5727699531,1.5740740741,1.5753424658,1.5765765766,1.5777777778,1.5789473684,1.5800865801,1.5811965812,1.582278481,1.5833333333,1.5843621399,1.5853658537,1.5863453815,1.5873015873,1.5882352941,1.5891472868,1.5900383142,1.5909090909,1.5917602996,1.5925925926,1.5934065934,1.5942028986,1.5949820789,1.5957446809,1.5964912281,1.5972222222,1.5979381443,1.5986394558,1.5993265993,1.6,1.600660066,1.6013071895,1.6019417476,1.6025641026,1.6031746032,1.6037735849,1.6043613707,1.6049382716,1.6055045872,1.6060606061,1.6066066066,1.6071428571,1.6076696165,1.6081871345,1.6086956522,1.6091954023,1.6096866097,1.6101694915,1.6106442577,1.6111111111,1.6115702479,1.6120218579,1.6124661247,1.6129032258,1.6133333333,1.6137566138,1.6141732283,1.6145833333,1.6149870801,1.6153846154,1.6157760814,1.6161616162,1.6165413534,1.6169154229,1.6172839506,1.6176470588,1.6180048662,1.6183574879,1.618705036,1.619047619,1.6193853428,1.6197183099,1.62004662,1.6203703704,1.6206896552,1.6210045662,1.6213151927,1.6216216216,1.6219239374,1.6222222222,1.6225165563,1.6228070175,1.6230936819,1.6233766234,1.623655914,1.6239316239,1.6242038217,1.6244725738,1.6247379455,1.625]]">
+<div class="sweephead"><label for="dial">甲的培训离差平方和 <b class="dx">4.5</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>机构内共同斜率</span><strong class="dy">1.5882</strong> 单 / 小时</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="机构内共同斜率随甲的培训离差平方和变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="119" value="44" step="1">
+<div class="ticks"><span>0.1</span><span>拖动或使用方向键</span><span>12</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“甲的培训离差平方和”的一个取值，核对两种软件算出的机构内共同斜率。</p><h3>Stata</h3><pre><code class="language-stata">local x = 4.5
+display (((5/3)*(`x'))+6)/((`x')+4)</code></pre><h3>Python</h3><pre><code class="language-python">x = 4.5
+y = ((5/3)*x+6)/(x+4)
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>新增一家丁，连续三年培训都是 6 小时，签单数各不相同。仅含机构固定效应时，丁会改变上面的斜率吗？</p><details class="solution"><summary>查看答案与推理</summary><p>不会。丁的培训离差全是零，交叉乘积和与分母都增加零。它仍影响残差与部分拟合统计量。若加入共同年份效应，丁还能提供年度变化信息，不能照搬这一结论。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p><a href="https://www.stata.com/manuals/xtxtreg.pdf">Stata · 面板回归</a></p><p>相关专题　<a href="../v2/modules/M26.html">M26 · 动态面板与差分GMM</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-07.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/07-03.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/07-03.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="07-02.html">← 非平衡面板</a><a href="07-04.html">聚类标准误 →</a></nav></section>
+</main></body></html>

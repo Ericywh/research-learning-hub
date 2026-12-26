@@ -1,19 +1,42 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第5章·第4节｜DID政策评估案例 · DAY 54</title><meta name="description" content="DID政策评估案例：理论公式、数据、双软件代码和练习答案。"><style>body{margin:0;background:#f6f9fa;color:#243a49;font:16px/1.9 system-ui,"Noto Sans SC",sans-serif}main{max-width:1050px;margin:0 auto;padding:25px}.hero{background:linear-gradient(120deg,#163c50,#236d72);border-radius:15px;padding:33px;color:#fff}.hero h1,.hero p{color:#fff}.hero h1{font-size:clamp(24px,4vw,38px)}.badge{background:#e7f1d5;color:#29484b;border-radius:13px;padding:5px 10px;font-size:12px}.paper{background:#fff;border:1px solid #d9e6e9;border-radius:12px;padding:26px;margin:17px 0}.paper h2{color:#264957;font-size:21px}.equation{padding:15px;background:#f0f6f6;overflow:auto}details{border:1px solid #d0dfe2;border-radius:9px;margin:12px 0;overflow:hidden}summary{cursor:pointer;background:#ebf3f4;padding:12px}pre{overflow:auto;background:#173044;color:#f1f9fc;margin:0;padding:17px;line-height:1.6}pre code{white-space:pre;font:12px/1.7 monospace}a{color:#14717b}@media(max-width:600px){main{padding:12px}.paper,.hero{padding:20px}}</style><meta name="course-status" content="taught"><script defer src="../math-typography.js?v=20261104d"></script></head><body><aside class="archive-note" style="margin:20px auto;padding:18px;max-width:940px;background:#fff8e6;border-left:4px solid #b98c3b"><strong>本课保留原稿，尚未逐课实质重写。</strong><p>历史“已授课”为展示状态，不代表本次审校通过。旧文可能包含评审指出的占位代码或重复练习，请优先学习对应新模块：<a href="../v2/modules/M27.html">M27</a>　</p><a href="../archive/2026-10-27/lessons/05-04.html">未经修改的历史档案</a> · <a href="../v2/review.html">修订范围</a><p><a href="../v2/concepts.html">术语不熟悉？先读基础概念讲解册</a></p></aside><main><p><a href="../index.html">← 返回计量经济学120天课程目录</a></p><div class="hero"><small>DAY 54 / 120 · CHAPTER 5</small><h1>第5章·第4节｜DID政策评估案例</h1><span class="badge">已授课</span><p>七模块课程正文 · Stata + Python · 约10—15分钟</p></div><article><section class="paper" id="s1"><h2>一、通俗理解</h2><p>本课研究《DID政策评估案例》的核心问题。政策DID案例必须清楚写明政策时点、处理组、对照组以及政策前后观察期。理解这一问题时，不应从软件命令倒推出研究设计，而应先确定研究对象、估计量和数据提供的变异。识别假设、比较对象和统计推断构成解释结果的共同基础。判断统计关联是否可以上升为因果解释，必须给出额外可辩护的识别条件。</p><p>直觉上先问“相对于哪个对照，改变了什么、未观测因素是否可比”，再写回归方程。即使数据非常多或结果显著，也不能省略这一步。对于方法不匹配的公开示例，宁可明确使用教学模拟，也不能伪装为可信的现实因果证据。</p></section>
-<section class="paper" id="s2"><h2>二、核心理论与公式</h2><p>本节重要的数学表达式如下。政策DID案例必须清楚写明政策时点、处理组、对照组以及政策前后观察期。式中的下标、参数和条件必须由数据结构与研究目的界定。涉及潜在结果时，要区分可观察结果和反事实；涉及协方差或条件均值时，应明确是总体假设还是样本估计。任何公式只有在相应外生性、满秩、时间结构或连续性条件下才具备预期的识别意义。</p><div class="equation">\begin{equation}
-\tau=E[Y(1)-Y(0)]
-\end{equation}</div><p>检验与估计所需的矩条件、概率模型或识别假设要与这里的对象一致：完全共线性影响参数可识别性；异方差主要影响常规协方差估计；内生性则可能破坏OLS的一致性。不要以为使用HC1就能同时解决这些问题。</p></section>
-<section class="paper" id="s3"><h2>三、实证案例与数据</h2><p>使用Stata官方医院政策人工构造示例hospdd.dta。hospital、month、procedure、satis；医院与月份定义政策比较维度。官方教学数据的政策效应不应外推为现实医疗政策效应。教学时先检查观测单位、变量类型、缺失与筛选规则，确保Stata和Python的有效样本一致。公开数据由Stata Press提供，可以在链接下载，其中没有编造真实政策、论文或因果效应估计结果。 <a href="https://www.stata-press.com/data/r19/hospdd.dta">官方公开数据文件</a>。</p><p>按照预先确定的口径筛选样本。对处理变量，必须说明其赋值规则与时点；对连续自变量，必须说明量纲；对面板数据，必须说明主体、时间与缺失结构。分析没有实际运行，因此本页只给出计算流程，不填写未经验证的回归系数或p值。</p></section>
-<section class="paper" id="s4"><h2>四、Stata与Python实现</h2><p>以下Stata和Python采用相同数据文件或相同透明模拟公式，目的是让估计流程可以复核。不能将未实际执行的程序输出标记为“已运行”。</p><h3>Stata</h3><details><summary>展开 Stata 完整代码</summary><pre><code class="language-stata">use &quot;https://www.stata-press.com/data/r19/hospdd.dta&quot;, clear
-keep if !missing(satis,procedure,hospital,month)
-count
-* DID：医院分组、月份时间；默认医院聚类
-didregress (satis) (procedure), group(hospital) time(month)</code></pre></details><h3>Python</h3><details><summary>展开 Python 完整代码</summary><pre><code class="language-python">import pandas as pd
-import statsmodels.formula.api as smf
-df=pd.read_stata(&quot;https://www.stata-press.com/data/r19/hospdd.dta&quot;,convert_categoricals=False)
-df=df[[&quot;satis&quot;,&quot;procedure&quot;,&quot;hospital&quot;,&quot;month&quot;]].dropna()
-r=smf.ols(&quot;satis ~ procedure + C(hospital)+C(month)&quot;,df).fit(
- cov_type=&quot;cluster&quot;,cov_kwds={&quot;groups&quot;:df.hospital})
-print(len(df));print(r.summary())</code></pre></details><p>Python TWFE式线性投影与Stata didregress的权重和小样本修正可能不同；不要盲目要求完全相同的标准误。若两端自由度、小样本修正或处理变量定义不同，应先核对这些选择，再比较系数和标准误；不能为了获得更小p值而选择软件。</p></section>
-<section class="paper" id="s5"><h2>五、初学者避坑</h2><p>误区一：把“DID政策评估案例”当成所有数据都适用的默认模型。政策DID案例必须清楚写明政策时点、处理组、对照组以及政策前后观察期。误区二：仅根据p值判断假设成立。研究设计的关键条件往往不能由一个显著性检验直接证明。误区三：忽略样本和标准误口径。Python TWFE式线性投影与Stata didregress的权重和小样本修正可能不同；不要盲目要求完全相同的标准误。应逐项记录样本量、变量单位、基准组、模型估计方法以及置信区间的计算约定。</p></section>
-<section class="paper" id="s6"><h2>六、今日练习</h2><p><strong>概念题：</strong>请说明本课《DID政策评估案例》针对的核心统计对象，并指出一个不能只依靠显著性结果验证的条件。</p><details><summary>查看概念题答案</summary><p>政策DID案例必须清楚写明政策时点、处理组、对照组以及政策前后观察期。相应模型还需要关于数据生成机制、可比性或外生性的条件，显著性本身不会验证这些条件。</p></details><p><strong>计算或应用题：</strong>处理组均值由5增至9，对照组由4增至6，求DID。</p><details><summary>查看计算题答案</summary><p>DID=(9−5)−(6−4)=2；要解释为处理效应，还须支持平行趋势等识别假设。</p></details></section>
-<section class="paper" id="s7"><h2>七、学习进度</h2><p><strong>第5章·第4节｜DID政策评估案例（全课程第54课 / 共120课）</strong>，课程网站状态：<strong>已授课</strong>。本课正文、公式、Stata与Python示例及练习答案已在GitHub归档。</p><p>下一课：<a href="05-05.html">第5章·第5节｜TWFE及其局限</a>（全课程第55课）。具体软件结果以实际运行核验为准，不补造未经执行的估计数值。</p></section></article></main></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第5章·第4节｜DID政策评估案例 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="试点后结案率提高 12 个百分点，平台贡献了多少？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="05-04">
+<main><div class="hero lesson-hero"><h1>第5章·第4节｜DID政策评估案例</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>试点后结案率提高 12 个百分点，平台贡献了多少？</h2>
+<p>甲市在 7 月上线理赔材料预审平台，乙市暂未上线。业务部门比较上半年和下半年，发现甲市 30 天内结案率从 70% 上升到 82%。如果同年两市都扩招了查勘员，能否把这 12 个百分点全部记在平台名下？以下用构造台账做一次政策评估。</p><p class="caption">本节用构造情境演算。数字用于展示比较方法。</p><h3>先让四个格子的分母可比</h3><p>每个格子选取相应半年内新报案的全部合格案件。观察满 30 天，以是否在 30 天内结案为结果。12 月 31 日报案的案件须跟踪到次年 1 月，不能在年末把尚未观察满的案件都当作超时。</p>
+<div class="gridbox" tabindex="0" role="region" aria-label="数据表"><table><thead><tr><th>城市</th><th>上半年及时结案 / 报案</th><th>下半年及时结案 / 报案</th><th>变化</th></tr></thead><tbody><tr><td>甲市</td><td>700 / 1,000</td><td>820 / 1,000</td><td>+12 个百分点</td></tr><tr><td>乙市</td><td>600 / 1,000</td><td>650 / 1,000</td><td>+5 个百分点</td></tr></tbody></table></div>
+<p>从时间上做一次差，扣除了两市各自不变的特点。再把增量相减，扣除两地共同经历的变化。关键判断是如果没有平台，甲市原本也会提高 5 个百分点。两市原有水平可以不同。</p>
+<p class="identity">甲市未上线的反事实结案率 = 70% + (65% − 60%) = 75%</p>
+<p class="identity">双重差分估计 = 82% − 75% = 7 个百分点</p></section>
+<section class="paper" id="s2"><h2>对照回归表逐项代入</h2>
+<p>把甲市记为 A = 1，下半年记为 P = 1。四个组均值正好可以用截距、两个指示项和一个交互项还原。先在乙市上半年填 0.60，再沿城市方向加 0.10，沿时间方向加 0.05。只有甲市下半年还缺 0.07。</p>
+<p class="identity">拟合及时结案率 = 0.60 + 0.10A + 0.05P + 0.07AP</p>
+<p>按甲市下半年 1,000 件的规模换算，对应多 70 件及时结案。这要求分母口径稳定。若平台让原先不报案的小额客户开始报案，构成变化也是结果的一部分。应同时查看报案数、险种与基期损失分布。</p></section>
+<section class="paper" id="s3"><h2>哪一份台账会改变结论</h2>
+<p>先找上线前多期记录，看甲市是否已相对改善。再查人员调配，若新增查勘员只在甲市上岗，交互项会混入该变化。还要核对乙市是否借用甲市平台，防止对照组也受影响。</p>
+<p>这张表只有两座城市。即使有四千件案件，独立政策变动仍极少。可先报告四格估计和情境分析，不能靠增加案件行数获得可靠的城市政策推断。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 试点相对增幅</h2>
+<p>甲市结案率由 70% 升至 82%，乙市原为 60%。滑条按百分数输入乙市下半年水平。观察对照市达到什么水平时，试点的全部改善都能用共同变化解释。</p><div class="equation">\begin{equation}\Delta=12-(x-60)\end{equation}</div><p class="caption">取 x 为乙市下半年结案率。在这个演算中，x = 65 时，试点相对增幅约为 7 个百分点。</p><div class="sweep" data-grid="[55.0,1.0,10,[17.0,16.0,15.0,14.0,13.0,12.0,11.0,10.0,9.0,8.0,7.0,6.0,5.0,4.0,3.0,2.0,1.0,0.0,-1.0,-2.0,-3.0]]">
+<div class="sweephead"><label for="dial">乙市下半年结案率 <b class="dx">65</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>试点相对增幅</span><strong class="dy">7</strong> 个百分点</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="试点相对增幅随乙市下半年结案率变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="20" value="10" step="1">
+<div class="ticks"><span>55</span><span>拖动或使用方向键</span><span>75</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“乙市下半年结案率”的一个取值，核对两种软件算出的试点相对增幅。</p><h3>Stata</h3><pre><code class="language-stata">local x = 65
+display 12-((`x')-60)</code></pre><h3>Python</h3><pre><code class="language-python">x = 65
+y = 12-(x-60)
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>查明甲市同期独有的流程简化可独立提高 3 个百分点。若无其他差异冲击且两种变化可相加，平台效应应如何重算？</p><details class="solution"><summary>查看答案与推理</summary><p>甲市没有平台但有流程简化时的预计结案率为 70% + 5% + 3% = 78%，平台差额为 82% − 78% = 4 个百分点。若 3 个百分点只是猜测，应把 4 个百分点写成情境计算，并展示其他取值的结果。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p>相关专题　<a href="../v2/modules/M27.html">M27 · 2×2 DID与平行趋势</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-05.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/05-04.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/05-04.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="05-03.html">← 弱工具变量诊断</a><a href="05-05.html">TWFE及其局限 →</a></nav></section>
+</main></body></html>

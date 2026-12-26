@@ -1,100 +1,63 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="计量经济学第19课：回归结果的规范解释；Stata与Python HC1稳健OLS、数据口径和练习答案。"><title>第2章·第12节｜回归结果的规范解释</title><link rel="stylesheet" href="../course-theme.css?v=20261026"><script defer src="../course-theme.js?v=20261026"></script><style>body{margin:0;background:#f5f7f8;color:#243444;font:16px/1.85 system-ui,"Noto Sans SC",sans-serif}main{max-width:1020px;margin:auto;padding:30px 18px 80px}header,.paper{background:white;border:1px solid #dce4e7;border-radius:14px;padding:25px;margin-bottom:18px}header{background:#eaf4f1}h1{font-size:clamp(25px,4vw,36px);line-height:1.4}h2{font-size:21px}pre{white-space:pre;overflow:auto;background:#142b39;color:#e6f4f2;padding:18px;border-radius:10px;line-height:1.6;font-size:13px}code{font-family:ui-monospace,monospace}p{margin:13px 0}.equation{overflow:auto;padding:12px;background:#f6f9fa;border-radius:8px}details{background:#edf5f4;padding:12px 15px;border-radius:8px}summary{cursor:pointer;font-weight:650}a{color:#0a6c67}</style><script defer src="../math-typography.js?v=20261104d"></script></head><body><aside class="archive-note" style="margin:20px auto;padding:18px;max-width:940px;background:#fff8e6;border-left:4px solid #b98c3b"><strong>本课保留原稿，尚未逐课实质重写。</strong><p>历史“已授课”为展示状态，不代表本次审校通过。旧文可能包含评审指出的占位代码或重复练习，请优先学习对应新模块：<a href="../v2/modules/M03.html">M03</a>　</p><a href="../archive/2026-10-27/lessons/02-12.html">未经修改的历史档案</a> · <a href="../v2/review.html">修订范围</a><p><a href="../v2/concepts.html">术语不熟悉？先读基础概念讲解册</a></p></aside><main><header><div>计量经济学120天系统课程 · 全课程第19课 / 共120课</div><h1>第2章·第12节｜回归结果的规范解释</h1><p>授课日期：2026-10-26 · 预计学习10—15分钟</p><a href="../index.html">返回课程目录</a></header><article><p>授课日期：2026-10-26。预计学习时间：10—15分钟。数据：Stata官方1978年汽车样本 auto.dta。</p>
-</section><section class='paper'><h2>一、通俗理解</h2>
-<p>回归表不是“显著性排行榜”，而是一份关于样本、模型与不确定性的压缩报告。读一张表，至少要回答：研究对象是谁，因变量怎样度量，核心系数在控制哪些变量后代表什么，估计有多不精确，以及这种关联能否解释为因果效应。尤其要避免把“p值小于0.05”直接写成“政策产生了显著作用”。显著性只涉及特定原假设下的统计证据，不能代替经济意义、识别论证或外部有效性。</p>
-<p>例如，研究汽车价格时，重量更大的汽车可能更贵；但重量也可能与品牌、配置和质量相关。即使控制油耗和产地，回归系数仍可能混合遗漏因素。因此，规范表述是“在控制其他列示变量后，重量与价格呈某种条件相关关系”，而不是“增加重量导致涨价”。</p>
-</section><section class='paper'><h2>二、核心理论与公式</h2>
-<p>设价格以美元计，重量以磅计，油耗以英里/加仑计，进口车指标为0或1。估计以下含截距的线性模型：</p>
-<div class="equation">\begin{equation}
-price_i=\beta_0+\beta_1 weight_i+\beta_2 mpg_i+\beta_3 foreign_i+u_i.
-\end{equation}</div>
-<p>这里 \(\beta_1\) 是在其他解释变量不变时，重量增加1磅对应的条件均值线性差异；\(\beta_3\) 是相同重量与油耗条件下进口车相对国产车的拟合价格差异。该解释依赖模型的线性条件均值设定；要将系数解释为因果效应，还需要额外的识别假设，OLS本身不能保证。</p>
-<p>在选定显著性水平下，系数的双侧置信区间可写为：</p>
-<div class="equation">\begin{equation}
-\widehat\beta_j\pm t_{n-k,0.975}\,SE_{HC1}(\widehat\beta_j).
-\end{equation}</div>
-<p>\(k\) 为估计参数总数（含截距），\(n\) 为有效样本量。这里使用异方差稳健HC1协方差估计和有限样本\(t\)临界值；其推断仍依赖独立观测、合适的外生性与相应的大样本近似，不能自动修复内生性。区间是否包含0可辅助判断双侧5%检验，但区间宽度更能反映估计精度。</p>
-</section><section class='paper'><h2>三、实证案例与数据</h2>
-<p>采用Stata官方示例数据 auto.dta（1978年汽车截面数据），变量为 price、weight、mpg、foreign。数据来源：<a href="https://www.stata-press.com/data/r18/auto.dta" rel="noopener">Stata官方示例数据</a>。Stata内置 <code>sysuse auto</code>；Python读取同一官方DTA文件。样本统一为四个变量均非缺失的汽车，完整案例分析不应把缺失值填成0。foreign在原数据中为0/1分类变量，代码明确按数值读取。该样本并非随机抽取的当代汽车市场总体，不宜外推到今天的所有车型。</p>
-<p>本课重点不是追求某个系数显著，而是练习在结果表中逐一交代单位、控制变量、标准误类型、样本量、置信区间与解释边界。两种软件均采用同一OLS模型及HC1标准误；此处未实际运行代码，不报告虚构系数。</p>
-</section><section class='paper'><h2>四、Stata与Python实现</h2>
-<p><strong>Stata（完整案例、OLS与HC1稳健标准误）：</strong></p>
-<pre><code>
-* 官方内置汽车数据
-
-sysuse auto, clear
-
-* 明确完整案例样本，避免软件自动删样造成口径不明
-
-keep if !missing(price, weight, mpg, foreign)
-
-count
-
-* 进口车为0/1虚拟变量；i.标明其类别属性
-
-regress price weight mpg i.foreign, vce(robust)
-
-* 查看系数、稳健标准误、t、p和95%置信区间
-
-</code></pre>
-<p><strong>Python（同一数据与模型）：</strong></p>
-<pre><code>
-import pandas as pd
-
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第2章·第12节｜回归结果的规范解释 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="怎样把一行回归结果写成研究结论？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="02-12">
+<main><div class="hero lesson-hero"><h1>第2章·第12节｜回归结果的规范解释</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>怎样把一行回归结果写成研究结论？</h2>
+<p>一份报告写道“重量显著影响汽车价格，系数是 346.47，模型能预测一半的价格”。读者有三个问题。重量按什么单位计？比较的是哪些车？所谓“一半”究竟指什么？先从实际输出找答案。</p><p class="caption">实作准备　将 <a href="https://www.stata-press.com/data/r19/auto.dta">auto.dta</a> 保存到工作目录。先保存手头数据，在新会话中运行本节代码。</p><details class="setup"><summary>运行汽车示例前，先运行这四行 Stata 命令</summary><pre class="worked"><code class="language-stata">use "auto.dta", clear
+isid make
+assert !missing(price,weight,length,foreign,mpg)
+generate double W = weight/100</code></pre></details></section>
+<section class="paper" id="s2"><h2>从数据到模型</h2>
+<pre class="worked"><code class="language-stata">regress price W mpg i.foreign, vce(robust)</code></pre>
+<div class="gridbox" tabindex="0" role="region" aria-label="数据表"><table><thead><tr><th>解释变量</th><th>估计值</th><th>稳健标准误</th><th>双侧 p 值</th><th>95% 置信区间</th></tr></thead><tbody><tr><td>车重（百磅）</td><td>346.47</td><td>77.76</td><td>&lt; 0.001</td><td>191.38 至 501.56</td></tr><tr><td>燃油效率</td><td>21.85</td><td>80.75</td><td>0.787</td><td>−139.19 至 182.90</td></tr><tr><td>进口车</td><td>3,673.06</td><td>664.94</td><td>&lt; 0.001</td><td>2,346.89 至 4,999.23</td></tr><tr><td>常数项</td><td>−5,853.70</td><td>3,873.72</td><td>0.135</td><td>−13,579.59 至 1,872.20</td></tr></tbody></table></div>
+<p class="caption">因变量为价格（美元）。<a href="https://www.stata-press.com/data/r19/auto.dta">auto.dta</a> 共 74 款车，美国车为参照。燃油效率单位为英里 / 加仑。R² = 0.4996，调整 R² = 0.4781。区间按 HC1 标准误与 70 个剩余自由度计算。</p>
+<h3>可以直接交给读者的两句话</h3>
+<p>在这 74 款车型中，按产地和燃油效率相同的条件比较，车重每相差 100 磅，较重一方的拟合均价高约 346 美元，95% 置信区间为 191 至 502 美元。该模型把样本内相对均价的平方损失减少了约 50%，对新车型的预测误差还需另行检验。</p>
+<h3>再审核两句最容易写错的话</h3>
+<p><strong>“燃油效率没有影响。”</strong> 估计值为正，但区间容许每多跑一英里对应低约 139 美元，也容许高约 183 美元。现有数据很难区分这一范围内的正负差异。</p>
+<p><strong>“车身加重就能卖得更贵。”</strong> 车重可能同时反映装备和车型定位。仅固定产地和燃油效率，并没有把加装一百磅配重的干预效果单独识别出来。</p>
+<p class="prompt"><strong>看见 0.000 时</strong>　这是显示位数有限。这里车重的双侧 p 约为 0.000031，写成 p &lt; 0.001 即可。</p></section>
+<section class="paper" id="s3"><h2>复核报告时，从哪一行数字查起？</h2>
+<p>现在把上文的结果交给另一位同事。他得到的车重系数只有 3.4647，标准误也只有 0.7776。先不要改样本或换算法。把两个系数相除，把两个标准误也相除，结果都约为 100。你认为应该先检查哪一行代码？</p>
+<pre class="worked"><code class="language-python">import pandas as pd
 import statsmodels.formula.api as smf
-
-
-
-# Stata官方DTA；关闭值标签转换，保留foreign的0/1编码
-
-url = &quot;https://www.stata-press.com/data/r18/auto.dta&quot;
-
-df = pd.read_stata(url, convert_categoricals=False)
-
-cols = [&quot;price&quot;, &quot;weight&quot;, &quot;mpg&quot;, &quot;foreign&quot;]
-
-sample = df[cols].dropna().copy()
-
-sample[&quot;foreign&quot;] = sample[&quot;foreign&quot;].astype(int)
-
-
-
-# HC1有限样本修正；use_t=True与Stata的t推断口径相近
-
-model = smf.ols(
-
-    &quot;price ~ weight + mpg + C(foreign)&quot;,
-
-    data=sample
-
-).fit(cov_type=&quot;HC1&quot;, use_t=True)
-
-
-
-print(&quot;有效样本量：&quot;, len(sample))
-
-print(model.summary())
-
-print(&quot;95%置信区间：&quot;)
-
-print(model.conf_int(alpha=0.05))
-
-</code></pre>
-<p>两者的参数编码、样本和协方差修正相同时，系数与稳健标准误应在数值精度内一致。若不一致，应先核对缺失值处理、分类变量基准组和软件版本，而不是随意选择更显著的结果。请在本地运行后再填写真实结果。</p>
-</section><section class='paper'><h2>五、初学者避坑</h2>
-<p><strong>误区一：</strong>“系数为200，所以自变量增加1%，价格增加200%。”错误。必须依据变量的原始计量单位及模型形式解释；本课weight增加1磅，对应价格单位是美元，不能自动转成百分比。</p>
-<p><strong>误区二：</strong>“不显著就证明没有影响。”错误。未拒绝零假设不等于证明系数为零；需要结合区间宽度、统计功效与研究设计。</p>
-<p><strong>误区三：</strong>“稳健标准误解决了所有模型问题。”错误。HC1针对异方差下的协方差估计，不能消除遗漏变量偏误、反向因果或样本选择问题。</p>
-</section><section class='paper'><h2>六、今日练习</h2>
-<p><strong>概念题：</strong> 一项回归显示核心变量的p值为0.03。能否直接写成“核心变量造成因变量变化”？为什么？</p>
-<details>
-<summary>参考答案（点击展开）</summary>
-<p>不能。p值是给定模型和原假设下的统计推断指标，不提供外生性或因果识别。应先报告条件相关及不确定性，再论证识别假设是否成立。</p>
-</details>
-<p><strong>计算与解释题：</strong> 假设某研究（纯练习数字，非本课运行结果）估计重量系数为2.00美元/磅，HC1稳健标准误为0.50。用1.96近似临界值，求95%置信区间，并解释重量增加100磅的拟合价格差异。</p>
-<details>
-<summary>参考答案（点击展开）</summary>
-<p>区间为2.00±1.96×0.50，即\[1.02,2.98\]美元/磅。重量增加100磅的拟合条件价格差异为200美元；若保持其他变量不变并采用线性设定，对应区间近似为\[102,298\]美元。这仍不是已识别的因果效应。</p>
-</details>
-</section><section class='paper'><h2>七、学习进度</h2>
-<p>本课：第2章·第12节｜回归结果的规范解释（全课程第19课 / 共120课）。</p>
-<p>下一课：第2章·第13节｜异方差初步（全课程第20课）。</p></section></article></main></body></html>
+a = pd.read_stata("auto.dta", convert_categoricals=False)
+assert a["make"].is_unique
+a["W"] = a["weight"] / 100
+spec = "price ~ W + mpg + C(foreign)"
+m = smf.ols(spec, a, missing="raise").fit(cov_type="HC1", use_t=True)
+print(m.nobs, m.df_resid, m.rsquared)
+print(m.params, m.bse, m.pvalues)
+print(m.conf_int())
+print(m.t_test("W = 300"))</code></pre>
+<p class="caption">代码可从空白 Python 会话独立运行。工作目录中需有<a href="https://www.stata-press.com/data/r19/auto.dta">auto.dta</a>，环境需有 pandas 和 statsmodels。对照<a href="https://www.stata.com/manuals/rregress.pdf">Stata 回归手册</a>及<a href="https://www.statsmodels.org/stable/generated/statsmodels.regression.linear_model.RegressionResults.get_robustcov_results.html">statsmodels 稳健协方差说明</a>。</p>
+<h3>第一步，统一单位与参照组</h3>
+<p>W = weight / 100。如果同事直接使用 weight，增加一单位代表一磅。把斜率和标准误都乘以 100 才能同表比较。两个数同比例缩放，检验零斜率的 t 值不变。若要检验每百磅 300 美元，按磅计就应检验 3 美元。</p>
+<h3>第二步，核对结果和问题是否对应</h3>
+<p>最后一行检验本模型的车重系数是否等于 300，得到 t = 0.598，双侧 p 约为 0.552。与<a href="02-07.html">第2章第7节</a>的结果不同，这里固定燃油效率，<a href="02-07.html">第2章第7节</a>固定车长。换了比较条件，两处斜率就不必相等。</p>
+<p>排查时先核对样本标识和行数，再核变量单位、常数项与类别参照。系数一致而区间不同，再查协方差估计、自由度和参考分布。这样可以避免第一步就把口径差异误判成软件错误。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 拟合均价差</h2>
+<p>固定产地和燃油效率，选择相差的磅数。用同样倍数乘车重斜率区间两端，核对结果。个别车的实际价差还含残差之差。</p><div class="equation">\begin{equation}\Delta=346.470583x/100\end{equation}</div><p class="caption">取 x 为同条件下重量差。在这个演算中，x = 500 时，拟合均价差约为 1732.35 美元。</p><div class="sweep" data-grid="[0.0,10.0,50,[0.0,34.6470583,69.2941166,103.9411749,138.5882332,173.2352915,207.8823498,242.5294081,277.1764664,311.8235247,346.470583,381.1176413,415.7646996,450.4117579,485.0588162,519.7058745,554.3529328,588.9999911,623.6470494,658.2941077,692.941166,727.5882243,762.2352826,796.8823409,831.5293992,866.1764575,900.8235158,935.4705741,970.1176324,1004.7646907,1039.411749,1074.0588073,1108.7058656,1143.3529239,1177.9999822,1212.6470405,1247.2940988,1281.9411571,1316.5882154,1351.2352737,1385.882332,1420.5293903,1455.1764486,1489.8235069,1524.4705652,1559.1176235,1593.7646818,1628.4117401,1663.0587984,1697.7058567,1732.352915,1766.9999733,1801.6470316,1836.2940899,1870.9411482,1905.5882065,1940.2352648,1974.8823231,2009.5293814,2044.1764397,2078.823498,2113.4705563,2148.1176146,2182.7646729,2217.4117312,2252.0587895,2286.7058478,2321.3529061,2355.9999644,2390.6470227,2425.294081,2459.9411393,2494.5881976,2529.2352559,2563.8823142,2598.5293725,2633.1764308,2667.8234891,2702.4705474,2737.1176057,2771.764664,2806.4117223,2841.0587806,2875.7058389,2910.3528972,2944.9999555,2979.6470138,3014.2940721,3048.9411304,3083.5881887,3118.235247]]">
+<div class="sweephead"><label for="dial">同条件下重量差 <b class="dx">500</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>拟合均价差</span><strong class="dy">1732.4</strong> 美元</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="拟合均价差随同条件下重量差变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="90" value="50" step="1">
+<div class="ticks"><span>0</span><span>拖动或使用方向键</span><span>900</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“同条件下重量差”的一个取值，核对两种软件算出的拟合均价差。</p><h3>Stata</h3><pre><code class="language-stata">local x = 500
+display (346.470583*(`x'))/100</code></pre><h3>Python</h3><pre><code class="language-python">x = 500
+y = 346.470583*x/100
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>两款车同产地、同燃油效率，重的一款多 500 磅。用上文的结果报告拟合均价差和区间，能把它当成两车实际价差的区间吗？</p><details class="solution"><summary>查看答案与推理</summary><p>把估计和两个端点一起放大五倍　500 磅是 5 个单位。用未取整结果得到拟合均价差约 1,732.35 美元，95% 区间约为 956.90 至 2,507.81 美元。这里把两个条件均值相减，个别车型还各有一项未被解释的差异。预测具体两车价差还需计入这两项的不确定性。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p>相关专题　<a href="../v2/modules/M03.html">M03 · 控制变量与FWL残差化</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-02.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/02-12.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/02-12.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="02-11.html">← 对数模型与二次项</a><a href="02-13.html">异方差初步 →</a></nav></section>
+</main></body></html>

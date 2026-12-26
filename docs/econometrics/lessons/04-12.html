@@ -1,58 +1,39 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="course-revision" content="2026-10-27-v2"><meta name="course-status" content="taught"><title>第4章·第12节｜合成控制法</title><link rel="stylesheet" href="../v2/course.css"><script defer src="../v2/course.js"></script><script defer src="../math-typography.js?v=20261104d"></script></head><body><header><a href="../">← 计量经济学120天课程</a><a href="../v2/">36模块新主线</a></header><main><div class="hero"><span class="badge">已授课</span><h1>第4章·第12节｜合成控制法</h1><p class="meta">原全课程第49课 / 120 · 原日期：无可核实日期 · 本次实质修订2026-10-27</p><p>本页现采用M30 合成控制凸权重与安慰剂核心讲义，保留原网址、编号及标题。<a href="../archive/2026-10-27/lessons/04-12.html">阅读修订前原稿</a>。</p></div><section class="paper" id="s1"><div class="concept-primer" data-concept-primer="2026-10-28"><h3>先把概念讲清楚，再读公式</h3><p>本课可分两次学习：先读以下解释和例子；能说清含义后，再读原理与公式，代码可以第三次再做。暂时看不懂公式，不必跳过概念直接复制命令。</p><h4>合成控制</h4><p>从未处理供体中求非负且和为1的权重，使其组合贴近处理单位政策前特征或轨迹。</p><p class="concept-example"><strong>具体例子：</strong>权重(0.2,0.5,0.3)可行；(1.2,−0.2,0)有负权重，不是经典凸组合。简单均值不等于已求最优权重。</p><h4>权重</h4><p>规定每条观测或每个矩条件对目标函数的贡献。抽样权重、倾向得分权重和GMM矩权重用途不同。</p><p class="concept-example"><strong>具体例子：</strong>某些人被抽中机会低，抽样权重可较大；GMM则给矩条件组合加权，并不是给同一类人补代表性。</p><h4>反事实</h4><p>同一个对象在另一种处理状态下本来会出现的结果。现实中通常无法同时观测两个状态。</p><p class="concept-example"><strong>具体例子：</strong>参加培训者工资8000，不代表培训带来8000；还需知道他未培训时本来能挣多少。</p><details><summary>符号查阅（不要求一次学完）</summary><p>n表示样本量，i给观测编号；Σ表示对观测加总，E[·]表示总体期望，竖线“|”表示给定条件。β、θ通常是未知总体参数，b、带帽符号通常是样本估计。撇号′表示矩阵转置，⁻¹表示逆矩阵，√n表示样本量的平方根；→p与→d分别表示概率收敛和依分布收敛，不能当作普通等号。</p></details><p><a href="../v2/concepts.html">打开基础概念讲解册</a>，可查其他术语。<a href="../v2/concepts.html#c56">合成控制</a>　<a href="../v2/concepts.html#c27">权重</a>　<a href="../v2/concepts.html#c11">反事实</a>　</p><p><strong>读下面正文时：</strong>先找“研究什么量”，再找“需要什么前提”，最后看“怎样计算”。公式表达的是前面文字的关系；软件命令不能替代这些前提。</p></div><h2>1 · 核心问题与推导</h2><p>合成控制用非负且和为1的供体权重拟合处理单位政策前特征或轨迹。仅计算供体均值没有求解权重，等权只是特殊可行解。给定特征权重V，最小化政策前拟合误差的二次型，训练窗口与特征选择应先于政策后分析。效应为处理结果减合成结果。空间安慰剂轮流将其他单位视作处理者重估，并比较后期/前期RMSPE比值；任意小样本下不能自动将其看成精确检验。</p></section><section class="paper" id="s2"><h2>2 · 公式与统计前提</h2><div class="formula">\begin{equation}
-\underset w{\min}\ (X_1-X_0w)^\top V(X_1-X_0w),\quad w\ge0,\quad\sum_jw_j=1
-\end{equation}</div><p>前期拟合差、供体受溢出或处理单位不在凸包中削弱识别；少量供体限制p值分辨率。</p></section><section class="paper" id="s3"><h2>3 · 图示与研究含义</h2><div class="diagram"><svg viewBox="0 0 680 100" role="img" aria-label="从识别到推断的学习路径"><title>识别先于估计，推断依赖统计条件</title><g fill="#173e49" font-size="20"><text x="20" y="55">目标量</text><text x="160" y="55">识别假设</text><text x="335" y="55">估计/优化</text><text x="520" y="55">方差与检验</text></g><path d="M95 50H145M255 50H320M445 50H505" stroke="#b98c3b" stroke-width="3"/></svg></div><p>图为概念示意；数值结论以运行代码和明确的数据来源为准。</p></section><section class="paper" id="s4"><h2>4 · 可复现实验：Stata与Python</h2><p>数据性质：固定种子的随机教学模拟，非真实研究数据。两种软件随机流不同，不要求逐行结果相同。Python已运行状态见<a href="../v2/validation.json">核验记录</a>；Stata尚未运行验证。</p><details><summary>Python · 展开代码</summary><p><a download href="../v2/labs/scm.py">下载完整脚本</a></p><button type="button" data-copy>复制代码</button><pre><code># Teaching experiment, synthetic data unless explicitly stated. Seed 20261027.
-import numpy as np
-from scipy.optimize import minimize
-rng=np.random.default_rng(20261027);T0=20;T=35;J=8
-f=rng.normal(size=(T,3)).cumsum(axis=0)
-donors=f@rng.normal(size=(3,J))+rng.normal(scale=.05,size=(T,J))
-truew=np.array([.2,.5,.3,0,0,0,0,0]);treated=donors@truew+rng.normal(scale=.03,size=T)
-treated[T0:]+=2
-def fit(target,pool):
-    A=pool[:T0];b=target[:T0];j=A.shape[1]
-    opt=minimize(lambda w:np.mean((b-A@w)**2),np.ones(j)/j,
-        bounds=[(0,1)]*j,constraints={&#x27;type&#x27;:&#x27;eq&#x27;,&#x27;fun&#x27;:lambda w:w.sum()-1},method=&#x27;SLSQP&#x27;,options={&#x27;ftol&#x27;:1e-12,&#x27;maxiter&#x27;:3000})
-    assert opt.success
-    assert abs(opt.x.sum()-1)&lt;1e-6 and opt.x.min()&gt;-1e-8
-    gap=target-pool@opt.x
-    ratio=np.sqrt(np.mean(gap[T0:]**2))/max(np.sqrt(np.mean(gap[:T0]**2)),1e-10)
-    return opt.x,gap,ratio
-w,gap,ratio=fit(treated,donors)
-placebos=[fit(donors[:,j],np.delete(donors,j,axis=1))[2] for j in range(J)]
-print(&#x27;convex weights&#x27;,w,&#x27;post mean gap&#x27;,gap[T0:].mean(),&#x27;RMSPE ratio&#x27;,ratio)
-print(&#x27;spatial placebo ratios&#x27;,placebos,&#x27;rank fraction&#x27;,(1+sum(p&gt;=ratio for p in placebos))/(J+1))
-print(&#x27;Synthetic factor data; rank fraction is not a universally exact p-value&#x27;)
-</code></pre></details><details><summary>Stata · 展开代码</summary><p><a download href="../v2/labs/scm.do">下载完整脚本</a></p><button type="button" data-copy>复制代码</button><pre><code>version 17.0
-clear all
-set more off
-set seed 20261027
-* Synthetic teaching data. Stata and NumPy RNG streams differ.
-set obs 35
-gen long t=_n
-gen double y0=0
-forvalues j=1/8 {
-    gen double d`j&#x27;=rnormal()
-    replace d`j&#x27;=d`j&#x27;[_n-1]+rnormal() if _n&gt;1
-}
-replace y0=.2*d1+.5*d2+.3*d3+rnormal(0,.03)+2*(t&gt;20)
-* Mata projected gradient solves the actual simplex-constrained pre-period fit.
-mata:
-A=st_data((1::20),tokens(&quot;d1 d2 d3 d4 d5 d6 d7 d8&quot;))
-b=st_data((1::20),&quot;y0&quot;)
-w=J(8,1,1/8)
-step=1/(2*trace(A&#x27;*A))
-for (iter=1;iter&lt;=30000;iter++) {
-    v=w-step*2*A&#x27;*(A*w-b)
-    u=sort(v,-1); css=run_sum(u)
-    rho=1
-    for (j=1;j&lt;=8;j++) if (u[j]-(css[j]-1)/j&gt;0) rho=j
-    theta=(css[rho]-1)/rho
-    w=rowmax((v:-theta,J(8,1,0)))
-}
-st_matrix(&quot;weights&quot;,w&#x27;)
-st_matrix(&quot;pre_rmse&quot;,sqrt(mean((b-A*w):^2)))
-end
-matrix list weights
-matrix list pre_rmse
-* Optimization demo only; Python companion also runs spatial placebo refits.
-</code></pre></details></section><section class="paper" id="s5"><h2>5 · 专属练习与参考答案</h2><p>(0.4,0.6,0)与(1.2,−0.2,0)哪些是经典可行权重？</p><details><summary>展开答案与依据</summary><p>前者可行，后者含负权重，需要其他方法与外推解释，不能称经典凸合成控制。</p></details></section><section class="paper" id="s6"><h2>6 · 学习验收</h2><p>独立解释本模块公式中的随机对象、目标量与关键条件；运行实验，改变一个前提并说明结果为何改变。只阅读或运行命令不等于掌握。</p><label><input type="checkbox" data-module-check="M30"> 已完成 M30 的推导、实验与练习</label></section><section class="paper" id="s7"><h2>7 · 原120课映射与资料</h2><p>原课编号、标题与历史授课日期保留。下列为主题映射，合并模块并不表示每节旧课均已独立重写。</p><a class="maplink" href="../v2/../lessons/04-12.html">原课 04-12</a><a class="maplink" href="../v2/../lessons/05-11.html">原课 05-11</a><a class="maplink" href="../v2/../lessons/07-06.html">原课 07-06</a><p><a href="../v2/review.html">评审回应与修订范围</a> · <a href="../v2/mapping.html">完整120课映射</a> · <a href="../v2/sources.html">原始文献与软件文档</a></p></section></main><script defer src="../study-progress.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第4章·第12节｜合成控制法 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="只有一座城市试行新政策，能否合成一个对照？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="04-12">
+<main><div class="hero lesson-hero"><h1>第4章·第12节｜合成控制法</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>只有一座城市试行新政策，能否合成一个对照？</h2>
+<p>甲市上线跨院理赔直结，其他城市没有同时上线。没有一座城市在规模、参保结构和历史结案速度上都像甲市。可否从几座未实施的城市各取一部分，组成一个政策前走势相近的“合成甲市”？</p><p class="caption">本节用构造情境演算。数字用于展示比较方法。</p><h3>权重由政策前的信息决定</h3><p>传统合成控制用若干未受政策影响的地区组成供体库，给每个地区非负权重，所有权重之和为 1。选择权重时，尽量靠近处理地区的政策前结果轨迹与重要预测特征。这样得到的对照是已有地区的加权平均。</p>
+<p>构造三座城市的平均结案天数。先遮住最后一列，只看前三期。若乙市权重为 w，丙市为 1 − w，第一期要求 8w + 16(1 − w) = 10，解得 w = 0.75。</p>
+<div class="gridbox" tabindex="0" role="region" aria-label="数据表"><table><thead><tr><th>城市</th><th>前三期</th><th>前两期</th><th>前一期</th><th>实施后</th></tr></thead><tbody><tr><td>甲市</td><td>10</td><td>11</td><td>12</td><td>10</td></tr><tr><td>乙市</td><td>8</td><td>10</td><td>11</td><td>12</td></tr><tr><td>丙市</td><td>16</td><td>14</td><td>15</td><td>16</td></tr></tbody></table></div></section>
+<section class="paper" id="s2"><h2>先验算旧时期，再打开实施后那一列</h2>
+<p>沿用 0.75 与 0.25，第二期为 7.5 + 3.5 = 11，第三期为 8.25 + 3.75 = 12，三期都吻合。实施后的合成数值为 0.75 × 12 + 0.25 × 16 = 13，因此观察到的差为 10 − 13 = −3 天。</p>
+<p>真实资料很少能逐期严丝合缝。常见做法是最小化政策前的加权平方差，预留一段历史时期考查预测。若某一重要特征在甲市高于所有供体，非负加权平均无法复制它。要先承认缺乏支持，不能用政策后结果反过来挑权重。</p></section>
+<section class="paper" id="s3"><h2>三天差额还有哪些解释</h2>
+<p>若甲市恰逢医院合并，或邻市患者转到甲市导致供体也受政策影响，原来的加权关系可能失效。政策前拟合好只能说明历史上接近。逐一移除高权重供体，看看结论是否完全依赖某一座城市。</p>
+<p>也可把供体轮流假设为试点，按相同规则重新构造对照，比较实施后的偏离。政策前拟合很差的城市不宜与精确拟合的城市简单并排。本例只有两个供体，用于手算，无法支持精细的显著性判断。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 政策前三期中第一期的拟合误差</h2>
+<p>甲市第一期为 10 天，乙市 8 天，丙市 16 天。另一座供体的权重为 1 减乙市权重。先找到能拟合第一期的组合，再核查其余政策前时期。</p><div class="equation">\begin{equation}e=10-[8x+16(1-x)]\end{equation}</div><p class="caption">取 x 为乙市的权重。在这个演算中，x = 0.75 时，政策前三期中第一期的拟合误差约为 0 天。</p><div class="sweep" data-grid="[0.0,0.05,15,[-6.0,-5.6,-5.2,-4.8,-4.4,-4.0,-3.6,-3.2,-2.8,-2.4,-2.0,-1.6,-1.2,-0.8,-0.4,0.0,0.4,0.8,1.2,1.6,2.0]]">
+<div class="sweephead"><label for="dial">乙市的权重 <b class="dx">0.75</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>政策前三期中第一期的拟合误差</span><strong class="dy">0</strong> 天</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="政策前三期中第一期的拟合误差随乙市的权重变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="20" value="15" step="1">
+<div class="ticks"><span>0</span><span>拖动或使用方向键</span><span>1</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“乙市的权重”的一个取值，核对两种软件算出的政策前三期中第一期的拟合误差。</p><h3>Stata</h3><pre><code class="language-stata">local x = 0.75
+display 10-((8*(`x'))+(16*(1-(`x'))))</code></pre><h3>Python</h3><pre><code class="language-python">x = 0.75
+y = 10-(8*x+16*(1-x))
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>若乙市实施后的用时由 12 天改为 14 天，其余不变，估计差额变为多少？是否应当重选权重？</p><details class="solution"><summary>查看答案与推理</summary><p>政策前信息未变，仍用 0.75 与 0.25。合成结果为 0.75 × 14 + 0.25 × 16 = 14.5，差额为 −4.5 天。乙市变化 2 天使合成值变化 1.5 天，这正是高权重供体值得单独核查的原因。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p>相关专题　<a href="../v2/modules/M30.html">M30 · 合成控制凸权重与安慰剂</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-04.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/04-12.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/04-12.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="04-11.html">← 倾向得分匹配（PSM）</a><a href="04-13.html">中介效应与机制分析 →</a></nav></section>
+</main></body></html>

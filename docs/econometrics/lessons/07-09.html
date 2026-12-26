@@ -1,18 +1,38 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第7章·第9节｜计数模型的过度离散 · DAY 83</title><meta name="description" content="计数模型的过度离散：理论公式、数据、双软件代码和练习答案。"><style>body{margin:0;background:#f6f9fa;color:#243a49;font:16px/1.9 system-ui,"Noto Sans SC",sans-serif}main{max-width:1050px;margin:0 auto;padding:25px}.hero{background:linear-gradient(120deg,#173c50,#226d72);border-radius:16px;padding:33px;color:#fff}.hero h1,.hero p{color:#fff}.hero h1{font-size:clamp(24px,4vw,38px)}.badge{background:#e7f1d5;color:#29484b;border-radius:13px;padding:5px 10px;font-size:12px}.paper{background:#fff;border:1px solid #d9e6e9;border-radius:12px;padding:26px;margin:17px 0}.paper h2{color:#264957;font-size:21px}.equation{padding:15px;background:#f0f6f6;overflow:auto}details{border:1px solid #d0dfe2;border-radius:9px;margin:12px 0;overflow:hidden}summary{cursor:pointer;background:#ebf3f4;padding:12px}pre{overflow:auto;background:#173044;color:#f1f9fc;margin:0;padding:17px;line-height:1.6}pre code{white-space:pre;font:12px/1.7 monospace}a{color:#14717b}@media(max-width:600px){main{padding:12px}.paper,.hero{padding:20px}}</style><meta name="course-status" content="taught"><script defer src="../math-typography.js?v=20261104d"></script></head><body><aside class="archive-note" style="margin:20px auto;padding:18px;max-width:940px;background:#fff8e6;border-left:4px solid #b98c3b"><strong>本课保留原稿，尚未逐课实质重写。</strong><p>历史“已授课”为展示状态，不代表本次审校通过。旧文可能包含评审指出的占位代码或重复练习，请优先学习对应新模块：<a href="../v2/modules/M21.html">M21</a>　</p><a href="../archive/2026-10-27/lessons/07-09.html">未经修改的历史档案</a> · <a href="../v2/review.html">修订范围</a><p><a href="../v2/concepts.html">术语不熟悉？先读基础概念讲解册</a></p></aside><main><p><a href="../index.html">← 返回计量经济学120天课程目录</a></p><div class="hero"><small>DAY 83 / 120 · CHAPTER 7</small><h1>第7章·第9节｜计数模型的过度离散</h1><span class="badge">已授课</span><p>七模块课程正文 · Stata + Python · 约10—15分钟</p></div><article><section class="paper" id="s1"><h2>一、通俗理解</h2><p>本节围绕<strong>计数模型的过度离散</strong>这一核心问题展开。计数变量方差超出均值提示过度离散，但不能仅凭这点直接断言Poisson均值设定错误；负二项模型也有特定假设。</p><p>软件实操必须记录面板索引、估计样本、固定效应和误差相关。模型默认设置的差异可能让结果表看似冲突。理解方法时首先要区分总体参数、样本估计量和软件结果；一个模型能够运行，不代表研究问题已经被正确识别。读回归表前先确认观测单位、变量单位、比较对象与可观察证据。</p><p>直觉上问：这次比较改变了什么，哪些其他条件被控制，以及剩余不确定性来自抽样、设定还是无法观测的反事实？这些问题有助于防止只看显著性星号就作出超出证据范围的解释。</p></section>
-<section class="paper" id="s2"><h2>二、核心理论与公式</h2><p>计数变量方差超出均值提示过度离散，但不能仅凭这点直接断言Poisson均值设定错误；负二项模型也有特定假设。 本课可用以下数学表达式把估计对象和条件写清：</p><div class="equation">\begin{equation}
-\operatorname{Var}(Y_i\mid X_i)&gt;E(Y_i\mid X_i)
-\end{equation}</div><p>式中概率、期望、变换或估计系数的含义取决于具体变量与目标人群。模型是否可识别、估计器是否一致以及标准误是否正确，分别需要对应的秩条件、分布或误差结构假设。不能以更换HC1或增加样本量自动替代这些前提。</p><p>软件实操必须记录面板索引、估计样本、固定效应和误差相关。模型默认设置的差异可能让结果表看似冲突。如果研究问题对应预测，需报告样本外表现；如果对应因果干预，必须另外定义潜在结果与处理分配机制。统计量的显著性不能推导出不存在遗漏变量、选择偏误或错误测量。</p></section>
-<section class="paper" id="s3"><h2>三、实证案例与数据</h2><p>本课使用<strong>相同公式构造的非负整数教学计数数据</strong>。两套代码包含全部确定性构造公式，不把模拟数据说成真实经济样本。核心变量为：200个观测，x为连续预测因子，y按确定性指数函数取整生成。</p><p>构造整数结果只用于Poisson估计器演示，不能当作真实事件计数或随机泊松样本。从原始数据到估计样本，应先检查缺失编码、变量量纲、重复观测和筛选标准；如果按主体或年份分组，还应检查键是否唯一。代码产生的结果只有在实际运行后才能引用。本次不报告没有经过计算核验的估计值、置信区间和检验p值。</p></section>
-<section class="paper" id="s4"><h2>四、Stata与Python实现</h2><p>下列示例使用相同数据源或确定性数据生成过程，显示本节可复核的准备、估计或诊断步骤。对于尚未实现的方法专属估计与方差合并，正文会明确保留其限制。</p><h3>Stata</h3><details><summary>展开 Stata 完整代码</summary><pre><code class="language-stata">clear
-set obs 200
-gen double x=_n/100
-gen int y=max(0,floor(exp(.2+.6*x)+abs(sin(_n*1.3))*2))
-poisson y x, vce(robust)</code></pre></details><h3>Python</h3><details><summary>展开 Python 完整代码</summary><pre><code class="language-python">import numpy as np,pandas as pd,statsmodels.api as sm
-i=np.arange(1,201);x=i/100
-y=np.maximum(0,np.floor(np.exp(.2+.6*x)+np.abs(np.sin(i*1.3))*2))
-df=pd.DataFrame({&quot;y&quot;:y,&quot;x&quot;:x})
-r=sm.GLM(df.y,sm.add_constant(df.x),family=sm.families.Poisson()).fit(cov_type=&quot;HC1&quot;)
-print(df.y.mean(),df.y.var());print(r.summary())</code></pre></details><p>Poisson稳健均值模型与完整泊松分布假设需区分；负二项模型的方差设定不同，此代码不宣称已经完成负二项估计。核对两端结果时要检查观察数、类别编码、误差修正和默认自由度，而不是为了更小的p值任意选取软件。</p></section>
-<section class="paper" id="s5"><h2>五、初学者避坑</h2><p><strong>误区一：</strong>忽视模型与数据类型是否匹配。计数变量方差超出均值提示过度离散，但不能仅凭这点直接断言Poisson均值设定错误；负二项模型也有特定假设。这会改变参数的经济意义或有效比较集合。</p><p><strong>误区二：</strong>把统计显著性误解为识别假设已经成立。软件实操必须记录面板索引、估计样本、固定效应和误差相关。模型默认设置的差异可能让结果表看似冲突。基于观察数据的OLS、FE与其他模型仍需额外论证条件。</p><p><strong>误区三：</strong>没有说明软件与样本的差别。Poisson稳健均值模型与完整泊松分布假设需区分；负二项模型的方差设定不同，此代码不宣称已经完成负二项估计。发表或提交分析前必须保留代码版本、数据来源、筛选数量、标准误结构和不利结果。</p></section>
-<section class="paper" id="s6"><h2>六、今日练习</h2><p><strong>概念题：</strong>以《计数模型的过度离散》为研究主题，指出其核心统计对象、一个必要的模型或识别条件，以及为何仅有显著p值不能证明该条件成立。</p><details><summary>概念题参考答案</summary><p>计数变量方差超出均值提示过度离散，但不能仅凭这点直接断言Poisson均值设定错误；负二项模型也有特定假设。 其中关键条件必须结合采样、测量或处理分配机制另行论证，不能由一个系数检验自动保证。</p></details><p><strong>计算或实操解释题：</strong>计数模型系数0.4，对应条件均值比是多少？</p><details><summary>计算或实操题参考答案</summary><p>exp(0.4)≈1.49，即均值乘以约1.49。</p></details></section>
-<section class="paper" id="s7"><h2>七、学习进度</h2><p><strong>第7章·第9节｜计数模型的过度离散（全课程第83课 / 共120课）</strong>，课程网站状态：<strong>已授课</strong>。本课正文、公式、Stata与Python示例及练习答案已在GitHub归档。</p><p>下一课：<a href="07-10.html">第7章·第10节｜分位数回归实操</a>（全课程第84课）。具体软件结果以实际运行核验为准，不补造未经执行的估计数值。</p></section></article></main></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第7章·第9节｜计数模型的过度离散 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="理赔次数的方差大于均值，就要改用负二项吗？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="07-09">
+<main><div class="hero lesson-hero"><h1>第7章·第9节｜计数模型的过度离散</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>理赔次数的方差大于均值，就要改用负二项吗？</h2>
+<p>四张保单都在观察名单中，记录到的理赔次数为 0、1、1、6。平均为 2，按样本方差算法得到 22/3，约 7.33。看到方差比均值大，先问每张保单究竟观察了多久、面对哪种风险。</p><p class="caption">本节用构造情境演算。数字用于展示比较方法。</p><h3>分母不同，次数就不能直接比</h3><p>假设四张保单的暴露期分别为 0.25、0.5、0.25、1 年，合计两保单年。8 次理赔对应年化频率 4 次每保单年。如果把每张都当成观察整年，频率就会被低估一半。用暴露期的对数作偏置项，等于把它的系数固定为 1。</p>
+<p class="identity">E(Y | X,T) = T × exp(Xβ)</p>
+<p>这里 T 必须为正。把暴露期翻倍会使模型预测次数翻倍，年化频率保持不变。若保险保障在首次赔付后终止，这种比例关系可能不再适合业务规则。</p></section>
+<section class="paper" id="s2"><h2>为什么总体上分散，组内却可能符合泊松</h2>
+<p>设两类同等规模保单都观察一年，组内理赔次数各服从泊松分布，均值分别为 1 和 5。总体均值为 3。全方差等于组内方差的平均 3，加上两个条件均值的方差 4，合计 7。即使组内方差都等于各自的均值，混在一起也会出现过度离散。</p></section>
+<section class="paper" id="s3"><h2>选择模型前，先写清需要什么</h2>
+<p>若只关心条件均值，泊松拟极大似然可在均值模型正确、抽样与矩条件适当时配合稳健推断。若还要为高赔付频数设置准备，分布的尾部表现便很重要。常见 NB2 负二项模型写作 Var(Y|X) = μ + αμ²，允许均值越大，额外方差增长越快。</p>
+<p>可在相近预测均值的组内对比实际零值比例、大额次数比例和预测分布，再用留出期验证。大量零也可能来自暴露期短，先检查口径，再研究是否确有从不发生理赔的一类保单。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 负二项条件方差</h2>
+<p>在 NB2 模型中固定额外离散参数为 0.5。均值加倍时，方差中的二次项会变成四倍。</p><div class="equation">\begin{equation}V=x+0.5x^2\end{equation}</div><p class="caption">取 x 为预测理赔次数的均值。在这个演算中，x = 4 时，负二项条件方差约为 12 次²。</p><div class="sweep" data-grid="[0.0,0.1,40,[0.0,0.105,0.22,0.345,0.48,0.625,0.78,0.945,1.12,1.305,1.5,1.705,1.92,2.145,2.38,2.625,2.88,3.145,3.42,3.705,4.0,4.305,4.62,4.945,5.28,5.625,5.98,6.345,6.72,7.105,7.5,7.905,8.32,8.745,9.18,9.625,10.08,10.545,11.02,11.505,12.0,12.505,13.02,13.545,14.08,14.625,15.18,15.745,16.32,16.905,17.5,18.105,18.72,19.345,19.98,20.625,21.28,21.945,22.62,23.305,24.0,24.705,25.42,26.145,26.88,27.625,28.38,29.145,29.92,30.705,31.5,32.305,33.12,33.945,34.78,35.625,36.48,37.345,38.22,39.105,40.0,40.905,41.82,42.745,43.68,44.625,45.58,46.545,47.52,48.505,49.5,50.505,51.52,52.545,53.58,54.625,55.68,56.745,57.82,58.905,60.0]]">
+<div class="sweephead"><label for="dial">预测理赔次数的均值 <b class="dx">4</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>负二项条件方差</span><strong class="dy">12</strong> 次²</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="负二项条件方差随预测理赔次数的均值变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="100" value="40" step="1">
+<div class="ticks"><span>0</span><span>拖动或使用方向键</span><span>10</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“预测理赔次数的均值”的一个取值，核对两种软件算出的负二项条件方差。</p><h3>Stata</h3><pre><code class="language-stata">local x = 4
+display (`x')+(0.5*((`x')^2))</code></pre><h3>Python</h3><pre><code class="language-python">x = 4
+y = x+0.5*x**2
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>若某组 μ = 4，NB2 的 α = 0.5，条件方差是多少？α 接近零时怎样变化？</p><details class="solution"><summary>查看答案与推理</summary><p>4 + 0.5 × 16 = 12。α 趋近零时条件方差趋近 4。这个关系针对给定协变量和暴露期后的分布，不能用混合样本方差直接反推组内参数。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p>相关专题　<a href="../v2/modules/M21.html">M21 · Poisson QMLE与计数模型</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-07.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/07-09.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/07-09.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="07-08.html">← 离散选择模型的边际效应</a><a href="07-10.html">分位数回归实操 →</a></nav></section>
+</main></body></html>

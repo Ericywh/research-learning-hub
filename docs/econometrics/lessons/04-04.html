@@ -1,46 +1,39 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="course-revision" content="2026-10-27-v2"><meta name="course-status" content="taught"><title>第4章·第4节｜两阶段最小二乘法（2SLS）</title><link rel="stylesheet" href="../v2/course.css"><script defer src="../v2/course.js"></script><script defer src="../math-typography.js?v=20261104d"></script></head><body><header><a href="../">← 计量经济学120天课程</a><a href="../v2/">36模块新主线</a></header><main><div class="hero"><span class="badge">已授课</span><h1>第4章·第4节｜两阶段最小二乘法（2SLS）</h1><p class="meta">原全课程第41课 / 120 · 原日期：无可核实日期 · 本次实质修订2026-10-27</p><p>本页现采用M16 从矩条件到两步最优GMM核心讲义，保留原网址、编号及标题。<a href="../archive/2026-10-27/lessons/04-04.html">阅读修订前原稿</a>。</p></div><section class="paper" id="s1"><div class="concept-primer" data-concept-primer="2026-10-28"><h3>先把概念讲清楚，再读公式</h3><p>本课可分两次学习：先读以下解释和例子；能说清含义后，再读原理与公式，代码可以第三次再做。暂时看不懂公式，不必跳过概念直接复制命令。</p><h4>过度识别与GMM</h4><p>参数未知数少于有效矩条件数时，样本矩通常无法全为零。GMM用加权距离决定如何折中。</p><p class="concept-example"><strong>具体例子：</strong>含截距、一个内生变量和两个排除工具，共有3个矩与2个参数；J检验常规自由度1，但不拒绝不证明工具有效。</p><h4>矩条件</h4><p>把理论限制写成某个随机函数的总体期望等于零。这里“矩”是期望类量，不是矩阵的简称。</p><p class="concept-example"><strong>具体例子：</strong>E[z(y−α−βx)]=0表示工具与结构误差正交；样本里用平均zᵢeᵢ近似这个总体期望。</p><h4>权重</h4><p>规定每条观测或每个矩条件对目标函数的贡献。抽样权重、倾向得分权重和GMM矩权重用途不同。</p><p class="concept-example"><strong>具体例子：</strong>某些人被抽中机会低，抽样权重可较大；GMM则给矩条件组合加权，并不是给同一类人补代表性。</p><details><summary>符号查阅（不要求一次学完）</summary><p>n表示样本量，i给观测编号；Σ表示对观测加总，E[·]表示总体期望，竖线“|”表示给定条件。β、θ通常是未知总体参数，b、带帽符号通常是样本估计。撇号′表示矩阵转置，⁻¹表示逆矩阵，√n表示样本量的平方根；→p与→d分别表示概率收敛和依分布收敛，不能当作普通等号。</p></details><p><a href="../v2/concepts.html">打开基础概念讲解册</a>，可查其他术语。<a href="../v2/concepts.html#c42">过度识别与GMM</a>　<a href="../v2/concepts.html#c22">矩条件</a>　<a href="../v2/concepts.html#c27">权重</a>　</p><p><strong>读下面正文时：</strong>先找“研究什么量”，再找“需要什么前提”，最后看“怎样计算”。公式表达的是前面文字的关系；软件命令不能替代这些前提。</p></div><h2>1 · 核心问题与推导</h2><p>L个矩条件与K个参数中，L≥K只是数量要求，不能替代识别；总体目标需在真值唯一最小，矩导数须满足相应秩条件。过度识别时样本矩通常不能全为零，GMM最小化ḡ′Wḡ。第一步以正定权重得到一致初值，再以残差构造Ŝ并取W=Ŝ⁻¹。在线性IV中，W=(Z′Z/n)⁻¹产生2SLS，异方差下它一般不是最有效权重。最优性指有效矩条件及正则估计类中的渐近效率，不能保证每个有限样本标准误更小。</p></section><section class="paper" id="s2"><h2>2 · 公式与统计前提</h2><div class="formula">\begin{equation}
-\widehat\theta=\underset{\theta}{\arg\min}\,\bar g(\theta)^\top W\bar g(\theta),\qquad J=n\bar g^\top\widehat S^{-1}\bar g\xrightarrow{d}\chi^2_{L-K}
-\end{equation}</div><p>J不拒绝不能证明工具有效；弱识别、工具过多和奇异Ŝ会损坏近似。含截距必须把常数矩计入。</p></section><section class="paper" id="s3"><h2>3 · 图示与研究含义</h2><div class="diagram"><svg viewBox="0 0 680 100" role="img" aria-label="从识别到推断的学习路径"><title>识别先于估计，推断依赖统计条件</title><g fill="#173e49" font-size="20"><text x="20" y="55">目标量</text><text x="160" y="55">识别假设</text><text x="335" y="55">估计/优化</text><text x="520" y="55">方差与检验</text></g><path d="M95 50H145M255 50H320M445 50H505" stroke="#b98c3b" stroke-width="3"/></svg></div><p>图为概念示意；数值结论以运行代码和明确的数据来源为准。</p></section><section class="paper" id="s4"><h2>4 · 可复现实验：Stata与Python</h2><p>数据性质：固定种子的随机教学模拟，非真实研究数据。两种软件随机流不同，不要求逐行结果相同。Python已运行状态见<a href="../v2/validation.json">核验记录</a>；Stata尚未运行验证。</p><details><summary>Python · 展开代码</summary><p><a download href="../v2/labs/ivgmm.py">下载完整脚本</a></p><button type="button" data-copy>复制代码</button><pre><code># Teaching experiment, synthetic data unless explicitly stated. Seed 20261027.
-import numpy as np
-from scipy.stats import chi2
-rng=np.random.default_rng(20261027);n=3000
-z1,z2,c=rng.normal(size=(3,n))
-x=.5+.6*z1+.4*z2+.7*c+rng.normal(scale=.5,size=n)
-u=(.7*c+rng.normal(scale=.5,size=n))*(1+.5*abs(z1))
-y=1+1.5*x+u
-X=np.column_stack([np.ones(n),x]);Z=np.column_stack([np.ones(n),z1,z2])
-D=Z.T@X/n;q=Z.T@y/n
-def estimate(W):return np.linalg.solve(D.T@W@D,D.T@W@q)
-W1=np.linalg.inv(Z.T@Z/n);b1=estimate(W1)
-mom1=Z*(y-X@b1)[:,None];S1=mom1.T@mom1/n
-W2=np.linalg.inv(S1);b2=estimate(W2)
-mom2=Z*(y-X@b2)[:,None];S2=mom2.T@mom2/n
-A=np.linalg.inv(D.T@W2@D)
-V=A@D.T@W2@S2@W2@D@A/n
-g=mom2.mean(axis=0);J=n*g@W2@g
-print(&#x27;2SLS&#x27;,b1,&#x27;two-step GMM&#x27;,b2,&#x27;robust SE&#x27;,np.sqrt(np.diag(V)))
-print(&#x27;J&#x27;,J,&#x27;df&#x27;,Z.shape[1]-X.shape[1],&#x27;p&#x27;,chi2.sf(J,1))
-assert Z.shape[1]-X.shape[1]==1
-# Independent projection formula confirms the 2SLS point estimate.
-Xp=Z@np.linalg.lstsq(Z,X,rcond=None)[0]
-check=np.linalg.solve(Xp.T@X,Xp.T@y)
-assert np.allclose(check,b1)
-</code></pre></details><details><summary>Stata · 展开代码</summary><p><a download href="../v2/labs/ivgmm.do">下载完整脚本</a></p><button type="button" data-copy>复制代码</button><pre><code>version 17.0
-clear all
-set more off
-set seed 20261027
-* Synthetic teaching data. Stata and NumPy RNG streams differ.
-set obs 3000
-gen double z1=rnormal()
-gen double z2=rnormal()
-gen double c=rnormal()
-gen double x=.5+.6*z1+.4*z2+.7*c+rnormal(0,.5)
-gen double u=(.7*c+rnormal(0,.5))*(1+.5*abs(z1))
-gen double y=1+1.5*x+u
-ivregress 2sls y (x=z1 z2), vce(robust)
-estat firststage
-estat endogenous
-ivregress gmm y (x=z1 z2), wmatrix(robust) vce(robust)
-estat overid
-* J nonrejection is not proof of validity; constant included: L=3 K=2.
-</code></pre></details></section><section class="paper" id="s5"><h2>5 · 专属练习与参考答案</h2><p>含截距、1个内生变量和2个排除工具，L、K、J自由度各是多少？</p><details><summary>展开答案与依据</summary><p>完整工具为常数、z₁、z₂，L=3；结构参数为截距和斜率，K=2；J自由度1。</p></details></section><section class="paper" id="s6"><h2>6 · 学习验收</h2><p>独立解释本模块公式中的随机对象、目标量与关键条件；运行实验，改变一个前提并说明结果为何改变。只阅读或运行命令不等于掌握。</p><label><input type="checkbox" data-module-check="M16"> 已完成 M16 的推导、实验与练习</label></section><section class="paper" id="s7"><h2>7 · 原120课映射与资料</h2><p>原课编号、标题与历史授课日期保留。下列为主题映射，合并模块并不表示每节旧课均已独立重写。</p><a class="maplink" href="../v2/../lessons/04-04.html">原课 04-04</a><p><a href="../v2/review.html">评审回应与修订范围</a> · <a href="../v2/mapping.html">完整120课映射</a> · <a href="../v2/sources.html">原始文献与软件文档</a></p></section></main><script defer src="../study-progress.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第4章·第4节｜两阶段最小二乘法（2SLS） · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="把听课率预测一遍，再回归就业，就完成了两阶段估计吗？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="04-04">
+<main><div class="hero lesson-hero"><h1>第4章·第4节｜两阶段最小二乘法（2SLS）</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>把听课率预测一遍，再回归就业，就完成了两阶段估计吗？</h2>
+<p>还是那场培训抽签。研究助理先预测每个人的到课概率，再用预测值解释就业。软件给出的斜率是 0.20，与前一节的比值一致。能不能直接把第二次普通回归的整行输出贴进论文？先看两次回归各保留了什么。</p><p class="caption">本节用构造情境演算。数字用于展示比较方法。</p><h3>第一阶段保留工具能够解释的部分</h3><p>两阶段最小二乘法常缩写为 2SLS。先从只有常数和中签指标 Z 的例子开始。D 为实际听课，Y 为就业。将 D 对 Z 做线性回归。二元解释变量只产生两个预测值，未中签者得到 0.20，中签者得到 0.80。</p>
+<p class="identity">D̂ = 0.20 + 0.60Z</p>
+<p>同一组中到课和没到课的人被赋予同一个预测值。这一步主动放下了中签状态无法解释的个人选择。D̂ 保留了组间由中签推动的那部分变化。若工具无效，做这一步本身也不会让预测值自动外生。</p></section>
+<section class="paper" id="s2"><h2>第二阶段只用这一段横向变化</h2>
+<p>把 Y 对 D̂ 和截距回归。两组横坐标为 0.20 和 0.80，纵坐标均值为 0.50 和 0.62。两点决定一条线，斜率为 (0.62 − 0.50)/(0.80 − 0.20) = 0.20，截距为 0.50 − 0.20 × 0.20 = 0.46。</p>
+<p>若还要调整抽签分层或入学前技能，两阶段都要使用相同的外生控制和同一批记录。第一阶段同时放入工具与这些控制，第二阶段放入预测的听课值与相同控制。多工具时，预测值会综合各项工具贡献的变化。若有多个内生变量，还要有足够多相互独立的预测方向。</p></section>
+<section class="paper" id="s3"><h2>点估计相同，误差已经换了</h2>
+<p>以中签、缺席但就业的一人为例，第二阶段普通拟合的残差是 1 − 0.46 − 0.20 × 0.80 = 0.38。目标方程需要用实际 D 计算结构残差，结果为 1 − 0.46 − 0.20 × 0 = 0.54。</p>
+<p>一般地，两种残差相差估计斜率乘以实际处理与预测处理之差。普通第二阶段的方差公式用错了误差来源。正式推断应使用专门的工具变量估计程序，并按分配设计和误差相关性选择协方差估计。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 第二阶段拟合斜率</h2>
+<p>未中签组的预测到课率固定为 0.20，两组就业率为 0.50 和 0.62。调节中签组的横坐标，观察连接两个组均值的直线如何旋转。读数 0.20 表示 20 个百分点。</p><div class="equation">\begin{equation}b=\frac{0.62-0.50}{x-0.20}\end{equation}</div><p class="caption">取 x 为中签组的预测到课率。在这个演算中，x = 0.8 时，第二阶段拟合斜率约为 0.2 概率单位。</p><div class="sweep" data-grid="[0.4,0.01,40,[0.6,0.5714285714,0.5454545455,0.5217391304,0.5,0.48,0.4615384615,0.4444444444,0.4285714286,0.4137931034,0.4,0.3870967742,0.375,0.3636363636,0.3529411765,0.3428571429,0.3333333333,0.3243243243,0.3157894737,0.3076923077,0.3,0.2926829268,0.2857142857,0.2790697674,0.2727272727,0.2666666667,0.2608695652,0.2553191489,0.25,0.2448979592,0.24,0.2352941176,0.2307692308,0.2264150943,0.2222222222,0.2181818182,0.2142857143,0.2105263158,0.2068965517,0.2033898305,0.2,0.1967213115,0.1935483871,0.1904761905,0.1875,0.1846153846,0.1818181818,0.1791044776,0.1764705882,0.1739130435,0.1714285714,0.1690140845,0.1666666667,0.1643835616,0.1621621622,0.16,0.1578947368,0.1558441558,0.1538461538,0.1518987342,0.15]]">
+<div class="sweephead"><label for="dial">中签组的预测到课率 <b class="dx">0.8</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>第二阶段拟合斜率</span><strong class="dy">0.2</strong> 概率单位</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="第二阶段拟合斜率随中签组的预测到课率变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="60" value="40" step="1">
+<div class="ticks"><span>0.4</span><span>拖动或使用方向键</span><span>1</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“中签组的预测到课率”的一个取值，核对两种软件算出的第二阶段拟合斜率。</p><h3>Stata</h3><pre><code class="language-stata">local x = 0.8
+display 0.12/((`x')-0.2)</code></pre><h3>Python</h3><pre><code class="language-python">x = 0.8
+y = 0.12/(x-0.2)
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>若两组的到课率都是 50%，但就业率分别是 45% 和 55%，能否在第二阶段对预测到课率做回归得到处理效应？</p><details class="solution"><summary>查看答案与推理</summary><p>不能。第一阶段预测值全为 0.50，与截距列精确共线。第二阶段没有独立的横向变化，Wald 分母也为零。就业差仍可以作为分配组的观察差额报告，但不能用这份样本中的工具变动估出每单位听课的效果。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p>相关专题　<a href="../v2/modules/M16.html">M16 · 从矩条件到两步最优GMM</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-04.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/04-04.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/04-04.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="04-03.html">← 工具变量法（IV）</a><a href="04-05.html">工具变量有效性与弱工具变量 →</a></nav></section>
+</main></body></html>

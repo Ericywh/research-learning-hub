@@ -1,42 +1,53 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="course-revision" content="2026-10-27-v2"><meta name="course-status" content="taught"><title>第2章·第4节｜多元线性回归与控制变量</title><link rel="stylesheet" href="../v2/course.css"><script defer src="../v2/course.js"></script><script defer src="../math-typography.js?v=20261104d"></script></head><body><header><a href="../">← 计量经济学120天课程</a><a href="../v2/">36模块新主线</a></header><main><div class="hero"><span class="badge">已授课</span><h1>第2章·第4节｜多元线性回归与控制变量</h1><p class="meta">原全课程第11课 / 120 · 原日期：2026-10-17 · 本次实质修订2026-10-27</p><p>本页现采用M03 控制变量与FWL残差化核心讲义，保留原网址、编号及标题。<a href="../archive/2026-10-27/lessons/02-04.html">阅读修订前原稿</a>。</p></div><section class="paper" id="s1"><div class="concept-primer" data-concept-primer="2026-10-28"><h3>先把概念讲清楚，再读公式</h3><p>本课可分两次学习：先读以下解释和例子；能说清含义后，再读原理与公式，代码可以第三次再做。暂时看不懂公式，不必跳过概念直接复制命令。</p><h4>控制变量</h4><p>回归中同时纳入的其他变量，用于指定比较条件；是否应控制要由研究目标与因果关系决定。</p><p class="concept-example"><strong>具体例子：</strong>比较同经验者的教育工资差，经验是控制变量；但控制培训后取得的证书可能截断培训作用渠道。</p><h4>混杂</h4><p>一个处理前因素同时影响处理选择与结果，使处理组和对照组本来就不同。</p><p class="concept-example"><strong>具体例子：</strong>能力同时影响教育和工资，会使教育—工资关联混入能力差异。仅“相关”不是认定混杂的充分因果依据。</p><h4>投影与正交</h4><p>投影是在可用变量张成的空间内寻找最靠近y的拟合；正交意味着向量内积为零。</p><p class="concept-example"><strong>具体例子：</strong>把点向直线作垂线，垂足是投影。回归几何发生在样本向量空间，不是简单的两个变量散点图。</p><details><summary>符号查阅（不要求一次学完）</summary><p>n表示样本量，i给观测编号；Σ表示对观测加总，E[·]表示总体期望，竖线“|”表示给定条件。β、θ通常是未知总体参数，b、带帽符号通常是样本估计。撇号′表示矩阵转置，⁻¹表示逆矩阵，√n表示样本量的平方根；→p与→d分别表示概率收敛和依分布收敛，不能当作普通等号。</p></details><p><a href="../v2/concepts.html">打开基础概念讲解册</a>，可查其他术语。<a href="../v2/concepts.html#c13">控制变量</a>　<a href="../v2/concepts.html#c12">混杂</a>　<a href="../v2/concepts.html#c30">投影与正交</a>　</p><p><strong>读下面正文时：</strong>先找“研究什么量”，再找“需要什么前提”，最后看“怎样计算”。公式表达的是前面文字的关系；软件命令不能替代这些前提。</p></div><h2>1 · 核心问题与推导</h2><p>FWL定理把“保持控制变量不变”转成可核验的残差化操作。将x对控制矩阵Z回归得到rₓ，将y对同一Z回归得到rᵧ，rᵧ对rₓ的无截距回归系数等于完整模型中的x系数。两步必须使用相同样本和控制空间。系数相同不意味着直接读取残差回归的默认标准误也相同，完整模型的自由度和协方差应保留。FWL是代数定理，不保证控制集合有因果合理性；中介和碰撞点可能改变目标或制造偏差。</p></section><section class="paper" id="s2"><h2>2 · 公式与统计前提</h2><div class="formula">\begin{equation}
-\widehat b_x=(x^\top M_Zx)^{-1}x^\top M_Zy,\qquad M_Z=I-Z(Z^\top Z)^{-1}Z^\top
-\end{equation}</div><p>删失或缺失造成两步样本不同会破坏核验。控制变量清单不能替代识别设计。</p></section><section class="paper" id="s3"><h2>3 · 图示与研究含义</h2><div class="diagram"><svg viewBox="0 0 680 220" role="img" aria-label="投影与残差正交的示意图"><title>拟合值是投影，残差垂直于列空间</title><path d="M60 180H610M60 180L370 40M370 40V180" stroke="#176f70" stroke-width="3" fill="none"/><path d="M350 180V160H370" stroke="#b98c3b" fill="none"/><g fill="#173e49" font-size="19"><text x="380" y="45">y</text><text x="250" y="205">拟合值 Pₓy</text><text x="388" y="118">残差 Mₓy</text><text x="470" y="174">X的列空间</text></g></svg></div><p>图为概念示意；数值结论以运行代码和明确的数据来源为准。</p></section><section class="paper" id="s4"><h2>4 · 可复现实验：Stata与Python</h2><p>数据性质：固定种子的随机教学模拟，非真实研究数据。两种软件随机流不同，不要求逐行结果相同。Python已运行状态见<a href="../v2/validation.json">核验记录</a>；Stata尚未运行验证。</p><details><summary>Python · 展开代码</summary><p><a download href="../v2/labs/foundation.py">下载完整脚本</a></p><button type="button" data-copy>复制代码</button><pre><code># Teaching experiment, synthetic data unless explicitly stated. Seed 20261027.
-import numpy as np
-import statsmodels.api as sm
-rng=np.random.default_rng(20261027)
-n=800
-z=rng.normal(size=n); x=.6*z+rng.normal(size=n)
-y=1+2*x+.8*z+rng.normal(size=n)
-X=np.column_stack([np.ones(n),x,z])
-b=np.linalg.lstsq(X,y,rcond=None)[0]
-Z=np.column_stack([np.ones(n),z])
-rx=x-Z@np.linalg.lstsq(Z,x,rcond=None)[0]
-ry=y-Z@np.linalg.lstsq(Z,y,rcond=None)[0]
-fwl=rx@ry/(rx@rx)
-P=X@np.linalg.solve(X.T@X,X.T)
-assert abs(fwl-b[1])&lt;1e-10
-assert np.max(np.abs(P@P-P))&lt;1e-10
-assert np.max(np.abs(X.T@(y-X@b)))&lt;1e-8
-fit=sm.OLS(y,X).fit(cov_type=&#x27;HC1&#x27;)
-print(&#x27;OLS&#x27;,b,&#x27;FWL&#x27;,fwl,&#x27;HC1 SE&#x27;,fit.bse)
-print(&#x27;Joint Wald&#x27;,fit.wald_test(np.array([[0,1,0],[0,0,1]]),scalar=True))
-</code></pre></details><details><summary>Stata · 展开代码</summary><p><a download href="../v2/labs/foundation.do">下载完整脚本</a></p><button type="button" data-copy>复制代码</button><pre><code>version 17.0
-clear all
-set more off
-set seed 20261027
-* Synthetic teaching data. Stata and NumPy RNG streams differ.
-set obs 800
-gen double z=rnormal()
-gen double x=.6*z+rnormal()
-gen double y=1+2*x+.8*z+rnormal()
-regress y x z, vce(robust)
-scalar full_b=_b[x]
-test x z
-regress x z
-predict double rx, residuals
-regress y z
-predict double ry, residuals
-regress ry rx, noconstant
-assert abs(_b[rx]-full_b)&lt;1e-8
-* Coefficient identity only: final default SE is not full-model HC1.
-</code></pre></details></section><section class="paper" id="s5"><h2>5 · 专属练习与参考答案</h2><p>只残差化y而保留原x，一般还能得到相同斜率吗？</p><details><summary>展开答案与依据</summary><p>一般不能。需同时对x残差化；x与Z列空间正交等特殊情形例外。</p></details></section><section class="paper" id="s6"><h2>6 · 学习验收</h2><p>独立解释本模块公式中的随机对象、目标量与关键条件；运行实验，改变一个前提并说明结果为何改变。只阅读或运行命令不等于掌握。</p><label><input type="checkbox" data-module-check="M03"> 已完成 M03 的推导、实验与练习</label></section><section class="paper" id="s7"><h2>7 · 原120课映射与资料</h2><p>原课编号、标题与历史授课日期保留。下列为主题映射，合并模块并不表示每节旧课均已独立重写。</p><a class="maplink" href="../v2/../lessons/02-04.html">原课 02-04</a><a class="maplink" href="../v2/../lessons/02-05.html">原课 02-05</a><a class="maplink" href="../v2/../lessons/02-12.html">原课 02-12</a><p><a href="../v2/review.html">评审回应与修订范围</a> · <a href="../v2/mapping.html">完整120课映射</a> · <a href="../v2/sources.html">原始文献与软件文档</a></p></section></main><script defer src="../study-progress.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第2章·第4节｜多元线性回归与控制变量 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="同样的车，车重系数为何从 204 变成 332？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="02-04">
+<main><div class="hero lesson-hero"><h1>第2章·第4节｜多元线性回归与控制变量</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>同样的车，车重系数为何从 204 变成 332？</h2>
+<p>把 74 款车的产地遮住，拟合出的斜率为 204.41。揭开产地，允许进口车和美国车各有一个起点，却要求斜率相同，得到 332.07。两次都用了全部车型。到底是哪一部分比较发生了变化？</p><p class="caption">实作准备　将 <a href="https://www.stata-press.com/data/r19/auto.dta">auto.dta</a> 保存到工作目录。先保存手头数据，在新会话中运行本节代码。</p><details class="setup"><summary>运行汽车示例前，先运行这四行 Stata 命令</summary><pre class="worked"><code class="language-stata">use "auto.dta", clear
+isid make
+assert !missing(price,weight,length,foreign,mpg)
+generate double W = weight/100</code></pre></details></section>
+<section class="paper" id="s2"><h2>从数据到模型</h2>
+<pre class="worked"><code class="language-stata">regress price W i.foreign, vce(robust)
+regress price W i.foreign length, vce(robust)</code></pre>
+<p class="caption">这两行分别估计第一章的模型 B、C。运行前先执行<a href="02-02.html">第2章第2节</a>前四行。i.foreign 让 Stata 按产地分组。</p>
+<img class="e-plot" src="../applied/fig-02-03.png" alt="图 3　虚线只用车重。两条实线是模型 B 对两种产地的拟合，斜率相同，按各自车重范围绘制。数据来自 auto.dta。" loading="lazy">
+<p class="caption">图 3　虚线只用车重。两条实线是模型 B 对两种产地的拟合，斜率相同，按各自车重范围绘制。数据来自 <a href="https://www.stata-press.com/data/r19/auto.dta">auto.dta</a>。</p>
+<h3>先读横轴，再比较两条实线</h3>
+<p>进口车平均重 2,316 磅，美国车平均重 3,317 磅。偏轻的一组在同等重量下恰好有较高的拟合价格。混在一起看，左侧的价格被这批车型抬高，整条虚线就变平了。</p>
+<p>令 D 在进口车上取 1，在美国车上取 0。模型 B 的拟合价格为 −4,942.84 + 332.07W + 3,637.00D。同一产地内两车相差一百磅，D 不变，相减便只剩 332.07。换言之，<strong>控制产地</strong>让不同产地的基准价格可以不同。</p>
+<p class="prompt"><strong>再往前一步</strong>　模型 C 再加入车长，车重系数变为 577.47。现在比较的是同产地、同长度而重量不同的车型。模型会用整个样本估计这笔差额，未必找得到完全配对的两款车。</p></section>
+<section class="paper" id="s3"><h2>控制哪些变量，取决于想保留哪条路径</h2>
+<p>假设你研究一项企业培训是否能提高工资。人事部门给出三个字段，分别是入职基础测评、培训后取得的证书、是否进入晋升候选名单。它们都能预测工资。把三列全部加入，是否就是最可信的模型？</p>
+<h3>先在纸上写清楚时间和箭头</h3>
+<div class="gridbox" tabindex="0" role="region" aria-label="数据表"><table><thead><tr><th>候选变量</th><th>设想中的因果路径</th><th>若要估计培训总效应</th></tr></thead><tbody><tr><td>基础测评</td><td>测评影响报名，也影响日后工资</td><td>可能是混杂因素，考虑调整</td></tr><tr><td>培训后证书</td><td>培训促进取证，取证又提高工资</td><td>控制证书会挡住这段作用</td></tr><tr><td>晋升候选资格</td><td>受训或能力强都能入选，能力也影响工资</td><td>限定入选者可能制造关联</td></tr></tbody></table></div>
+<p>最后一行最容易误判。单独考虑一个情形，培训名额随机分配，人人服从分配。假设“参加培训”和“能力强”只需符合一项就能入选。只看候选人，没参加培训的人就一定能力强，参加培训的人却未必。原本独立的培训与能力，在入选者中出现了关联。</p>
+<p>这种被两个原因共同指向的变量叫<strong>碰撞点</strong>。按它筛选样本，或在回归中比较相同资格的人，都可能把原本关闭的路径打开。证书则是<strong>中介变量</strong>。若想追问不经过证书的作用，还须单独论证中介与结果之间的混杂能否排除。</p>
+<h3>把这套判断带回车价表</h3>
+<p>如果只是替二手车估价，可以使用报价当时已知的车长。若设想“把车身加长会如何改变价格”，而加长本身会增加重量，控制重量就排除了这条作用路径。仅凭车重系数变大，不能给两套设计排出因果可信度。</p>
+<p class="caption">延伸阅读　Hernán 与 Robins，<a href="https://miguelhernan.org/whatifbook">What If</a>，第 6 至 8 章讨论因果图、混杂与选择偏差。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 混合后的车重斜率</h2>
+<p>固定同产地车重斜率和同重产地价差。负 0.035 表示每百磅对应进口比例少 3.5 个百分点。把它调到零，再想想为何两条斜率会一致。</p><div class="equation">\begin{equation}b=332.07+3637x\end{equation}</div><p class="caption">取 x 为每重百磅时进口比例的拟合变化。在这个演算中，x = -0.035 时，混合后的车重斜率约为 204.775 美元 / 百磅。</p><div class="sweep" data-grid="[-0.06,0.001,25,[113.85,117.487,121.124,124.761,128.398,132.035,135.672,139.309,142.946,146.583,150.22,153.857,157.494,161.131,164.768,168.405,172.042,175.679,179.316,182.953,186.59,190.227,193.864,197.501,201.138,204.775,208.412,212.049,215.686,219.323,222.96,226.597,230.234,233.871,237.508,241.145,244.782,248.419,252.056,255.693,259.33,262.967,266.604,270.241,273.878,277.515,281.152,284.789,288.426,292.063,295.7,299.337,302.974,306.611,310.248,313.885,317.522,321.159,324.796,328.433,332.07,335.707,339.344,342.981,346.618,350.255,353.892,357.529,361.166,364.803,368.44,372.077,375.714,379.351,382.988,386.625,390.262,393.899,397.536,401.173,404.81,408.447,412.084,415.721,419.358,422.995,426.632,430.269,433.906,437.543,441.18,444.817,448.454,452.091,455.728,459.365,463.002,466.639,470.276,473.913,477.55,481.187,484.824,488.461,492.098,495.735,499.372,503.009,506.646,510.283,513.92,517.557,521.194,524.831,528.468,532.105,535.742,539.379,543.016,546.653,550.29]]">
+<div class="sweephead"><label for="dial">每重百磅时进口比例的拟合变化 <b class="dx">-0.035</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>混合后的车重斜率</span><strong class="dy">204.77</strong> 美元 / 百磅</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="混合后的车重斜率随每重百磅时进口比例的拟合变化变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="120" value="25" step="1">
+<div class="ticks"><span>-0.06</span><span>拖动或使用方向键</span><span>0.06</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“每重百磅时进口比例的拟合变化”的一个取值，核对两种软件算出的混合后的车重斜率。</p><h3>Stata</h3><pre><code class="language-stata">local x = -0.035
+display 332.07+(3637*(`x'))</code></pre><h3>Python</h3><pre><code class="language-python">x = -0.035
+y = 332.07+3637*x
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>若培训后才测量技能，技能又影响工资，控制技能后培训系数缩小，能否直接说原来的估计高估了总效应？</p><details class="solution"><summary>查看答案与推理</summary><p>控制培训后的技能会挡住一条路径　若培训提高技能，技能又提高工资，技能是传递培训效果的一环。固定技能后，比较的是同等技能下培训与工资的关系。系数缩小可能正是这部分路径被挡住的结果。要声称识别了直接效应，仍需说明技能与工资之间的其他共同原因如何处理。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p>相关专题　<a href="../v2/modules/M03.html">M03 · 控制变量与FWL残差化</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-02.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/02-04.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/02-04.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="02-03.html">← 拟合优度R²</a><a href="02-05.html">偏回归系数与教育回报 →</a></nav></section>
+</main></body></html>

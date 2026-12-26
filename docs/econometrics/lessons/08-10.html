@@ -1,18 +1,40 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第8章·第10节｜多重检验与研究者自由度 · DAY 96</title><meta name="description" content="多重检验与研究者自由度：理论公式、数据、双软件代码和练习答案。"><style>body{margin:0;background:#f6f9fa;color:#243a49;font:16px/1.9 system-ui,"Noto Sans SC",sans-serif}main{max-width:1050px;margin:0 auto;padding:25px}.hero{background:linear-gradient(120deg,#173c50,#226d72);border-radius:16px;padding:33px;color:#fff}.hero h1,.hero p{color:#fff}.hero h1{font-size:clamp(24px,4vw,38px)}.badge{background:#e7f1d5;color:#29484b;border-radius:13px;padding:5px 10px;font-size:12px}.paper{background:#fff;border:1px solid #d9e6e9;border-radius:12px;padding:26px;margin:17px 0}.paper h2{color:#264957;font-size:21px}.equation{padding:15px;background:#f0f6f6;overflow:auto}details{border:1px solid #d0dfe2;border-radius:9px;margin:12px 0;overflow:hidden}summary{cursor:pointer;background:#ebf3f4;padding:12px}pre{overflow:auto;background:#173044;color:#f1f9fc;margin:0;padding:17px;line-height:1.6}pre code{white-space:pre;font:12px/1.7 monospace}a{color:#14717b}@media(max-width:600px){main{padding:12px}.paper,.hero{padding:20px}}</style><meta name="course-status" content="taught"><script defer src="../math-typography.js?v=20261104d"></script></head><body><aside class="archive-note" style="margin:20px auto;padding:18px;max-width:940px;background:#fff8e6;border-left:4px solid #b98c3b"><strong>本课保留原稿，尚未逐课实质重写。</strong><p>历史“已授课”为展示状态，不代表本次审校通过。旧文可能包含评审指出的占位代码或重复练习，请优先学习对应新模块：<a href="../v2/modules/M34.html">M34</a>　</p><a href="../archive/2026-10-27/lessons/08-10.html">未经修改的历史档案</a> · <a href="../v2/review.html">修订范围</a><p><a href="../v2/concepts.html">术语不熟悉？先读基础概念讲解册</a></p></aside><main><p><a href="../index.html">← 返回计量经济学120天课程目录</a></p><div class="hero"><small>DAY 96 / 120 · CHAPTER 8</small><h1>第8章·第10节｜多重检验与研究者自由度</h1><span class="badge">已授课</span><p>七模块课程正文 · Stata + Python · 约10—15分钟</p></div><article><section class="paper" id="s1"><h2>一、通俗理解</h2><p>本节围绕<strong>多重检验与研究者自由度</strong>这一核心问题展开。同时检验许多假设会增加错误发现机会，应预先区分主要结论和探索性发现，并说明家族错误率或FDR控制方法。</p><p>稳健统计推断要审查抽样、缺失、测量、控制集合与多重检验。许多核心假设不能仅由同一份数据检验通过。理解方法时首先要区分总体参数、样本估计量和软件结果；一个模型能够运行，不代表研究问题已经被正确识别。读回归表前先确认观测单位、变量单位、比较对象与可观察证据。</p><p>直觉上问：这次比较改变了什么，哪些其他条件被控制，以及剩余不确定性来自抽样、设定还是无法观测的反事实？这些问题有助于防止只看显著性星号就作出超出证据范围的解释。</p></section>
-<section class="paper" id="s2"><h2>二、核心理论与公式</h2><p>同时检验许多假设会增加错误发现机会，应预先区分主要结论和探索性发现，并说明家族错误率或FDR控制方法。 本课可用以下数学表达式把估计对象和条件写清：</p><div class="equation">\begin{equation}
-E(V)=m\alpha
-\end{equation}</div><p>式中概率、期望、变换或估计系数的含义取决于具体变量与目标人群。模型是否可识别、估计器是否一致以及标准误是否正确，分别需要对应的秩条件、分布或误差结构假设。不能以更换HC1或增加样本量自动替代这些前提。</p><p>稳健统计推断要审查抽样、缺失、测量、控制集合与多重检验。许多核心假设不能仅由同一份数据检验通过。如果研究问题对应预测，需报告样本外表现；如果对应因果干预，必须另外定义潜在结果与处理分配机制。统计量的显著性不能推导出不存在遗漏变量、选择偏误或错误测量。</p></section>
-<section class="paper" id="s3"><h2>三、实证案例与数据</h2><p>本课使用<strong>Stata官方1978年汽车示例auto.dta</strong>。数据来源：<a href="https://www.stata-press.com/data/r19/auto.dta">Stata Press公开文件</a>。核心变量为：价格price、重量weight、油耗mpg、进口标记foreign，示例展示研究数据完整案例与OLS推断。</p><p>这里是通用的数据工作流和基线回归，不构成该高级统计主题的专用因果识别。从原始数据到估计样本，应先检查缺失编码、变量量纲、重复观测和筛选标准；如果按主体或年份分组，还应检查键是否唯一。代码产生的结果只有在实际运行后才能引用。本次不报告没有经过计算核验的估计值、置信区间和检验p值。</p></section>
-<section class="paper" id="s4"><h2>四、Stata与Python实现</h2><p>下列示例使用相同数据源或确定性数据生成过程，显示本节可复核的准备、估计或诊断步骤。对于尚未实现的方法专属估计与方差合并，正文会明确保留其限制。</p><h3>Stata</h3><details><summary>展开 Stata 完整代码</summary><pre><code class="language-stata">use &quot;https://www.stata-press.com/data/r19/auto.dta&quot;, clear
-keep if !missing(price,weight,mpg,foreign)
-count
-summarize price weight mpg
-regress price weight mpg i.foreign, vce(robust)</code></pre></details><h3>Python</h3><details><summary>展开 Python 完整代码</summary><pre><code class="language-python">import pandas as pd,statsmodels.formula.api as smf
-df=pd.read_stata(&quot;https://www.stata-press.com/data/r19/auto.dta&quot;,convert_categoricals=False)
-df=df[[&quot;price&quot;,&quot;weight&quot;,&quot;mpg&quot;,&quot;foreign&quot;]].dropna()
-r=smf.ols(&quot;price ~ weight + mpg + C(foreign)&quot;,df).fit(
- cov_type=&quot;HC1&quot;,use_t=True)
-print(&quot;N:&quot;,len(df));print(r.summary())</code></pre></details><p>同一公开数据的OLS代码可以核对样本、变量定义和HC1标准误；DAG、敏感性或论文写作的识别工作不能仅凭该OLS完成。核对两端结果时要检查观察数、类别编码、误差修正和默认自由度，而不是为了更小的p值任意选取软件。</p></section>
-<section class="paper" id="s5"><h2>五、初学者避坑</h2><p><strong>误区一：</strong>忽视模型与数据类型是否匹配。同时检验许多假设会增加错误发现机会，应预先区分主要结论和探索性发现，并说明家族错误率或FDR控制方法。这会改变参数的经济意义或有效比较集合。</p><p><strong>误区二：</strong>把统计显著性误解为识别假设已经成立。稳健统计推断要审查抽样、缺失、测量、控制集合与多重检验。许多核心假设不能仅由同一份数据检验通过。基于观察数据的OLS、FE与其他模型仍需额外论证条件。</p><p><strong>误区三：</strong>没有说明软件与样本的差别。同一公开数据的OLS代码可以核对样本、变量定义和HC1标准误；DAG、敏感性或论文写作的识别工作不能仅凭该OLS完成。发表或提交分析前必须保留代码版本、数据来源、筛选数量、标准误结构和不利结果。</p></section>
-<section class="paper" id="s6"><h2>六、今日练习</h2><p><strong>概念题：</strong>以《多重检验与研究者自由度》为研究主题，指出其核心统计对象、一个必要的模型或识别条件，以及为何仅有显著p值不能证明该条件成立。</p><details><summary>概念题参考答案</summary><p>同时检验许多假设会增加错误发现机会，应预先区分主要结论和探索性发现，并说明家族错误率或FDR控制方法。 其中关键条件必须结合采样、测量或处理分配机制另行论证，不能由一个系数检验自动保证。</p></details><p><strong>计算或实操解释题：</strong>20个真零假设每个检验第一类错误率0.05，假阳性数量期望是多少？</p><details><summary>计算或实操题参考答案</summary><p>20×0.05=1；不要求各次检验相互独立才能得到期望。</p></details></section>
-<section class="paper" id="s7"><h2>七、学习进度</h2><p><strong>第8章·第10节｜多重检验与研究者自由度（全课程第96课 / 共120课）</strong>，课程网站状态：<strong>已授课</strong>。本课正文、公式、Stata与Python示例及练习答案已在GitHub归档。</p><p>下一课：<a href="08-11.html">第8章·第11节｜效应量、置信区间与实际意义</a>（全课程第97课）。具体软件结果以实际运行核验为准，不补造未经执行的估计数值。</p></section></article></main></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第8章·第10节｜多重检验与研究者自由度 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="二十项检验里出现一颗星，应该有多意外？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="08-10">
+<main><div class="hero lesson-hero"><h1>第8章·第10节｜多重检验与研究者自由度</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>二十项检验里出现一颗星，应该有多意外？</h2>
+<p>研究者考察培训对五项结果、四类员工的影响，得到二十个 p 值。报告只展示了其中最小的 0.032。若读者以为这项检验是事先唯一关心的结果，就会高估证据的强度。</p><p class="caption">本节用构造情境演算。数字用于展示比较方法。</p><h3>先数一数有多少次机会</h3><p>考虑所有原假设都成立、检验互相独立且连续 p 值校准良好的情形。每项都用 5% 水平，二十项中平均误拒一项。要算至少一次误拒的概率，先求一次都没有的概率再取补集。</p>
+<p class="identity">P(至少一次误拒) = 1 − 0.95²⁰ ≈ 64.15%</p>
+<p>平均次数与出现概率不同。若结果高度相关，独立乘法不再适用。最极端时二十个统计量完全相同，只相当于看了一次。</p></section>
+<section class="paper" id="s2"><h2>用四个 p 值学会 Holm 校正</h2>
+<p>若四个预先约定的结论中任一项误报都会导致不当决策，可以控制整组出现至少一次误拒的概率。把 p 值由小到大排列，依次与逐步放宽的阈值比较。</p>
+<div class="gridbox" tabindex="0" role="region" aria-label="数据表"><table><thead><tr><th>排序</th><th>p 值</th><th>阈值</th><th>判断</th></tr></thead><tbody><tr><td>1</td><td>0.008</td><td>0.05 / 4 = 0.0125</td><td>拒绝</td></tr><tr><td>2</td><td>0.018</td><td>0.05 / 3 ≈ 0.0167</td><td>停止</td></tr><tr><td>3</td><td>0.021</td><td>0.05 / 2 = 0.025</td><td>不再拒绝</td></tr><tr><td>4</td><td>0.240</td><td>0.05</td><td>不再拒绝</td></tr></tbody></table></div>
+<p>第二步没有通过，就不能跳到第三步重新挑选。Holm 方法允许各项检验相关，前提是检验族合理界定，单项 p 值本身有效。</p></section>
+<section class="paper" id="s3"><h2>表外的选择同样重要</h2>
+<p>自由调整年份、异常值处理、模型和分组再挑最有利的一项，相当于给结论额外的入选机会。只校正最终表格里几列，可能遗漏此前的筛选。</p>
+<p>分析前写明主要结果、比较组与检验族。探索性结果单列并保留全部规格。若任务是从许多线索里筛选后续验证对象，也可考虑控制错误发现率，即被拒绝的假设中错误拒绝比例的期望，未拒绝任何项时比例记零。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 至少一次误拒概率</h2>
+<p>每项原假设都成立，单项水平 5%，并假定检验相互独立。检验相关时这条乘法式一般不能直接使用。</p><div class="equation">\begin{equation}100(1-0.95^x)\end{equation}</div><p class="caption">取 x 为独立检验次数。在这个演算中，x = 20 时，至少一次误拒概率约为 64.1514 %。</p><div class="sweep" data-grid="[1.0,1.0,19,[5.0,9.75,14.2625,18.549375,22.62190625,26.4908109375,30.1662703906,33.6579568711,36.9750590275,40.1263060762,43.1199907724,45.9639912337,48.665791672,51.2325020884,53.670876984,55.9873331348,58.1879664781,60.2785681542,62.2646397465,64.1514077591,65.9438373712,67.6466455026,69.2643132275,70.8010975661,72.2610426878,73.6479905534,74.9655910258,76.2173114745,77.4064459007,78.5361236057,79.6093174254,80.6288515541,81.5974089764,82.5175385276,83.3916616012,84.2220785212,85.0109745951,85.7604258654,86.4724045721,87.1487843435,87.7913451263,88.40177787,88.9816889765,89.5326045277,90.0559743013,90.5531755862,91.0255168069,91.4742409666,91.9005289182,92.3055024723,92.6902273487,93.0557159813,93.4029301822,93.7327836731,94.0461444894,94.343837265,94.6266454017,94.8953131316,95.1505474751,95.3930201013]]">
+<div class="sweephead"><label for="dial">独立检验次数 <b class="dx">20</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>至少一次误拒概率</span><strong class="dy">64.151</strong> %</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="至少一次误拒概率随独立检验次数变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="59" value="19" step="1">
+<div class="ticks"><span>1</span><span>拖动或使用方向键</span><span>60</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“独立检验次数”的一个取值，核对两种软件算出的至少一次误拒概率。</p><h3>Stata</h3><pre><code class="language-stata">local x = 20
+display 100*(1-(0.95^(`x')))</code></pre><h3>Python</h3><pre><code class="language-python">x = 20
+y = 100*(1-0.95**x)
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>三项检验的 p 值为 0.012、0.024、0.040。用 5% 的 Holm 方法会怎样？</p><details class="solution"><summary>查看答案与推理</summary><p>三步阈值分别约为 0.0167、0.025、0.05，三项依次通过。若用统一的 Bonferroni 阈值 0.0167，只有第一项通过。两种规则应在查看结果前确定。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p>相关专题　<a href="../v2/modules/M34.html">M34 · 安慰剂、敏感性与多重检验</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-08.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/08-10.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/08-10.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="08-09.html">← 敏感性分析</a><a href="08-11.html">效应量、置信区间与实际意义 →</a></nav></section>
+</main></body></html>

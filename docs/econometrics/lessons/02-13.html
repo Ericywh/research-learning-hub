@@ -1,61 +1,56 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="course-revision" content="2026-10-27-v2"><meta name="course-status" content="taught"><title>第2章·第13节｜异方差初步</title><link rel="stylesheet" href="../v2/course.css"><script defer src="../v2/course.js"></script><script defer src="../math-typography.js?v=20261104d"></script></head><body><header><a href="../">← 计量经济学120天课程</a><a href="../v2/">36模块新主线</a></header><main><div class="hero"><span class="badge">已授课</span><h1>第2章·第13节｜异方差初步</h1><p class="meta">原全课程第20课 / 120 · 原日期：2026-10-27 · 本次实质修订2026-10-27</p><p>本页现采用M09 异方差与夹心协方差核心讲义，保留原网址、编号及标题。<a href="../archive/2026-10-27/lessons/02-13.html">阅读修订前原稿</a>。</p></div><section class="paper" id="s1"><div class="concept-primer" data-concept-primer="2026-10-28"><h3>先把概念讲清楚，再读公式</h3><p>本课可分两次学习：先读以下解释和例子；能说清含义后，再读原理与公式，代码可以第三次再做。暂时看不懂公式，不必跳过概念直接复制命令。</p><h4>夹心方差</h4><p>将估计规则的局部敏感度放两侧、实际随机波动放中间的协方差公式。名称描述公式结构，不是一种分布。</p><p class="concept-example"><strong>具体例子：</strong>异方差下大残差的位置也重要：同样残差若落在极端x处，对斜率不确定性的影响可能更大。</p><h4>标准差与标准误</h4><p>标准差描述个体数据的离散；标准误描述估计量在重复抽样中的波动。两者回答不同问题。</p><p class="concept-example"><strong>具体例子：</strong>工资差异很大，但若独立样本很多，平均工资仍可估得较精确。独立同分布时均值SE约为SD/√n。</p><h4>误差与残差</h4><p>误差u是总体关系中未被模型解释的部分，通常不可观测；残差e是观测y减样本拟合值，可计算。</p><p class="concept-example"><strong>具体例子：</strong>总体式y=α+βx+u，拟合后e=y−a−bx。OLS残差与x正交是计算性质，不能证明u与x外生。</p><details><summary>符号查阅（不要求一次学完）</summary><p>n表示样本量，i给观测编号；Σ表示对观测加总，E[·]表示总体期望，竖线“|”表示给定条件。β、θ通常是未知总体参数，b、带帽符号通常是样本估计。撇号′表示矩阵转置，⁻¹表示逆矩阵，√n表示样本量的平方根；→p与→d分别表示概率收敛和依分布收敛，不能当作普通等号。</p></details><p><a href="../v2/concepts.html">打开基础概念讲解册</a>，可查其他术语。<a href="../v2/concepts.html#c35">夹心方差</a>　<a href="../v2/concepts.html#c7">标准差与标准误</a>　<a href="../v2/concepts.html#c8">误差与残差</a>　</p><p><strong>读下面正文时：</strong>先找“研究什么量”，再找“需要什么前提”，最后看“怎样计算”。公式表达的是前面文字的关系；软件命令不能替代这些前提。</p></div><h2>1 · 核心问题与推导</h2><p>回归得分CLT产生中间的协方差S，两侧Q⁻¹将矩波动转换成系数波动，形成夹心方差。独立观测下S=E[xx′u²]，以残差平方替代误差平方获得HC0，再乘n/(n−k)得到HC1。自由度调整不意味着小样本精确。组内相关时必须加入组内交叉协方差，不能继续只取单个观测外积。异方差本身不必破坏均值正确时的OLS一致性；稳健协方差只改变推断，不改变平方和最小化的系数。</p></section><section class="paper" id="s2"><h2>2 · 公式与统计前提</h2><div class="formula">\begin{equation}
-\widehat V_{\mathrm{HC1}}=\frac{n}{n-k}(X^\top X)^{-1}\left[\sum_i x_ix_i^\top\widehat u_i^2\right](X^\top X)^{-1}
-\end{equation}</div><p>稳健方差不修复内生性、均值函数错误或错误的依赖结构。高杠杆下可比较HC2/HC3。</p></section><section class="paper" id="s3"><h2>3 · 图示与研究含义</h2><div class="diagram"><svg viewBox="0 0 680 100" role="img" aria-label="从识别到推断的学习路径"><title>识别先于估计，推断依赖统计条件</title><g fill="#173e49" font-size="20"><text x="20" y="55">目标量</text><text x="160" y="55">识别假设</text><text x="335" y="55">估计/优化</text><text x="520" y="55">方差与检验</text></g><path d="M95 50H145M255 50H320M445 50H505" stroke="#b98c3b" stroke-width="3"/></svg></div><p><a href="../v2/labs/results/clt.svg">查看实际Monte Carlo直方图</a>及<a href="../v2/labs/results/asymptotics.csv">数值结果</a>。比较的是重复抽样的统计量分布。</p></section><section class="paper" id="s4"><h2>4 · 可复现实验：Stata与Python</h2><p>数据性质：固定种子的随机教学模拟，非真实研究数据。两种软件随机流不同，不要求逐行结果相同。Python已运行状态见<a href="../v2/validation.json">核验记录</a>；Stata尚未运行验证。</p><details><summary>Python · 展开代码</summary><p><a download href="../v2/labs/asymptotics.py">下载完整脚本</a></p><button type="button" data-copy>复制代码</button><pre><code># Teaching experiment, synthetic data unless explicitly stated. Seed 20261027.
-import numpy as np
-import csv
-from pathlib import Path
-rng=np.random.default_rng(20261027)
-R=1000; rows=[]; hist=[]
-for n in [30,200,2000]:
-    bs=[]; ts=[]
-    for r in range(R):
-        x=rng.uniform(0,4,n)
-        u=x*(rng.exponential(size=n)-1) # E[u|x]=0; heteroskedastic, skewed
-        y=1+2*x+u
-        xc=x-x.mean(); den=xc@xc
-        b=xc@y/den; e=y-(y.mean()-b*x.mean())-b*x
-        se=np.sqrt(n/(n-2)*np.sum(xc**2*e**2))/den
-        bs.append(b);ts.append((b-2)/se)
-    bs=np.array(bs);ts=np.array(ts)
-    cover=np.mean(np.abs(ts)&lt;=1.96)
-    row=dict(n=n,bias=float(bs.mean()-2),sd=float(bs.std(ddof=1)),
-             rmse=float(np.sqrt(np.mean((bs-2)**2))),coverage=float(cover),
-             mcse=float(np.sqrt(cover*(1-cover)/R)))
-    rows.append(row);print(row)
-    counts,edges=np.histogram(ts,bins=np.linspace(-4,4,33))
-    hist.append((n,counts))
-out=Path(__file__).resolve().parent/&#x27;results&#x27;;out.mkdir(exist_ok=True)
-with (out/&#x27;asymptotics.csv&#x27;).open(&#x27;w&#x27;,newline=&#x27;&#x27;) as f:
-    w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
-# Actual Monte Carlo histograms; no hand-drawn density presented as results.
-svg=[&#x27;&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 960 330&quot; role=&quot;img&quot; aria-label=&quot;Monte Carlo studentized statistics&quot;&gt;&#x27;,&#x27;&lt;rect width=&quot;960&quot; height=&quot;330&quot; fill=&quot;#f8fafb&quot;/&gt;&#x27;]
-for panel,(n,counts) in enumerate(hist):
-    for j,c in enumerate(counts):
-        h=220*c/max(counts)
-        svg.append(f&#x27;&lt;rect x=&quot;{panel*320+15+j*9}&quot; y=&quot;{270-h}&quot; width=&quot;8&quot; height=&quot;{h}&quot; fill=&quot;#247c80&quot;/&gt;&#x27;)
-    svg.append(f&#x27;&lt;text x=&quot;{panel*320+18}&quot; y=&quot;30&quot;&gt;n={n}, R={R}&lt;/text&gt;&lt;text x=&quot;{panel*320+18}&quot; y=&quot;302&quot;&gt;t scale: -4 to 4&lt;/text&gt;&#x27;)
-svg.append(&#x27;&lt;/svg&gt;&#x27;);(out/&#x27;clt.svg&#x27;).write_text(&#x27;&#x27;.join(svg),encoding=&#x27;utf-8&#x27;)
-</code></pre></details><details><summary>Stata · 展开代码</summary><p><a download href="../v2/labs/asymptotics.do">下载完整脚本</a></p><button type="button" data-copy>复制代码</button><pre><code>version 17.0
-clear all
-set more off
-set seed 20261027
-* Synthetic teaching data. Stata and NumPy RNG streams differ.
-capture program drop experiment
-program define experiment, rclass
-    syntax, N(integer)
-    drop _all
-    quietly set obs `n&#x27;
-    gen double x=runiform(0,4)
-    gen double u=x*(rexponential(1)-1)
-    gen double y=1+2*x+u
-    quietly regress y x, vce(robust)
-    return scalar b=_b[x]
-    return scalar t=(_b[x]-2)/_se[x]
-end
-foreach n in 30 200 2000 {
-    simulate b=r(b) t=r(t), reps(1000) nodots: experiment, n(`n&#x27;)
-    gen double covered=abs(t)&lt;=1.96
-    summarize b t covered
-    histogram t, normal name(n`n&#x27;, replace) title(&quot;n=`n&#x27;, R=1000&quot;)
-}
-</code></pre></details></section><section class="paper" id="s5"><h2>5 · 专属练习与参考答案</h2><p>误差方差随x增加，点估计一定有偏吗？</p><details><summary>展开答案与依据</summary><p>不一定。在相应外生条件下OLS仍可无偏或一致，问题主要在默认同方差标准误。</p></details></section><section class="paper" id="s6"><h2>6 · 学习验收</h2><p>独立解释本模块公式中的随机对象、目标量与关键条件；运行实验，改变一个前提并说明结果为何改变。只阅读或运行命令不等于掌握。</p><label><input type="checkbox" data-module-check="M09"> 已完成 M09 的推导、实验与练习</label></section><section class="paper" id="s7"><h2>7 · 原120课映射与资料</h2><p>原课编号、标题与历史授课日期保留。下列为主题映射，合并模块并不表示每节旧课均已独立重写。</p><a class="maplink" href="../v2/../lessons/02-13.html">原课 02-13</a><a class="maplink" href="../v2/../lessons/03-05.html">原课 03-05</a><p><a href="../v2/review.html">评审回应与修订范围</a> · <a href="../v2/mapping.html">完整120课映射</a> · <a href="../v2/sources.html">原始文献与软件文档</a></p></section></main><script defer src="../study-progress.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第2章·第13节｜异方差初步 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="预测平均值正确，误差也可能越摊越开">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="02-13">
+<main><div class="hero lesson-hero"><h1>第2章·第13节｜异方差初步</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>预测平均值正确，误差也可能越摊越开</h2>
+<p>两类保单的平均赔款都为 1,000 元。甲类（A）赔款可能为 900 或 1,100 元，乙类（B）可能为 0 或 2,000 元，各自两种情况等概率。给两类都预测 1,000 元，平均而言没有高报或低报。若要为预测误差留出余量，两类显然不同。</p><p class="caption">实作准备　将 <a href="https://www.stata-press.com/data/r19/auto.dta">auto.dta</a> 保存到工作目录。先保存手头数据，在新会话中运行本节代码。</p><details class="setup"><summary>运行汽车示例前，先运行这四行 Stata 命令</summary><pre class="worked"><code class="language-stata">use "auto.dta", clear
+isid make
+assert !missing(price,weight,length,foreign,mpg)
+generate double W = weight/100</code></pre></details></section>
+<section class="paper" id="s2"><h2>从数据到模型</h2>
+<div class="equation">\begin{equation}{\sigma }_{A}^{2} = {100}^{2} = 10,000\qquad {\sigma }_{B}^{2} = {1,000}^{2} = 1,000,000\end{equation}</div>
+<p>在给定解释变量后，误差的方差仍随这些变量的取值而变化，称为<strong>异方差</strong>。上例乙类的误差标准差是甲类的 10 倍，误差方差是 100 倍。两种差距不能混用。</p>
+<img class="e-plot" src="../applied/fig-02-08.png" alt="图 8　每个位置各放四个固定误差，均值始终为零。左图各组散布相同，右图逐渐张开。示意数据按对称数值构造，无随机生成。" loading="lazy">
+<p class="caption">图 8　每个位置各放四个固定误差，均值始终为零。左图各组散布相同，右图逐渐张开。示意数据按对称数值构造，无随机生成。</p>
+<h3>为什么这件事会影响斜率的标准误</h3>
+<p>回到一元回归。用 x 表示中心化的解释变量，斜率误差为 ∑xu / ∑x²。离横轴中心越远，单个误差前面的乘数绝对值越大。如果偏偏在两端出现更大的噪声，用一个统一的平均方差就可能低估斜率的不确定性。</p>
+<p>也可能出现反方向。若波动集中在接近横轴均值的位置，许多大误差对斜率影响很小。把它们当成均匀散布在整个横轴上，常规标准误反而可能偏大。</p>
+<p class="prompt"><strong>看残差图时</strong>　用拟合值或解释变量作横轴，残差作纵轴。先看中心是否弯曲，再看上下散布。弯曲可能提示遗漏非线性项。扇形是诊断线索，无法单凭一张图证明异方差。</p></section>
+<section class="paper" id="s3"><h2>同一个车长系数，为什么有两个 p 值？</h2>
+<p>给定解释变量，若不同行的误差互不相关，把上文的斜率误差取方差，就会得到下式。令第 i 行的条件误差方差为 σᵢ²。分母对每次抽样给定不变，分子按各行权重的平方加总。</p>
+<p class="derive">$$Var(b | X) = \frac{\sum  {{x}_{i}}^{2} {{\sigma }_{i}}^{2}}{{(\sum  x_{i}^{2})}^{2}}$$</p>
+<p>若各行方差相同，提出共同的 σ²，上式简化为 σ² / ∑x²。允许方差不同时，可以用每一行的残差平方代替未知方差来估计整个加权和，再乘 n / (n − k) 作自由度修正，这就是一元含截距回归的 HC1 方差估计。开平方才是标准误。</p>
+<h3>用模型 C 复核，车重、产地和车长都保留</h3>
+<pre class="worked"><code class="language-stata">regress price W i.foreign length
+predict double fitted, xb
+predict double e, residuals
+regress price W i.foreign length, vce(robust)</code></pre>
+<div class="gridbox" tabindex="0" role="region" aria-label="数据表"><table><thead><tr><th>车长项</th><th>美元 / 英寸</th><th>标准误</th><th>t 值</th><th>双侧 p 值</th><th>95% 区间</th></tr></thead><tbody><tr><td>常规</td><td>−91.37</td><td>32.83</td><td>−2.78</td><td>0.0069</td><td>−156.84 至 −25.90</td></tr><tr><td>HC1</td><td>−91.37</td><td>48.18</td><td>−1.90</td><td>0.0620</td><td>−187.46 至 4.72</td></tr></tbody></table></div>
+<p>两次都最小化同一个残差平方和，所以车长系数、拟合值和残差都没动。变的是对抽样波动的估计。若允许异方差，区间跨过零，资料仍容许负向关联，也容许接近零的关系。</p>
+<p>选择推断方法应依据抽样和误差结构。HC1 无法消除遗漏变量造成的偏差，也没有处理同一单位多次观测的相关性。样本较小或个别点特别有影响时，稳健近似本身也可能不够准。</p>
+<p class="caption">公式参见 statsmodels 的<a href="https://www.statsmodels.org/stable/generated/statsmodels.regression.linear_model.OLSResults.HC1_se.html">HC1 公式</a>。上表用多元回归的矩阵版本。代码中的 fitted、e 可分别用作残差图横轴和纵轴。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 检验零系数的 t 值</h2>
+<p>固定斜率，单独改变假定的标准误。比较 33 和 48 附近的结果。正式研究须按抽样和误差结构确定推断办法。</p><div class="equation">\begin{equation}t=-91.37083/x\end{equation}</div><p class="caption">取 x 为车长系数标准误。在这个演算中，x = 48 时，检验零系数的 t 值约为 -1.90356 标准误倍数。</p><div class="sweep" data-grid="[20.0,0.5,56,[-4.5685415,-4.4571136585,-4.3509919048,-4.2498060465,-4.1532195455,-4.0609257778,-3.9726447826,-3.8881204255,-3.8071179167,-3.7294216327,-3.6548332,-3.5831698039,-3.5142626923,-3.4479558491,-3.3841048148,-3.3225756364,-3.2632439286,-3.2059940351,-3.1507182759,-3.0973162712,-3.0456943333,-2.995764918,-2.947446129,-2.9006612698,-2.8553384375,-2.8114101538,-2.7688130303,-2.7274874627,-2.6873773529,-2.6484298551,-2.6105951429,-2.5738261972,-2.5380786111,-2.503310411,-2.4694818919,-2.4365554667,-2.4044955263,-2.3732683117,-2.3428417949,-2.3131855696,-2.28427075,-2.2560698765,-2.2285568293,-2.201706747,-2.1754959524,-2.1499018824,-2.1249030233,-2.1004788506,-2.0766097727,-2.0532770787,-2.0304628889,-2.0081501099,-1.9863223913,-1.964964086,-1.9440602128,-1.9235964211,-1.9035589583,-1.8839346392,-1.8647108163,-1.8458753535,-1.8274166,-1.8093233663,-1.791584902,-1.7741908738,-1.7571313462,-1.7403967619,-1.7239779245,-1.7078659813,-1.6920524074,-1.6765289908,-1.6612878182,-1.6463212613,-1.6316219643,-1.6171828319,-1.6029970175,-1.589057913,-1.5753591379,-1.5618945299,-1.5486581356,-1.5356442017,-1.5228471667,-1.5102616529,-1.497882459,-1.4857045528,-1.4737230645,-1.46193328,-1.4503306349,-1.4389107087,-1.4276692187,-1.4166020155,-1.4057050769,-1.3949745038,-1.3844065152,-1.3739974436,-1.3637437313,-1.3536419259,-1.3436886765,-1.3338807299,-1.3242149275,-1.3146882014,-1.3052975714,-1.2960401418,-1.2869130986,-1.2779137063,-1.2690393056,-1.2602873103,-1.2516552055,-1.2431405442,-1.2347409459,-1.226454094,-1.2182777333,-1.2102096689,-1.2022477632,-1.1943899346,-1.1866341558,-1.1789784516,-1.1714208974,-1.1639596178,-1.1565927848,-1.1493186164,-1.142135375]]">
+<div class="sweephead"><label for="dial">车长系数标准误 <b class="dx">48</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>检验零系数的 t 值</span><strong class="dy">-1.9036</strong> 标准误倍数</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="检验零系数的 t 值随车长系数标准误变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="120" value="56" step="1">
+<div class="ticks"><span>20</span><span>拖动或使用方向键</span><span>80</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“车长系数标准误”的一个取值，核对两种软件算出的检验零系数的 t 值。</p><h3>Stata</h3><pre><code class="language-stata">local x = 48
+display (-91.37083)/(`x')</code></pre><h3>Python</h3><pre><code class="language-python">x = 48
+y = -91.37083/x
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>改用 HC1 后车长未通过 5% 检验，能说系数被修正为零吗？</p><details class="solution"><summary>查看答案与推理</summary><p>稳健标准误改变证据强度　两次车长斜率都是每英寸 −91.37 美元。标准误从常规的 32.83 变为稳健的 48.18，估计值离零的距离从 2.78 个标准误变成 1.90 个。按双侧 5% 标准无法排除零，仍然有相当大的负数落在区间内。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p>相关专题　<a href="../v2/modules/M09.html">M09 · 异方差与夹心协方差</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-02.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/02-13.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/02-13.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="02-12.html">← 回归结果的规范解释</a><a href="02-14.html">多重共线性 →</a></nav></section>
+</main></body></html>

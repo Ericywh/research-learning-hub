@@ -1,153 +1,73 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第1章·第6节｜Stata基础操作与数据分析</title><meta name="description" content="计量经济学120天系统课程第6课，官方汽车数据、Stata与Python复现、统计直觉和两道自测"><style>:root{background:#f7f8f6;color:#243c49;font:15px/1.9 system-ui,-apple-system,"Noto Sans SC",sans-serif}*{box-sizing:border-box}body{margin:0}header,main,footer{max-width:980px;margin:auto;padding:15px}header{display:flex;gap:22px;flex-wrap:wrap;font-size:13px}a{color:#176e68}h1{font-size:clamp(25px,4vw,36px);line-height:1.4}h2{font-size:21px;color:#1b5550}.hero{background:#e8f3ee;border-radius:15px;padding:28px;margin:18px 0}section{background:white;border:1px solid #dde7e6;border-radius:13px;padding:24px;margin:16px 0}.formula{background:#f1f6f5;border-radius:8px;padding:18px;overflow-x:auto;text-align:center}pre{background:#192d3b;color:#e5f1f5;overflow-x:auto;padding:18px;border-radius:9px;font:12px/1.8 monospace}p code{background:#edf2f1;padding:2px 4px;border-radius:3px}nav{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}footer{font-size:13px;color:#637982}@media(max-width:650px){section{padding:16px}.hero{padding:18px}main{padding:10px}}</style>
-
-
-<link rel="stylesheet" href="../course-theme.css?v=20261025-3"><script defer src="../course-theme.js?v=20261025-3"></script><script defer src="../math-typography.js?v=20261104d"></script></head><body><aside class="archive-note" style="margin:20px auto;padding:18px;max-width:940px;background:#fff8e6;border-left:4px solid #b98c3b"><strong>本课保留原稿，尚未逐课实质重写。</strong><p>历史“已授课”为展示状态，不代表本次审校通过。旧文可能包含评审指出的占位代码或重复练习，请优先学习对应新模块：<a href="../v2/modules/M01.html">M01</a>　</p><a href="../archive/2026-10-27/lessons/01-06.html">未经修改的历史档案</a> · <a href="../v2/review.html">修订范围</a><p><a href="../v2/concepts.html">术语不熟悉？先读基础概念讲解册</a></p></aside><header><a href="../">← 120节课程目录</a><a href="../../study/#courses">学习中心</a></header><main><div class="hero"><small>CHAPTER 01 · LESSON 06 / 120</small><h1>第1章·第6节｜Stata基础操作与数据分析</h1><p>2026年10月12日 · 10—15分钟</p><p><strong>核心问题：</strong>如何在Stata中将原始数据转换为可复现的计量分析？</p><small>上一讲：完整计量研究流程；下一讲：Python基础操作与数据分析</small></div><section><p>2026年10月12日｜全课程第6课 / 共120课｜建议学习10—15分钟。</p>
-<p><strong>今日研究问题：如何使用Stata，将原始数据转化为可检查、可分析、可复现的计量研究结果？</strong></p>
-<p>上一课讨论完整计量研究流程。本课将该流程真正落实到软件操作中，继续使用Stata官方1978年汽车数据，研究车型重量与价格的统计关系。</p>
-</section><section><h2>一、理解Stata的基本工作逻辑</h2>
-<p>Stata不仅用于执行回归命令，也用于数据管理、统计分析、图形绘制和结果记录。初学者常见的工作区域包括Command（命令输入）、Results（结果显示）、Variables（变量列表）及Do-file Editor（程序编辑器）。可以在Command窗口逐条输入命令，但正式研究更建议把命令保存在 <code>.do</code> 文件内，以确保从数据读取、筛选到结果输出的顺序可以复现。</p>
-<p>数据工作链条是：<strong>原始数据 → 结构与缺失检查 → 变量处理 → 描述统计与可视化 → 模型估计 → 图表、日志与分析数据归档</strong>。Stata命令执行成功不意味着研究结论一定正确，变量定义与识别假设仍需独立判断。</p>
-</section><section><h2>二、真实公开数据与样本结构</h2>
-<p>使用Stata官方自带的1978年汽车数据，共74条车型记录、12个原始变量，属于单期截面数据，不是面板数据。<a href="https://www.stata.com/links/stata-basics/getting-started/" rel="noopener noreferrer">Stata官方入门示例</a>提供了数据读取命令和完整结构。</p>
-<ul>
-<li><code>price</code>：汽车价格，美元；</li>
-<li><code>weight</code>：汽车重量，磅；</li>
-<li><code>mpg</code>：每加仑燃油行驶里程，英里/加仑；</li>
-<li><code>foreign</code>：产地分类，0为国产、1为进口。</li>
-</ul>
-<p>Stata官方<a href="https://www.stata.com/teaching-undergraduates-with-stata/" rel="noopener noreferrer">公开教学输出</a>报告：74条记录的<code>price</code>均值6165.257美元，<code>weight</code>均值3019.459磅；价格与重量样本相关系数约0.5386。这里引用的是官方已公开真实数据描述统计，并非本次虚构的Stata执行日志。数据未被证明来自一个明确总体的概率随机样本，不能未经论证就推广到整个汽车市场。</p>
-</section><section><h2>三、数据检查、样本筛选与核心公式</h2>
-<p><code>describe</code>用于检查变量类型、标签与数据结构；<code>summarize</code>计算均值和标准差；<code>misstable summarize</code>核查缺失；<code>tabulate</code>对分类变量计数；<code>count</code>报告观测条数；<code>generate</code>创建新变量。官方示例里，维修记录<code>rep78</code>只有69个有效值，而<code>price</code>与<code>weight</code>都有74个有效值，说明控制变量改变时样本量可能变化。每一项筛选都应明确记录。</p>
-<p>基础模型为：</p>
-<div class="formula">\begin{equation}
-price_i=\alpha+\beta weight_i+u_i
-\end{equation}</div>
-<p>其中β的单位为美元/磅，描述重量相差1磅时的模型线性预测价格差。OLS斜率需要重量存在样本内变异才能定义；要进行统计推断则还需关于误差、抽样与外生性等适当假设，不能将β直接称为因果效应。</p>
-<p>为便于解释，转换为每100磅：</p>
-<div class="formula">\begin{equation}
-weight100_i=weight_i/100,\qquad \beta_{100}=100\beta
-\end{equation}</div>
-<p>如果纯教学假设β=2美元/磅，则β₁₀₀=200美元/百磅。该200只是单位换算示例，不是实际回归结果，更不能解释成把同一辆车增重100磅将使其售价提高200美元。</p>
-</section><section><h2>四、Stata可运行完整实操</h2>
-<p>在Do-file Editor新建 <code>lesson_06.do</code>，把以下所有命令放在同一程序内执行。<code>replace</code>会覆盖同名文件，建议先使用单独的练习目录。</p>
-<pre><code class="language-stata">* 第1章第6节：Stata基础操作
-clear all
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第1章·第6节｜Stata基础操作与数据分析 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="用 Stata 核对样本和计量单位">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="01-06">
+<main><div class="hero lesson-hero"><h1>第1章·第6节｜Stata基础操作与数据分析</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>用 Stata 核对样本和计量单位</h2>
+<p>把 <a href="https://www.stata-press.com/data/r19/auto.dta">auto.dta</a> 放进练习目录。用 pwd 核对当前目录，必要时切换到该目录。新建 do 文件，按顺序粘贴这两页的代码，分段运行。</p><p class="caption">实作准备　将 <a href="https://www.stata-press.com/data/r19/auto.dta">auto.dta</a> 保存到工作目录。先保存手头数据，在新会话中运行本节代码。</p></section>
+<section class="paper" id="s2"><h2>问题与证据</h2>
+<p class="caption">按 Stata 19 语法编写。clear 会清空内存数据，请先保存已有工作，在独立会话中运行。</p>
+<h3>第一段　导入后核对每一行代表什么</h3>
+<pre class="worked"><code class="language-stata">version 19
 set more off
-
-* 查看当前工作目录
-pwd
-
-* 读取官方1978年汽车数据
-sysuse auto, clear
-
-* 记录可复现日志
-capture log close
-log using "lesson_06.log", text replace
-
-* 1. 核查变量类型及前5条数据
-describe
-codebook price weight foreign
-list make price weight in 1/5
-
-* 2. 检查缺失与描述分布
-misstable summarize price weight foreign
-summarize price weight, detail
+use "auto.dta", clear
+describe make price weight foreign length rep78
+isid make
+misstable summarize price weight foreign length rep78
+count if missing(rep78)
+assert !missing(price, weight, foreign, length)
 tabulate foreign
-
-* 3. 明确共同分析样本
-keep if !missing(price, weight, foreign)
-count
-
-* 4. 创建标准单位变量
-generate weight100 = weight / 100
-label variable weight100 "Weight (100 lbs)"
-
-* 5. 样本相关关系
-correlate price weight
-
-* 6. 绘制散点图与拟合直线
-twoway (scatter price weight) ///
-       (lfit price weight), ///
-       title("Car Price and Weight") ///
-       xtitle("Weight (lbs)") ///
-       ytitle("Price (USD)")
-graph export "price_weight.png", replace
-
-* 7. 简单线性回归
-regress price c.weight100, vce(robust)
-
-* 8. 在相同样本中加入产地分类
-regress price c.weight100 i.foreign, ///
-    vce(robust)
-
-* 9. 保存处理结果
-save "auto_analysis.dta", replace
-log close</code></pre>
-<p><code>clear all</code>清理会话；<code>set more off</code>使长结果不因分页而中断；<code>log using</code>保存结果日志；<code>save</code>保存Stata格式数据。图形可以由<code>graph export</code>导出，后续论文可以直接核对原始数据、do-file、日志和图形。</p>
-</section><section><h2>五、Python复现同一数据</h2>
-<p>安装：<code>pip install pandas matplotlib statsmodels</code>。Python必须与Stata读取相同版本的数据，并保持变量及缺失处理一致。</p>
-<pre><code class="language-python">import pandas as pd
-import matplotlib.pyplot as plt
-import statsmodels.formula.api as smf
-
-# 读取与Stata对应的官方数据
-url = "https://www.stata-press.com/data/r19/auto.dta"
-df = pd.read_stata(url, convert_categoricals=False)
-
-# 数据结构与缺失情况
-print(df.shape)
-print(df.dtypes)
-print(df[["price", "weight", "foreign"]].isna().sum())
-
-# 统一共同分析样本
-data = df[["price", "weight", "foreign"]].dropna().copy()
-data["weight100"] = data["weight"] / 100
-
-# 描述统计和相关性
-print(data.describe())
-print(data["price"].corr(data["weight"]))
-
-# 同一OLS模型，使用HC1稳健协方差
-m1 = smf.ols(
-    "price ~ weight100", data=data
-).fit(cov_type="HC1")
-m2 = smf.ols(
-    "price ~ weight100 + C(foreign)", data=data
-).fit(cov_type="HC1")
-print(m1.summary())
-print(m2.summary())
-
-# 真实数据散点与线性拟合
-plt.scatter(data["weight"], data["price"], alpha=0.7)
-data["fitted"] = m1.predict(data)
-ordered = data.sort_values("weight")
-plt.plot(ordered["weight"], ordered["fitted"])
-plt.xlabel("Weight (lbs)")
-plt.ylabel("Price (USD)")
-plt.title("1978 Automobile Data")
-plt.tight_layout()
-plt.savefig("price_weight_python.png", dpi=150)
-plt.show()
-
-# 保留可复核数据
-data.drop(columns="fitted").to_csv("auto_analysis.csv", index=False)</code></pre>
-<p>Stata的<code>vce(robust)</code>与Python中的<code>cov_type="HC1"</code>在同一样本及模型中通常可作对照，但也应核实虚拟变量编码与自由度调整。本次未实际在执行环境内运行全部命令，因此不把未经检验的系数、p值或输出图片冒充软件运行结果。</p>
-</section><section><h2>六、结果解释及相关与因果边界</h2>
-<p>官方样本中<code>price</code>与<code>weight</code>的相关系数0.5386显示正向线性关联，但相关系数不提供美元/磅意义下的斜率。运行OLS后，应报告回归系数、样本数、异方差稳健标准误和置信区间。较重车型可能同时具有更大的尺寸、不同配置和品牌定位；仅控制产地仍无法排除遗漏变量与选择性差异。因此，无论OLS显著与否，本课均不将其解释成“增重会使汽车升值”。</p>
-</section><section><h2>七、三个常见误区</h2>
-<p><strong>误区一：</strong>只查看电子表格而不核对变量类型。字符串、数值变量及分类值标签必须区分。</p>
-<p><strong>误区二：</strong>直接覆盖原始数据。研究需要独立保存原始文件、清洗后的分析文件及处理代码。</p>
-<p><strong>误区三：</strong>把软件输出当作研究结论。软件只能估计所指定的统计模型，经济解释与因果识别仍由研究设计决定。</p>
-</section><section><h2>八、两道自测题及答案</h2>
-<p><strong>概念题：</strong>为什么正式实证研究更推荐do-file，而不是依赖Command窗口的手动操作？</p>
-<p><strong>参考答案：</strong>do-file保存执行顺序、筛选条件、变量构造及模型设定，便于重跑、排错、合作与复现；只有零散命令很难追踪完整研究过程。</p>
-<p><strong>实操题：</strong>使用官方数据构造<code>weight100=weight/100</code>，绘制价格与重量散点图，并计算相关系数。该系数会因重量单位从磅改为100磅而改变吗？</p>
-<p><strong>参考答案：</strong>Stata执行：</p>
-<pre><code class="language-stata">sysuse auto, clear
-generate weight100 = weight/100
-correlate price weight100
-twoway (scatter price weight100) (lfit price weight100)</code></pre>
-<p>重量除以正数100只改变单位，不改变Pearson相关系数，仍约0.5386；但简单线性回归斜率按100倍缩放，图形形状不变而横轴数值变化。</p>
-</section><section><h2>九、本课回顾和下节预告</h2>
-<p>本课的最小复现流程为：读取 → 描述 → 缺失检查 → 样本筛选 → 变量生成 → 相关分析 → 图形 → 回归 → 日志与数据保存。<strong>第1章第6节、全课程第6/120课已授课。下一讲：第1章第7节《Python基础操作与数据分析》（全课程第7课）。</strong></p>
-<p>参考来源：<a href="https://www.stata.com/links/stata-basics/getting-started/" rel="noopener noreferrer">Stata官方入门教程</a>；<a href="https://www.stata.com/teaching-undergraduates-with-stata/" rel="noopener noreferrer">Stata公开示例数据及统计输出</a>；<a href="https://www.stata-press.com/data/r19/auto.dta" rel="noopener noreferrer">官方1978年汽车数据文件</a>。</p></section><nav><a href="01-05.html">← 第5课</a><a href="../">返回课程目录</a><a href="01-07.html">第7课 →</a></nav></main><footer>计量经济学120天系统课程 · 已授课第6/120课 · 完整正文、代码和自测答案</footer></body></html>
+summarize price weight length</code></pre>
+<p>describe 显示变量类型和标签。isid 检查厂牌车型组合能否唯一定位每行。assert 核对入模字段，若有缺失，脚本会停下来。</p>
+<div class="gridbox" tabindex="0" role="region" aria-label="数据表"><table><thead><tr><th>看哪一处</th><th>应看到什么</th><th>为什么要看</th></tr></thead><tbody><tr><td>tabulate foreign</td><td>美国车 52，进口车 22</td><td>核实分组含义及两组人数。</td></tr><tr><td>summarize price</td><td>74 个价格，均价 6,165.26</td><td>若先读到 69 行，要查样本去向。</td></tr><tr><td>count if missing(rep78)</td><td>5</td><td>仅维修记录存在缺失。</td></tr></tbody></table></div>
+<h3>第二段　用刚讲过的数值检查单位</h3>
+<pre class="worked"><code class="language-stata">ttest price == 6000
+generate double w100 = weight / 100
+correlate price w100</code></pre>
+<p>ttest 中间一列的双侧 p 值应为 0.6313。generate double 将 3,600 磅记为 36 个百磅。correlate 给出相关系数 0.5386，换成磅也不变。</p>
+<p class="prompt"><strong>这五行怎么办？</strong>　模型不用 rep78，保留 74 行。若以后纳入维修记录，再报告样本变化。</p>
+<p class="caption">选做。要复核<a href="01-05.html">第1章第5节</a>的两项换算，可在生成 w100 后分别运行 regress foreign w100 和 regress length w100 i.foreign，读取各自的 w100 系数。</p></section>
+<section class="paper" id="s3"><h2>从一行回归输出，读到两款车的报价</h2>
+<h3>第三段　只改解释变量，保留每一次结果</h3>
+<pre class="worked"><code class="language-stata">regress price w100, vce(robust)
+estimates store A
+regress price w100 i.foreign, vce(robust)
+estimates store B
+regress price w100 i.foreign length, vce(robust)
+estimates store C
+estimates table A B C, b(%9.2f) se(%9.2f) stats(N r2)</code></pre>
+<p>regress 后先写结果，再写解释变量。i.foreign 让美国车作参照。estimates store 在内存中保存结果，最后并列系数 b 与标准误 se。</p>
+<p>给定特征后，若误差方差随特征而变，称为<strong>异方差</strong>。vce(robust) 调整标准误，保留 OLS 系数。它仍依赖观测间的独立性，无法消除混杂。</p>
+<h3>第四段　回到导读的两款道奇</h3>
+<pre class="worked"><code class="language-stata">predict double yhat if e(sample), xb
+generate double err = price - yhat
+list make price yhat err if weight == 3600, noobs</code></pre>
+<p>predict 用模型 C 给估计样本生成线性拟合值。两款车都重 36 百磅，产地编码为 0，车长为 206 英寸。将它们按顺序代入式子。</p>
+<div class="equation">\begin{equation}4,838.02 + 577.47117 \times  36 + 3,573.09 \times  0 - 91.37083 \times  206 \approx  6,804.59\end{equation}</div>
+<div class="gridbox" tabindex="0" role="region" aria-label="数据表"><table><thead><tr><th>车型</th><th>真实价格</th><th>拟合值</th><th>残差（美元）</th></tr></thead><tbody><tr><td>Dodge Diplomat</td><td>4,010.00</td><td>6,804.59</td><td>−2,794.59</td></tr><tr><td>Dodge Magnum</td><td>5,886.00</td><td>6,804.59</td><td>−918.59</td></tr></tbody></table></div>
+<p>两条负残差说明两款车都报高了。两车 1,876 美元的价差全留在残差中，无法据此把价差归给某项配置。</p>
+<p class="caption">软件依据　<a href="https://www.stata.com/manuals/rregress.pdf">Stata 回归手册</a>中的因子变量与稳健标准误。拟合值使用软件保留的完整系数。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 无关字段筛选后的样本量</h2>
+<p>设价格、车重、产地、车长均有值。若误把维修记录也列入必填条件，模型会白白失去哪些样本？原文件有 5 款车未填维修记录。</p><div class="equation">\begin{equation}n=74-x\end{equation}</div><p class="caption">取 x 为未填维修记录的车数。在这个演算中，x = 5 时，无关字段筛选后的样本量约为 69 款。</p><div class="sweep" data-grid="[0.0,1.0,5,[74.0,73.0,72.0,71.0,70.0,69.0,68.0,67.0,66.0,65.0,64.0,63.0,62.0,61.0,60.0,59.0,58.0,57.0,56.0,55.0,54.0,53.0,52.0,51.0,50.0,49.0,48.0,47.0,46.0,45.0,44.0]]">
+<div class="sweephead"><label for="dial">未填维修记录的车数 <b class="dx">5</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>无关字段筛选后的样本量</span><strong class="dy">69</strong> 款</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="无关字段筛选后的样本量随未填维修记录的车数变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="30" value="5" step="1">
+<div class="ticks"><span>0</span><span>拖动或使用方向键</span><span>30</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“未填维修记录的车数”的一个取值，核对两种软件算出的无关字段筛选后的样本量。</p><h3>Stata</h3><pre><code class="language-stata">local x = 5
+display 74-(`x')</code></pre><h3>Python</h3><pre><code class="language-python">x = 5
+y = 74-x
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>若 C 改用磅作单位，原来的 577.47 应变成多少？两辆车的拟合值和检验车重系数为零的 t 值会变化吗？</p><details class="solution"><summary>查看答案与推理</summary><p>单位改变，实质结论不变　系数除以 100，约为 5.7747 美元／磅。重量数值扩大 100 倍，乘积不变，拟合值不变。标准误也除以 100，系数与标准误的比值仍约为 3.85。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p>相关专题　<a href="../v2/modules/M01.html">M01 · 描述、预测与反事实因果</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-01.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/01-06.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/01-06.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="01-05.html">← 完整计量研究流程</a><a href="01-07.html">Python基础操作与数据分析 →</a></nav></section>
+</main></body></html>

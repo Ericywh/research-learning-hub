@@ -1,84 +1,107 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>第1章·第7节｜Python基础操作与数据分析 · 计量经济学120天</title>
-<meta name="description" content="计量经济学120天系统课程第7课：Python DataFrame、官方汽车数据、Stata与Python回归比较及练习答案。"/>
-<style>:root{font-family:system-ui,-apple-system,"Noto Sans SC","Microsoft YaHei",sans-serif;background:#f6f8f7;color:#213b49;font-size:15px;line-height:1.95}*{box-sizing:border-box}body{margin:0}a{color:#176c67}header,main,footer{max-width:940px;margin:auto;padding:16px}header{display:flex;gap:22px;flex-wrap:wrap;font-size:13px}.hero{background:#e6f2ed;border-radius:16px;padding:30px;margin:12px 0 22px}.hero h1{font-size:clamp(25px,4vw,36px);line-height:1.5;margin:13px 0}.hero p,.meta{color:#4c7278}.eyebrow{letter-spacing:.09em;font-size:12px;font-weight:700;color:#24726b}section{background:white;border:1px solid #dce7e3;border-radius:14px;padding:26px;margin:15px 0}section h2{font-size:21px;line-height:1.6;color:#165f59;margin:0 0 12px}h3{font-size:17px;color:#235a5d}p{margin:12px 0}li{margin:7px 0}.equation{background:#f0f6f3;border-radius:10px;padding:20px;overflow-x:auto;text-align:center}pre{background:#182e3b;color:#eef6f8;padding:19px;border-radius:10px;overflow-x:auto;font:12px/1.8 Consolas,Monaco,monospace}p code,li code{background:#eef3f1;padding:2px 4px;border-radius:4px}nav{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;padding:20px 0}.small{font-size:13px;color:#627d80}footer{padding:24px 16px;font-size:12px;color:#667c85}@media(max-width:650px){.hero{padding:19px}section{padding:17px}pre{font-size:11px}.equation{font-size:13px}}</style>
-
-
-
-
-<link rel="stylesheet" href="../course-theme.css?v=20261025-3"><script defer src="../course-theme.js?v=20261025-3"></script><script defer src="../math-typography.js?v=20261104d"></script></head><body><aside class="archive-note" style="margin:20px auto;padding:18px;max-width:940px;background:#fff8e6;border-left:4px solid #b98c3b"><strong>本课保留原稿，尚未逐课实质重写。</strong><p>历史“已授课”为展示状态，不代表本次审校通过。旧文可能包含评审指出的占位代码或重复练习，请优先学习对应新模块：<a href="../v2/modules/M01.html">M01</a>　</p><a href="../archive/2026-10-27/lessons/01-07.html">未经修改的历史档案</a> · <a href="../v2/review.html">修订范围</a><p><a href="../v2/concepts.html">术语不熟悉？先读基础概念讲解册</a></p></aside>
-<header><a href="../">← 120节课程目录</a><a href="../../study/#courses">学习中心</a></header>
-<main>
-<div class="hero"><div class="eyebrow">CHAPTER 01 · LESSON 07 / 120</div>
-<h1>第1章·第7节｜Python基础操作与数据分析</h1>
-<p>2026年10月13日 · 预计学习10—15分钟</p>
-<p>如何用Python进行数据清洗、描述统计、可视化与OLS回归，并与Stata核对结果？</p>
-<p class="small">上一讲：Stata基础操作与数据分析 · 下一讲：一元线性回归</p></div>
-<section><p>全课程第7课 / 共120课｜2026年10月13日｜预计学习10—15分钟。</p>
-</section><section><h2>一、通俗理解</h2>
-<p>研究“汽车越重，价格是否越高”时，原始数据通常不能直接用于回归：需要先检查字段、删除相关变量的缺失值、构造统一单位、观察分布，再估计模型。Python中的 <strong>DataFrame（数据框）</strong> 是按行、列组织的数据表：每行是一辆车型记录，每列是价格、重量等变量。<code>pandas</code> 负责数据整理，<code>matplotlib</code> 负责画图，<code>statsmodels</code> 负责统计建模。Python的优势不是自动得出因果结论，而是可以把数据处理和估计写成一份可重复运行的程序。</p>
-</section><section><h2>二、核心理论与公式</h2>
-<p>描述统计先回答“样本的典型水平是多少”。价格的样本均值为：</p>
-<div class="equation">\begin{equation}
-\bar p=\frac{1}{n}\sum_{i=1}^{n}price_i
-\end{equation}</div>
-<p>其中 <span class="inline-math">\(n\)</span> 是非缺失价格记录数。均值容易受到极端高价车型影响，因此还应检查最小值、最大值与标准差。</p>
-<p>随后考察控制产地类别后的条件线性关系：</p>
-<div class="equation">\begin{equation}
-price_i=\alpha+\beta\,weight100_i+\gamma\,foreign_i+u_i
-\end{equation}</div>
-<p><code>weight100=weight/100</code>，所以 <span class="inline-math">\(\beta\)</span> 的单位是“美元/100磅”；<code>foreign</code> 为0/1变量，<span class="inline-math">\(\gamma\)</span> 表示在重量相同的模型条件下，进口与国产车型的预测价格差。OLS（普通最小二乘法）选择系数，使样本残差平方和最小。系数可被计算需要解释变量无完全共线性；要作可信的统计推断还需合适的抽样与误差条件；要作因果解释则需要更强的外生性等识别条件。</p>
-</section><section><h2>三、实证案例与数据</h2>
-<p>继续使用Stata官方1978年汽车数据 <code>auto.dta</code>，原始数据有<strong>74条车型记录、12个变量</strong>，属于截面数据。研究变量为价格 <code>price</code>（美元）、重量 <code>weight</code>（磅）、产地 <code>foreign</code>（0国产、1进口）。Stata用 <code>sysuse auto</code> 读取；Python从<a href="https://www.stata-press.com/data/r19/auto.dta" rel="noopener noreferrer">Stata Press公开数据地址</a>读取同一数据。两端都只保留这三个变量的完整观测，避免软件默认缺失处理造成样本不一致。官方示例报告原始样本的平均价格约6165美元、平均重量约3019磅；本课不虚构未运行的回归系数。</p>
-</section><section><h2>四、Stata与Python实现</h2>
-<h3>4.1 Stata</h3>
-<pre><code class="language-javascript">* 读取官方汽车数据并固定共同样本
-sysuse auto, clear
-keep if !missing(price, weight, foreign)
-* 查看总体描述统计与按产地分组的价格
-summarize price weight
-bysort foreign: summarize price
-* 以100磅为单位构造重量变量
-generate weight100 = weight/100
-* 绘制价格—重量散点图
-scatter price weight
-* 产地控制变量；异方差稳健标准误
-regress price c.weight100 i.foreign, vce(robust)</code></pre>
-<p><code>bysort foreign:</code> 表示先按产地分组，再分别执行命令；<code>i.foreign</code> 告诉Stata把产地视为分类变量。回归结果重点看 <code>weight100</code> 的系数、稳健标准误及样本数。</p>
-<h3>4.2 Python</h3>
-<p>先安装依赖：<code>pip install pandas matplotlib statsmodels</code>。</p>
-<pre><code class="language-python">import pandas as pd
-import matplotlib.pyplot as plt
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第1章·第7节｜Python基础操作与数据分析 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="Python 怎样独立复算同一张表？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="01-07">
+<main><div class="hero lesson-hero"><h1>第1章·第7节｜Python基础操作与数据分析</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>Python 怎样独立复算同一张表？</h2>
+<p>新建 Python 脚本，工作目录指向 <a href="https://www.stata-press.com/data/r19/auto.dta">auto.dta</a> 所在文件夹。用 pandas 读表，用 statsmodels 回归。代码按页接续，复制时保留缩进。</p><p class="caption">实作准备　将 <a href="https://www.stata-press.com/data/r19/auto.dta">auto.dta</a> 保存到工作目录。先保存手头数据，在新会话中运行本节代码。</p></section>
+<section class="paper" id="s2"><h2>问题与证据</h2>
+<h3>第一段　把文件读成一张有行列标签的表</h3>
+<pre class="worked"><code class="language-python">import pandas as pd
 import statsmodels.formula.api as smf
 
-# 读取与Stata相同的官方数据，保留产地数值编码
-url = &quot;https://www.stata-press.com/data/r19/auto.dta&quot;
-df = pd.read_stata(url, convert_categoricals=False)
-# 选择变量、去除缺失值，并生成每100磅重量
-d = df[[&quot;price&quot;, &quot;weight&quot;, &quot;foreign&quot;]].dropna().copy()
-d[&quot;weight100&quot;] = d[&quot;weight&quot;] / 100
-# 描述统计及分组均值
-print(d[[&quot;price&quot;, &quot;weight&quot;]].describe())
-print(d.groupby(&quot;foreign&quot;)[&quot;price&quot;].agg([&quot;count&quot;, &quot;mean&quot;]))
-# 绘制散点图
-d.plot.scatter(x=&quot;weight&quot;, y=&quot;price&quot;)
-plt.tight_layout()
-plt.show()
-# 相同线性模型；HC1稳健标准误
-fit = smf.ols(&quot;price ~ weight100 + C(foreign)&quot;, data=d).fit(
-    cov_type=&quot;HC1&quot;
-)
-print(fit.summary())</code></pre>
-<p><code>dropna()</code> 删除所选变量存在缺失的行；<code>groupby()</code> 计算各产地组统计量；<code>C(foreign)</code> 指定分类变量。两种软件在相同样本、编码和模型下，点估计应一致；Stata的 <code>vce(robust)</code> 与Python的 <code>HC1</code> 对应常用异方差稳健协方差估计。若标准误出现差异，先核对样本、变量编码和自由度处理，而不是直接认定某个软件算错。</p>
-</section><section><h2>五、初学者避坑</h2>
-<p><strong>其一，混淆“读取成功”与“数据可用”。</strong> 应检查数据类型、缺失和异常值；本例不能因为显示74行，就默认任何变量都完整。</p>
-<p><strong>其二，忽视分类变量编码。</strong> Python若直接写 <code>+ foreign</code>，在本例0/1变量下点估计仍相同，但对有三个及以上类别的变量不能照搬；应使用 <code>C()</code>。</p>
-<p><strong>其三，把稳健标准误当作因果识别。</strong> 它主要调整不确定性估计，不能消除遗漏变量、反向因果或样本选择偏差。</p>
-</section><section><h2>六、今日练习</h2>
-<p><strong>概念题：</strong> DataFrame、<code>dropna()</code> 与 <code>groupby()</code> 分别负责什么？</p>
-<p><strong>实操题：</strong> 某车型 <code>weight=3200</code> 磅，<code>weight100</code> 等于多少？如何用Python分别计算国产、进口汽车的平均价格？</p>
-<p><strong>参考答案：</strong> DataFrame是行列数据表；<code>dropna()</code> 删除指定字段存在缺失的观测；<code>groupby()</code> 按类别汇总。3200/100=32；执行 <code>d.groupby(&quot;foreign&quot;)[&quot;price&quot;].mean()</code> 即可得到两组样本均价，不必预先猜测数值。</p>
-</section>
-<nav><a href="01-06.html">← 第6课</a><a href="../">返回课程目录 →</a></nav>
-</main><footer>计量经济学120天系统课程 · 本文基于已授课第7课私人Notion完整原文公开排版；不包含任何私人笔记或受限材料。</footer></body></html>
+d = pd.read_stata("auto.dta", convert_categoricals=False)
+cols = ["make", "price", "weight", "foreign", "length"]
+print(d[cols + ["rep78"]].isna().sum())
+assert d["make"].is_unique and len(d) == 74
+assert not d[cols].isna().any().any()
+assert set(d["foreign"]) == {0, 1}
+d["w100"] = d["weight"] / 100</code></pre>
+<p>d 是整张表，d[&quot;price&quot;] 是一列，d[cols] 则按列名清单取多列。isna() 把缺失位置标成 True，sum() 按列计数。检查中 rep78 有 5 个缺失，入模列都完整。代码保留产地的原始 0、1 编码，避免两套软件把参照组设反。</p>
+<h3>第二段　把“每次只改变一个条件”写进循环</h3>
+<pre class="worked"><code class="language-python">specs = ["w100", "w100 + foreign", "w100 + foreign + length"]
+models = []
+for x in specs:
+    fit = smf.ols("price ~ " + x, data=d, missing="raise")
+    m = fit.fit(cov_type="HC1", use_t=True)
+    models.append(m)
+    lo, hi = m.conf_int().loc["w100"]
+    print(int(m.nobs), m.df_resid, m.rsquared)
+    print(m.params["w100"], m.bse["w100"], lo, hi)</code></pre>
+<p>每轮把一组解释变量放到波浪号右边，左边是价格。公式写法默认加截距。missing=&quot;raise&quot; 让意外缺失直接报错。模型结果 m 中，params 给系数，bse 给标准误，conf_int() 生成区间，loc 按变量名取出车重那一行。</p>
+<p class="prompt"><strong>先对齐模型，再比较区间</strong>　这里显式使用 HC1 和 t 分布。每轮的第一行依次输出样本量、残差自由度、R²。第二行打印车重系数、标准误及两个区间端点。对照<a href="01-05.html">第1章第5节</a>时只在最后一步舍入。</p></section>
+<section class="paper" id="s3"><h2>结果不一样，怎样找到第一处分歧？</h2>
+<h3>第三段　逐行核对拟合值</h3>
+<pre class="worked"><code class="language-python">d["yhat"] = models[2].fittedvalues
+d["err"] = d["price"] - d["yhat"]
+print(d.loc[d.weight == 3600, ["make", "price", "yhat", "err"]])</code></pre>
+<p>Python 从 0 开始编号，models[2] 是第三个模型。loc 逗号前的条件选车，逗号后的清单选列。先核对这两款车是否都出现，再核对价格、拟合值和残差，最后再查整张回归表。</p>
+<h3>故障一　同样写了三个解释变量，系数却是 604.29</h3>
+<p>这是可以复现的错误。如果对完整原表执行 d.dropna()，所有列都必须非缺失，rep78 缺失的 5 款车也被删掉。下表只改变这个筛选条件。</p>
+<div class="gridbox" tabindex="0" role="region" aria-label="数据表"><table><thead><tr><th>模型 C 的样本条件</th><th>车型数</th><th>车重系数</th><th>稳健标准误</th></tr></thead><tbody><tr><td>只检查实际用到的字段</td><td>74</td><td>577.47</td><td>150.17</td></tr><tr><td>误要求维修记录也完整</td><td>69</td><td>604.29</td><td>157.56</td></tr></tbody></table></div>
+<p>用下面一行找出被误删的五款车。它们分别是 AMC Spirit、Buick Opel、Plym. Sapporo、Pont. Phoenix 和 Peugeot 604。后者的价格为 12,990 美元。删掉的车型不同，估计结果当然可能改变。不能因为数字看起来更大就采用 69 行。</p>
+<pre class="worked"><code class="language-python">print(d.loc[d["rep78"].isna(), "make"].tolist())</code></pre>
+<h3>故障二　系数一致，区间的端点对不上</h3>
+<p>两边先比较标准误。如果一边用常规算法，一边用 HC1，标准误就可能不同。若连标准误都相同，继续查区间是用正态分布还是 t 分布。C 估计 4 个参数，含截距，残差自由度为 74−4＝70。</p>
+<p>正态分布的 95% 临界值约为 1.960，自由度 70 的 t 临界值约为 1.994。使用同一标准误，后者的区间略宽。Python 的 use_t=True 把这一步写明。</p>
+<p class="caption">本次核对使用 Stata 19.5、Python 3.13、pandas 3.1.2、statsmodels 0.15.0。参见<a href="https://www.statsmodels.org/stable/generated/statsmodels.regression.linear_model.RegressionResults.get_robustcov_results.html">statsmodels 稳健协方差说明</a>。</p>
+<p class="prompt"><strong>核对顺序</strong>　先比车型名单和变量单位，再比公式、截距与参照组，最后比标准误和临界值。两个样本行数相同，也要核对它们是否为同一批车型。</p><h3>重新留出 15 款车，检验报价误差</h3><p>前面已经见过全表。这里为演示留出检验，重新划分训练集和测试集，只用训练集估计每条报价规则。不能把全表回归的拟合值当成测试集预测。</p>
+<h3>第四段　固定留出规则，重新训练</h3>
+<pre class="worked"><code class="language-python">test = d.index % 5 == 0
+train, hold = d.loc[~test], d.loc[test]
+assert (len(train), len(hold)) == (59, 15)
+median = train["price"].median()
+print(median, (hold["price"] - median).abs().mean())
+for x in ["1"] + specs:
+    m = smf.ols("price ~ " + x, data=train).fit()
+    y = m.predict(hold)
+    print(x, (hold["price"] - y).abs().mean())</code></pre>
+<p>这里 d 保持读入时的原顺序，行号从 0 开始。% 取余数，余数为 0 的行进入测试集。~test 把选择反过来，得到训练集。公式右边只写 1 表示只估计截距，此时每款车都报训练集均价。</p>
+<div class="gridbox" tabindex="0" role="region" aria-label="数据表"><table><thead><tr><th>报价规则</th><th>MAE（美元）</th><th>与哪一种报价比较</th></tr></thead><tbody><tr><td>训练集均价 6,161.54</td><td>1,960.25</td><td>基准之一</td></tr><tr><td>训练集中位数 4,890</td><td>1,882.53</td><td>换一个固定报价</td></tr><tr><td>A　仅用重量</td><td>1,878.00</td><td>比中位数少错约 4.54</td></tr><tr><td>B　再加产地</td><td>1,393.46</td><td>比 A 少错约 484.53</td></tr><tr><td>C　再加车长</td><td>1,126.66</td><td>比 B 少错约 266.81</td></tr></tbody></table></div>
+<p class="caption">先以原始精度计算差额，再显示到美分。按文件行序确定留出集，无随机抽样。</p>
+<h3>为什么挑一个强一点的基准？</h3>
+<p>若每款只能报同一个价，均值让训练集平方误差和最小，中位数让绝对误差和最小。本次用绝对误差评分，拿中位数作比较尤其有用。只看均价会觉得车重贡献了 82.25 美元的改善，换成中位数只剩 4.54 美元。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 测试集平均绝对误差</h2>
+<p>做一次新的构造练习。固定其中一款车绝对误差为 3,000 美元。其余车型的绝对误差如何影响平均值？这里不再用测试误差选择模型。</p><div class="equation">\begin{equation}MAE=(x+3000)/15\end{equation}</div><p class="caption">取 x 为测试集中其余 14 款的误差总和。在这个演算中，x = 14000 时，测试集平均绝对误差约为 1133.33 美元。</p><div class="sweep" data-grid="[0.0,500.0,28,[200.0,233.3333333333,266.6666666667,300.0,333.3333333333,366.6666666667,400.0,433.3333333333,466.6666666667,500.0,533.3333333333,566.6666666667,600.0,633.3333333333,666.6666666667,700.0,733.3333333333,766.6666666667,800.0,833.3333333333,866.6666666667,900.0,933.3333333333,966.6666666667,1000.0,1033.3333333333,1066.6666666667,1100.0,1133.3333333333,1166.6666666667,1200.0,1233.3333333333,1266.6666666667,1300.0,1333.3333333333,1366.6666666667,1400.0,1433.3333333333,1466.6666666667,1500.0,1533.3333333333,1566.6666666667,1600.0,1633.3333333333,1666.6666666667,1700.0,1733.3333333333,1766.6666666667,1800.0,1833.3333333333,1866.6666666667,1900.0,1933.3333333333,1966.6666666667,2000.0,2033.3333333333,2066.6666666667]]">
+<div class="sweephead"><label for="dial">测试集中其余 14 款的误差总和 <b class="dx">14000</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>测试集平均绝对误差</span><strong class="dy">1133.3</strong> 美元</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="测试集平均绝对误差随测试集中其余 14 款的误差总和变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="56" value="28" step="1">
+<div class="ticks"><span>0</span><span>拖动或使用方向键</span><span>28000</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“测试集中其余 14 款的误差总和”的一个取值，核对两种软件算出的测试集平均绝对误差。</p><h3>Stata</h3><pre><code class="language-stata">local x = 14000
+display ((`x')+3000)/15</code></pre><h3>Python</h3><pre><code class="language-python">x = 14000
+y = (x+3000)/15
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>如果现在根据测试结果挑中 C，再用同一批车宣传未来误差只有 1,126.66 美元，问题出在哪里？下一次怎样验收？</p><details class="solution"><summary>查看答案与推理</summary><p>参与选型的数据已经提供了信息　如果用这 15 款车挑选模型，它们就在帮助选择赢家。锁定模型后，应用新的独立样本验收。目标是下一年度报价时，按时间保留以后上市的车型更合适。</p></details><h3 id="project">章末应用 · 发送续保提醒后，续保率反而更低？</h3><p>某保险公司准备决定下个月是否继续发送一条额外的短信。所有客户原有的必要通知保持不变。业务部门从当月到期名单里选了 100 人加发短信，另有 100 人没有加发。主管看了总数，怀疑短信让客户更不愿意续保。</p>
+<h3>给你的材料</h3>
+<p>每人只有一份当月到期的保单。新客户首次面临续保，老客户至少有一次既往续保。系统在到期前 7 天记录是否加发，续保结果统一观察到到期后 30 天。所有人都已走完观察期，发送和续保字段均完整。</p>
+<div class="gridbox" tabindex="0" role="region" aria-label="数据表"><table><thead><tr><th>客户类型</th><th>加发人数</th><th>其中续保</th><th>未加发人数</th><th>其中续保</th></tr></thead><tbody><tr><td>新客户</td><td>80</td><td>48</td><td>20</td><td>10</td></tr><tr><td>老客户</td><td>20</td><td>18</td><td>80</td><td>64</td></tr><tr><td>合计</td><td>100</td><td>66</td><td>100</td><td>74</td></tr></tbody></table></div>
+<p class="caption">本题是专为讲解分组比较而构造的确定性计数，不含真实客户数据。两列“其中续保”都是人数。</p>
+<h3>给主管写一条短消息</h3>
+<p><strong>先算总数。</strong> 以“加发组减未加发组”为方向，两组续保率相差多少个百分点？如果只能写一句关于这 200 人的事实，你会怎样写？</p>
+<p><strong>再看分组。</strong> 分别算出新、老客户中两组续保率之差。如果两组都按一半新客户、一半老客户来计算，结果变成多少？为什么方向会变化？</p>
+<p><strong>决定能否推广。</strong> 业务员知道哪些客户最近表达过退保意向，这些信息没有出现在表中。即使分组后方向一致，你愿意据此承诺下月能多续保多少单吗？</p>
+<h3>再给数据同事留两条要求</h3>
+<p>一份保单在系统里可能有多条短信日志。请写清最终分析表的一行代表什么，如何防止同一客户因多次发送而重复计数。再设计一次能识别“安排加发一条短信”影响的比较，说明谁进分母。</p>
+<p class="prompt"><strong>交卷前</strong>　把每句“提高”“降低”圈出来。它说的是样本中的差距，还是你认为改动方案后会发生的变化？写完再展开案例解析。</p><details class="solution"><summary>案例解析 · 两组差了 8 个百分点，分组后为何反向？</summary><h3>第一步　每个百分比都写出分母</h3>
+<div class="gridbox" tabindex="0" role="region" aria-label="数据表"><table><thead><tr><th>比较对象</th><th>加发短信</th><th>未加发</th><th>差值（百分点）</th></tr></thead><tbody><tr><td>全部客户</td><td>66 / 100＝66%</td><td>74 / 100＝74%</td><td>−8</td></tr><tr><td>新客户</td><td>48 / 80＝60%</td><td>10 / 20＝50%</td><td>+10</td></tr><tr><td>老客户</td><td>18 / 20＝90%</td><td>64 / 80＝80%</td><td>+10</td></tr></tbody></table></div>
+<p>加发组有八成新客户，未加发组只有两成。新客户在两组里的续保率都较低。把新、老客户合并时，加发组给较低的续保率分配了更大权重，结果就可能反向。这是辛普森悖论的一种表现。</p>
+<h3>第二步　把两组放在相同的客户构成下</h3>
+<p>取全部 200 人的客户构成，新老各半。加发组按统一权重计算为 (60%＋90%) / 2＝75%。未加发组为 (50%＋80%) / 2＝65%。两者相差 10 个百分点。用相同权重重新计算平均值的做法叫作<strong>标准化</strong>。</p>
+<p>统一权重消除了已记录的新老客户占比差异，却没有消除同一类客户中退保意向的差异。若业务员更常提醒有退保意向的人，而这种意向又预示较低的续保率，分组内的比较仍可能低估提醒的作用。</p>
+<h3>第三步　留下可以执行的下一次比较</h3>
+<p>将日志先按保单号和到期日汇总，保留是否加发及发送次数，再与完整到期名单核对。一条保单到期记录占一行。只有确认发送日志完整时，未匹配到发送记录才可记为未发送。</p>
+<p>下月在新、老客户中分别随机安排一半人加发，另一半维持原流程。按最初分配统计所有到期客户，即使短信发送失败也保留在原组。这样估计的是安排加发的平均效果。若只分析成功送达者，联系方式是否有效又可能引入选择。</p>
+<p class="prompt"><strong>给主管的短消息</strong>　本月加发组续保率低 8 个百分点，但其新客户更多。统一新老客户占比后，加发组高 10 个百分点。现有记录不足以判断短信的净效果，建议下月保留常规通知，并在两类客户内分别随机试验额外提醒。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p>相关专题　<a href="../v2/modules/M01.html">M01 · 描述、预测与反事实因果</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-01.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/01-07.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/01-07.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="01-06.html">← Stata基础操作与数据分析</a><a href="02-01.html">一元线性回归 →</a></nav></section>
+</main></body></html>

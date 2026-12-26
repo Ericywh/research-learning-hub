@@ -1,20 +1,40 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第3章·第6节｜自相关 · DAY 28</title><meta name="description" content="自相关：理论公式、数据、双软件代码和练习答案。"><style>body{margin:0;background:#f6f9fa;color:#243a49;font:16px/1.9 system-ui,"Noto Sans SC",sans-serif}main{max-width:1050px;margin:0 auto;padding:25px}.hero{background:linear-gradient(120deg,#163c50,#236d72);border-radius:15px;padding:33px;color:#fff}.hero h1,.hero p{color:#fff}.hero h1{font-size:clamp(24px,4vw,38px)}.badge{background:#e7f1d5;color:#29484b;border-radius:13px;padding:5px 10px;font-size:12px}.paper{background:#fff;border:1px solid #d9e6e9;border-radius:12px;padding:26px;margin:17px 0}.paper h2{color:#264957;font-size:21px}.equation{padding:15px;background:#f0f6f6;overflow:auto}details{border:1px solid #d0dfe2;border-radius:9px;margin:12px 0;overflow:hidden}summary{cursor:pointer;background:#ebf3f4;padding:12px}pre{overflow:auto;background:#173044;color:#f1f9fc;margin:0;padding:17px;line-height:1.6}pre code{white-space:pre;font:12px/1.7 monospace}a{color:#14717b}@media(max-width:600px){main{padding:12px}.paper,.hero{padding:20px}}</style><meta name="course-status" content="taught"><script defer src="../math-typography.js?v=20261104d"></script></head><body><aside class="archive-note" style="margin:20px auto;padding:18px;max-width:940px;background:#fff8e6;border-left:4px solid #b98c3b"><strong>本课保留原稿，尚未逐课实质重写。</strong><p>历史“已授课”为展示状态，不代表本次审校通过。旧文可能包含评审指出的占位代码或重复练习，请优先学习对应新模块：<a href="../v2/modules/M12.html">M12</a>　</p><a href="../archive/2026-10-27/lessons/03-06.html">未经修改的历史档案</a> · <a href="../v2/review.html">修订范围</a><p><a href="../v2/concepts.html">术语不熟悉？先读基础概念讲解册</a></p></aside><main><p><a href="../index.html">← 返回计量经济学120天课程目录</a></p><div class="hero"><small>DAY 28 / 120 · CHAPTER 3</small><h1>第3章·第6节｜自相关</h1><span class="badge">已授课</span><p>七模块课程正文 · Stata + Python · 约10—15分钟</p></div><article><section class="paper" id="s1"><h2>一、通俗理解</h2><p>本课研究《自相关》的核心问题。自相关表示不同时点或同一组内误差相关，普通HC1并不解决所有依赖结构，时间序列可能需要HAC推断。理解这一问题时，不应从软件命令倒推出研究设计，而应先确定研究对象、估计量和数据提供的变异。识别假设、比较对象和统计推断构成解释结果的共同基础。判断统计关联是否可以上升为因果解释，必须给出额外可辩护的识别条件。</p><p>直觉上先问“相对于哪个对照，改变了什么、未观测因素是否可比”，再写回归方程。即使数据非常多或结果显著，也不能省略这一步。对于方法不匹配的公开示例，宁可明确使用教学模拟，也不能伪装为可信的现实因果证据。</p></section>
-<section class="paper" id="s2"><h2>二、核心理论与公式</h2><p>本节重要的数学表达式如下。自相关表示不同时点或同一组内误差相关，普通HC1并不解决所有依赖结构，时间序列可能需要HAC推断。式中的下标、参数和条件必须由数据结构与研究目的界定。涉及潜在结果时，要区分可观察结果和反事实；涉及协方差或条件均值时，应明确是总体假设还是样本估计。任何公式只有在相应外生性、满秩、时间结构或连续性条件下才具备预期的识别意义。</p><div class="equation">\begin{equation}
-\operatorname{Cov}(u_t,u_{t-1}\mid X)\neq0
-\end{equation}</div><p>检验与估计所需的矩条件、概率模型或识别假设要与这里的对象一致：完全共线性影响参数可识别性；异方差主要影响常规协方差估计；内生性则可能破坏OLS的一致性。不要以为使用HC1就能同时解决这些问题。</p></section>
-<section class="paper" id="s3"><h2>三、实证案例与数据</h2><p>使用Stata官方1978年汽车教学数据auto.dta。价格price、重量weight、油耗mpg、进口标记foreign及必要的长度length。原始数据不是随机政策试验，解释以条件关联与诊断为主。教学时先检查观测单位、变量类型、缺失与筛选规则，确保Stata和Python的有效样本一致。公开数据由Stata Press提供，可以在链接下载，其中没有编造真实政策、论文或因果效应估计结果。 <a href="https://www.stata-press.com/data/r19/auto.dta">官方公开数据文件</a>。</p><p>按照预先确定的口径筛选样本。对处理变量，必须说明其赋值规则与时点；对连续自变量，必须说明量纲；对面板数据，必须说明主体、时间与缺失结构。分析没有实际运行，因此本页只给出计算流程，不填写未经验证的回归系数或p值。</p></section>
-<section class="paper" id="s4"><h2>四、Stata与Python实现</h2><p>以下Stata和Python采用相同数据文件或相同透明模拟公式，目的是让估计流程可以复核。不能将未实际执行的程序输出标记为“已运行”。</p><h3>Stata</h3><details><summary>展开 Stata 完整代码</summary><pre><code class="language-stata">use &quot;https://www.stata-press.com/data/r19/auto.dta&quot;, clear
-keep if !missing(price,weight,mpg,foreign)
-regress price weight mpg i.foreign, vce(robust)
-rvfplot, yline(0)
-regress price weight mpg i.foreign
-estat hettest, rhs
-estat vif</code></pre></details><h3>Python</h3><details><summary>展开 Python 完整代码</summary><pre><code class="language-python">import pandas as pd,statsmodels.formula.api as smf
-from statsmodels.stats.diagnostic import het_breuschpagan
-df=pd.read_stata(&quot;https://www.stata-press.com/data/r19/auto.dta&quot;,convert_categoricals=False)
-df=df[[&quot;price&quot;,&quot;weight&quot;,&quot;mpg&quot;,&quot;foreign&quot;]].dropna()
-f=smf.ols(&quot;price ~ weight + mpg + C(foreign)&quot;,df).fit()
-print(&quot;N:&quot;,len(df),&quot;BP/Koenker:&quot;,het_breuschpagan(f.resid,f.model.exog,robust=True)[:2])</code></pre></details><p>Stata het-test与Python Koenker版本不保证p值一致，诊断拒绝只说明对应统计假设受到挑战。若两端自由度、小样本修正或处理变量定义不同，应先核对这些选择，再比较系数和标准误；不能为了获得更小p值而选择软件。</p></section>
-<section class="paper" id="s5"><h2>五、初学者避坑</h2><p>误区一：把“自相关”当成所有数据都适用的默认模型。自相关表示不同时点或同一组内误差相关，普通HC1并不解决所有依赖结构，时间序列可能需要HAC推断。误区二：仅根据p值判断假设成立。研究设计的关键条件往往不能由一个显著性检验直接证明。误区三：忽略样本和标准误口径。Stata het-test与Python Koenker版本不保证p值一致，诊断拒绝只说明对应统计假设受到挑战。应逐项记录样本量、变量单位、基准组、模型估计方法以及置信区间的计算约定。</p></section>
-<section class="paper" id="s6"><h2>六、今日练习</h2><p><strong>概念题：</strong>请说明本课《自相关》针对的核心统计对象，并指出一个不能只依靠显著性结果验证的条件。</p><details><summary>查看概念题答案</summary><p>自相关表示不同时点或同一组内误差相关，普通HC1并不解决所有依赖结构，时间序列可能需要HAC推断。相应模型还需要关于数据生成机制、可比性或外生性的条件，显著性本身不会验证这些条件。</p></details><p><strong>计算或应用题：</strong>某项教学示例中斜率估计为2、HC1标准误为0.5，求t值并解释局限。</p><details><summary>查看计算题答案</summary><p>t=4；在所用模型下给出零系数的统计检验证据，不证明遗漏变量不存在，也不意味着因果识别成功。</p></details></section>
-<section class="paper" id="s7"><h2>七、学习进度</h2><p><strong>第3章·第6节｜自相关（全课程第28课 / 共120课）</strong>，课程网站状态：<strong>已授课</strong>。本课正文、公式、Stata与Python示例及练习答案已在GitHub归档。</p><p>下一课：<a href="03-07.html">第3章·第7节｜异常值与杠杆点</a>（全课程第29课）。具体软件结果以实际运行核验为准，不补造未经执行的估计数值。</p></section></article></main></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第3章·第6节｜自相关 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="十二个月的数据，真的相当于十二次独立观察吗？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="03-06">
+<main><div class="hero lesson-hero"><h1>第3章·第6节｜自相关</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>十二个月的数据，真的相当于十二次独立观察吗？</h2>
+<p>一家企业用月度数据预测现金缺口。一次供应中断可能持续数月，于是模型往往连续几个月低估缺口。即使每月误差的方差完全相同，年度均值的标准误也可能算小。用一个六个月的例子看清少算了哪几项。</p><p class="caption">本节用构造情境演算。数字用于展示比较方法。</p><h3>先区分序列有趋势和误差有记忆</h3><p>销量本身有季节变化，不能单凭它断定回归误差存在自相关。先明确均值模型中已经解释了哪些趋势、节日和政策变化。解释之后，若相邻期误差仍倾向于同号，称为正的序列相关。正负交替则可能对应负相关。</p>
+<p>把当前误差写成上期误差的一半加上一个新的独立冲击。在稳定状态下，若每期方差为 1，相隔一期的协方差就是 0.5，相隔两期就是 0.25。影响随着时间逐渐减弱，但没有在月末自动归零。</p></section>
+<section class="paper" id="s2"><h2>把六个月的方差逐项加起来</h2>
+<p>设六个月误差均值为 m。六个单月方差贡献 6。相邻月有五对，隔一个月有四对，依次递减。每对在方差展开中出现两次。最后除以 6²，因为求均值时每个月的权重是 1/6。</p>
+<p class="identity">Var(m) = [6 + 2 × (5 × 0.5 + 4 × 0.5² + 3 × 0.5³ + 2 × 0.5⁴ + 0.5⁵)] / 36</p>
+<p>这个构造例得到 0.390625，标准误为 0.625。若当作独立月份，只会得到 1/6 的方差，标准误约 0.408。忽略相互联系就把同一冲击误当成多次新信息。这一算式针对均值，一般回归还要计入各观测对斜率的权重。</p></section>
+<section class="paper" id="s3"><h2>把日历恢复后再做检查</h2>
+<p>先按日期排序，确认缺月、重复月份和跨企业拼接。按行挪一格可能把四月当成二月的下一期。检查残差时序图与自相关图，若有年度季节性，还要关注相隔十二个月的误差。</p>
+<p>若均值式可信且序列满足弱依赖等条件，可考虑能容纳异方差与短程自相关的 HAC 标准误，并说明滞后窗口为何覆盖相关的冲击期。若滞后结果与当前误差相关，单改标准误无法恢复正确的斜率。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 三个月平均误差的标准差</h2>
+<p>每月误差标准差为 1 万元。三个连续月份中有两对相邻月份，一对跨两个月，其相关系数是相邻相关系数的平方。先停在零，再观察正负相关的差别。</p><div class="equation">\begin{equation}\sigma_{\bar u}=\frac{\sqrt{3+4x+2x^2}}{3}\end{equation}</div><p class="caption">取 x 为相邻月份的误差相关系数。在这个演算中，x = 0.5 时，三个月平均误差的标准差约为 0.781736 万元。</p><div class="sweep" data-grid="[-0.9,0.05,28,[0.3366501646,0.340750805,0.3464101615,0.3535533906,0.362092683,0.3719318934,0.3829708431,0.3951089864,0.4082482905,0.4222953153,0.4371625683,0.4527692569,0.469041576,0.4859126579,0.5033222957,0.5212165257,0.5395471352,0.5582711408,0.5773502692,0.5967504597,0.6164414003,0.6363961031,0.6565905201,0.6770032004,0.6976149845,0.7184087354,0.7393691004,0.7604823031,0.78173596,0.8031189202,0.8246211251,0.846233485,0.8679477711,0.889756521,0.9116529554,0.9336309049,0.9556847458]]">
+<div class="sweephead"><label for="dial">相邻月份的误差相关系数 <b class="dx">0.5</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>三个月平均误差的标准差</span><strong class="dy">0.78174</strong> 万元</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="三个月平均误差的标准差随相邻月份的误差相关系数变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="36" value="28" step="1">
+<div class="ticks"><span>-0.9</span><span>拖动或使用方向键</span><span>0.9</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“相邻月份的误差相关系数”的一个取值，核对两种软件算出的三个月平均误差的标准差。</p><h3>Stata</h3><pre><code class="language-stata">local x = 0.5
+display sqrt((((3+(4*(`x')))+(2*((`x')^2)))/9))</code></pre><h3>Python</h3><pre><code class="language-python">from math import sqrt
+x = 0.5
+y = sqrt((3+4*x+2*x**2)/9)
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>两个季度误差的方差都为 4，相关系数为 −0.5。两期平均误差的方差是多少？如果忽略相关性，方向会怎样？</p><details class="solution"><summary>查看答案与推理</summary><p>协方差为 −0.5 × 2 × 2 = −2。均值方差为 (4 + 4 − 4)/4 = 1。若按独立处理，得到 2，反而估高了。正相关使同号偏差更易累积，负相关在这道均值题中让两期误差相互抵消。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p>相关专题　<a href="../v2/modules/M12.html">M12 · 共线性、杠杆与HAC</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-03.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/03-06.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/03-06.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="03-05.html">← 异方差检验与稳健标准误</a><a href="03-07.html">异常值与杠杆点 →</a></nav></section>
+</main></body></html>

@@ -1,20 +1,40 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第7章·第1节｜面板数据整理 · DAY 75</title><meta name="description" content="面板数据整理：理论公式、数据、双软件代码和练习答案。"><style>body{margin:0;background:#f6f9fa;color:#243a49;font:16px/1.9 system-ui,"Noto Sans SC",sans-serif}main{max-width:1050px;margin:0 auto;padding:25px}.hero{background:linear-gradient(120deg,#173c50,#226d72);border-radius:16px;padding:33px;color:#fff}.hero h1,.hero p{color:#fff}.hero h1{font-size:clamp(24px,4vw,38px)}.badge{background:#e7f1d5;color:#29484b;border-radius:13px;padding:5px 10px;font-size:12px}.paper{background:#fff;border:1px solid #d9e6e9;border-radius:12px;padding:26px;margin:17px 0}.paper h2{color:#264957;font-size:21px}.equation{padding:15px;background:#f0f6f6;overflow:auto}details{border:1px solid #d0dfe2;border-radius:9px;margin:12px 0;overflow:hidden}summary{cursor:pointer;background:#ebf3f4;padding:12px}pre{overflow:auto;background:#173044;color:#f1f9fc;margin:0;padding:17px;line-height:1.6}pre code{white-space:pre;font:12px/1.7 monospace}a{color:#14717b}@media(max-width:600px){main{padding:12px}.paper,.hero{padding:20px}}</style><meta name="course-status" content="taught"><script defer src="../math-typography.js?v=20261104d"></script></head><body><aside class="archive-note" style="margin:20px auto;padding:18px;max-width:940px;background:#fff8e6;border-left:4px solid #b98c3b"><strong>本课保留原稿，尚未逐课实质重写。</strong><p>历史“已授课”为展示状态，不代表本次审校通过。旧文可能包含评审指出的占位代码或重复练习，请优先学习对应新模块：<a href="../v2/modules/M25.html">M25</a>　</p><a href="../archive/2026-10-27/lessons/07-01.html">未经修改的历史档案</a> · <a href="../v2/review.html">修订范围</a><p><a href="../v2/concepts.html">术语不熟悉？先读基础概念讲解册</a></p></aside><main><p><a href="../index.html">← 返回计量经济学120天课程目录</a></p><div class="hero"><small>DAY 75 / 120 · CHAPTER 7</small><h1>第7章·第1节｜面板数据整理</h1><span class="badge">已授课</span><p>七模块课程正文 · Stata + Python · 约10—15分钟</p></div><article><section class="paper" id="s1"><h2>一、通俗理解</h2><p>本节围绕<strong>面板数据整理</strong>这一核心问题展开。面板整理要保证主体—时间键唯一，记录重复、合并丢失、单位变换与缺失，不因平衡面板要求机械删去大量观测。</p><p>软件实操必须记录面板索引、估计样本、固定效应和误差相关。模型默认设置的差异可能让结果表看似冲突。理解方法时首先要区分总体参数、样本估计量和软件结果；一个模型能够运行，不代表研究问题已经被正确识别。读回归表前先确认观测单位、变量单位、比较对象与可观察证据。</p><p>直觉上问：这次比较改变了什么，哪些其他条件被控制，以及剩余不确定性来自抽样、设定还是无法观测的反事实？这些问题有助于防止只看显著性星号就作出超出证据范围的解释。</p></section>
-<section class="paper" id="s2"><h2>二、核心理论与公式</h2><p>面板整理要保证主体—时间键唯一，记录重复、合并丢失、单位变换与缺失，不因平衡面板要求机械删去大量观测。 本课可用以下数学表达式把估计对象和条件写清：</p><div class="equation">\begin{equation}
-Y_{it}=\alpha_i+\lambda_t+\beta X_{it}+u_{it}
-\end{equation}</div><p>式中概率、期望、变换或估计系数的含义取决于具体变量与目标人群。模型是否可识别、估计器是否一致以及标准误是否正确，分别需要对应的秩条件、分布或误差结构假设。不能以更换HC1或增加样本量自动替代这些前提。</p><p>软件实操必须记录面板索引、估计样本、固定效应和误差相关。模型默认设置的差异可能让结果表看似冲突。如果研究问题对应预测，需报告样本外表现；如果对应因果干预，必须另外定义潜在结果与处理分配机制。统计量的显著性不能推导出不存在遗漏变量、选择偏误或错误测量。</p></section>
-<section class="paper" id="s3"><h2>三、实证案例与数据</h2><p>本课使用<strong>Stata官方nlswork.dta美国劳动市场纵向示例</strong>。数据来源：<a href="https://www.stata-press.com/data/r19/nlswork.dta">Stata Press公开文件</a>。核心变量为：个体编号idcode、年份year、对数工资ln_wage、年龄age和工作资历tenure。</p><p>个体固定效应只能识别组内变化；动态面板GMM需要额外的工具与矩条件。从原始数据到估计样本，应先检查缺失编码、变量量纲、重复观测和筛选标准；如果按主体或年份分组，还应检查键是否唯一。代码产生的结果只有在实际运行后才能引用。本次不报告没有经过计算核验的估计值、置信区间和检验p值。</p></section>
-<section class="paper" id="s4"><h2>四、Stata与Python实现</h2><p>下列示例使用相同数据源或确定性数据生成过程，显示本节可复核的准备、估计或诊断步骤。对于尚未实现的方法专属估计与方差合并，正文会明确保留其限制。</p><h3>Stata</h3><details><summary>展开 Stata 完整代码</summary><pre><code class="language-stata">use &quot;https://www.stata-press.com/data/r19/nlswork.dta&quot;, clear
-keep if !missing(idcode,year,ln_wage,age,tenure)
-xtset idcode year
-xtdescribe
-xtreg ln_wage age tenure, fe vce(cluster idcode)</code></pre></details><h3>Python</h3><details><summary>展开 Python 完整代码</summary><pre><code class="language-python">import pandas as pd,statsmodels.api as sm
-df=pd.read_stata(&quot;https://www.stata-press.com/data/r19/nlswork.dta&quot;,convert_categoricals=False)
-df=df[[&quot;idcode&quot;,&quot;year&quot;,&quot;ln_wage&quot;,&quot;age&quot;,&quot;tenure&quot;]].dropna()
-a=[&quot;ln_wage&quot;,&quot;age&quot;,&quot;tenure&quot;]
-w=df[a]-df.groupby(&quot;idcode&quot;)[a].transform(&quot;mean&quot;)
-r=sm.OLS(w.ln_wage,w[[&quot;age&quot;,&quot;tenure&quot;]]).fit(
- cov_type=&quot;cluster&quot;,cov_kwds={&quot;groups&quot;:df.idcode})
-print(&quot;N/主体:&quot;,len(df),df.idcode.nunique());print(r.summary())</code></pre></details><p>Python是组内去均值的单向FE，非动态面板GMM，也不自动含年份固定效应。两端聚类自由度修正可能存在差异。核对两端结果时要检查观察数、类别编码、误差修正和默认自由度，而不是为了更小的p值任意选取软件。</p></section>
-<section class="paper" id="s5"><h2>五、初学者避坑</h2><p><strong>误区一：</strong>忽视模型与数据类型是否匹配。面板整理要保证主体—时间键唯一，记录重复、合并丢失、单位变换与缺失，不因平衡面板要求机械删去大量观测。这会改变参数的经济意义或有效比较集合。</p><p><strong>误区二：</strong>把统计显著性误解为识别假设已经成立。软件实操必须记录面板索引、估计样本、固定效应和误差相关。模型默认设置的差异可能让结果表看似冲突。基于观察数据的OLS、FE与其他模型仍需额外论证条件。</p><p><strong>误区三：</strong>没有说明软件与样本的差别。Python是组内去均值的单向FE，非动态面板GMM，也不自动含年份固定效应。两端聚类自由度修正可能存在差异。发表或提交分析前必须保留代码版本、数据来源、筛选数量、标准误结构和不利结果。</p></section>
-<section class="paper" id="s6"><h2>六、今日练习</h2><p><strong>概念题：</strong>以《面板数据整理》为研究主题，指出其核心统计对象、一个必要的模型或识别条件，以及为何仅有显著p值不能证明该条件成立。</p><details><summary>概念题参考答案</summary><p>面板整理要保证主体—时间键唯一，记录重复、合并丢失、单位变换与缺失，不因平衡面板要求机械删去大量观测。 其中关键条件必须结合采样、测量或处理分配机制另行论证，不能由一个系数检验自动保证。</p></details><p><strong>计算或实操解释题：</strong>主体内部X增加2单位、估计斜率0.15，线性拟合结果改变多少？</p><details><summary>计算或实操题参考答案</summary><p>改变0.30单位；FE吸收主体不变特征，仍可能存在时变混杂。</p></details></section>
-<section class="paper" id="s7"><h2>七、学习进度</h2><p><strong>第7章·第1节｜面板数据整理（全课程第75课 / 共120课）</strong>，课程网站状态：<strong>已授课</strong>。本课正文、公式、Stata与Python示例及练习答案已在GitHub归档。</p><p>下一课：<a href="07-02.html">第7章·第2节｜非平衡面板</a>（全课程第76课）。具体软件结果以实际运行核验为准，不补造未经执行的估计数值。</p></section></article></main></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第7章·第1节｜面板数据整理 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="面板表里，怎样找出“消失的一年”？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="07-01">
+<main><div class="hero lesson-hero"><h1>第7章·第1节｜面板数据整理</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>面板表里，怎样找出“消失的一年”？</h2>
+<p>保险公司交给你七行分支机构数据。经理要估计增加培训时长与次年每位员工签单数的关系。你把上一行当成上一年，发现甲分支 2023 年增加了 5 单。问题是，甲上一行写的是 2021 年。夹在中间的 2022 年去了哪里？</p><p class="caption">本节用构造情境演算。数字用于展示比较方法。</p><h3>先说清一行是什么</h3><p>面板数据追踪同一批对象。这里的对象是分支机构，一期是一年。设 x 为当年人均培训小时，y 为当年人均签单数。构造下面这张表，用它完成本章前五节。先别运行回归，沿着每家机构的时间顺序读一遍。</p>
+<div class="gridbox" tabindex="0" role="region" aria-label="数据表"><table><thead><tr><th>机构</th><th>年份</th><th>x</th><th>y</th></tr></thead><tbody><tr><td>甲</td><td>2021</td><td>2</td><td>10</td></tr><tr><td>甲</td><td>2023</td><td>5</td><td>15</td></tr><tr><td>乙</td><td>2021</td><td>4</td><td>14</td></tr><tr><td>乙</td><td>2022</td><td>5</td><td>16</td></tr><tr><td>乙</td><td>2023</td><td>6</td><td>18</td></tr><tr><td>丙</td><td>2022</td><td>2</td><td>8</td></tr><tr><td>丙</td><td>2023</td><td>4</td><td>10</td></tr></tbody></table></div>
+<p>这七行的机构和年份组合没有重复，单看机构当然有重复。若乙在 2022 年有两张保单明细表，先确认培训按机构还是员工记录，签单是否按同一时间口径统计。不能把机构层的培训小时按保单条数重复加总。</p></section>
+<section class="paper" id="s2"><h2>真正的滞后量需要一个日期条件</h2>
+<p>把甲的 2023 年减去 2021 年，得出跨两年多 5 单。除以 2 可算年均增加量，却不知道最后一年增加了多少。假设 2022 年为 11，则最后一年增加 4 单。若为 16，最后一年反而减少 1 单。两条轨迹都与已知记录一致。</p>
+<p class="identity">Δyᵢₜ = yᵢₜ − yᵢ,ₜ₋₁</p>
+<p>计算差分要求同一机构当期和上一期的 y 均可用。乙能算出两次变化，分别为 2 和 2。丙能算出一次变化，为 2。甲没有可用的一年变化。构造上一年培训预测本年签单时，三组合法配对的培训时长依次为 4、5、2。</p></section>
+<section class="paper" id="s3"><h2>在软件里设置两道检查</h2>
+<p>Stata 先用 isid id year 检查唯一键，再用 xtset id year 声明时间，L.x 会尊重时间缺口。Python 可把上一年表的年份加一，再按机构和年份做一对一左连接。生成结果后，单独列出年份间隔不等于 1 的地方，确认旧值没有跨过缺口。</p>
+<p>若原表有空白，先区分当年没有开展业务与当年报表缺失。有业务但签单数为零，零进入均值。缺失表示不知道，填零会人为制造一次下降和一次反弹。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 最后一年的变化</h2>
+<p>保持甲的起点 10 和终点 15 不变。中间值从 11 改为 16，最后一年增长方向会反转。真实缺失值并没有因此被补上。</p><div class="equation">\begin{equation}15-x\end{equation}</div><p class="caption">取 x 为跨两年的中间年份签单数。在这个演算中，x = 11 时，最后一年的变化约为 4 单。</p><div class="sweep" data-grid="[0.0,1.0,11,[15.0,14.0,13.0,12.0,11.0,10.0,9.0,8.0,7.0,6.0,5.0,4.0,3.0,2.0,1.0,0.0,-1.0,-2.0,-3.0,-4.0,-5.0,-6.0,-7.0,-8.0,-9.0,-10.0]]">
+<div class="sweephead"><label for="dial">跨两年的中间年份签单数 <b class="dx">11</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>最后一年的变化</span><strong class="dy">4</strong> 单</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="最后一年的变化随跨两年的中间年份签单数变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="25" value="11" step="1">
+<div class="ticks"><span>0</span><span>拖动或使用方向键</span><span>25</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“跨两年的中间年份签单数”的一个取值，核对两种软件算出的最后一年的变化。</p><h3>Stata</h3><pre><code class="language-stata">local x = 11
+display 15-(`x')</code></pre><h3>Python</h3><pre><code class="language-python">x = 11
+y = 15-x
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>若乙 2022 年仍有一行，但只有 y 缺失，估计 y 对上期 x 的模型有几条完整记录？若做 y 的一年差分又有几条？</p><details class="solution"><summary>查看答案与推理</summary><p>乙 2023 年可配 2022 年的 x，丙 2023 年可配 2022 年的 x，共两条。乙的两次差分都需要 2022 年的 y，故只剩丙的一次差分。行存在与所需字段可用是两个不同条件。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p>相关专题　<a href="../v2/modules/M25.html">M25 · 静态面板：FE、FD与RE</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-07.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/07-01.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/07-01.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="06-09.html">← 实证论文写作框架与结果呈现</a><a href="07-02.html">非平衡面板 →</a></nav></section>
+</main></body></html>

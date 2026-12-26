@@ -1,18 +1,38 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第10章·第7节｜引言与文献综述写作 · DAY 117</title><meta name="description" content="引言与文献综述写作：理论公式、数据、双软件代码和练习答案。"><style>body{margin:0;background:#f6f9fa;color:#243a49;font:16px/1.9 system-ui,"Noto Sans SC",sans-serif}main{max-width:1050px;margin:0 auto;padding:25px}.hero{background:linear-gradient(120deg,#173c50,#226d72);border-radius:16px;padding:33px;color:#fff}.hero h1,.hero p{color:#fff}.hero h1{font-size:clamp(24px,4vw,38px)}.badge{background:#e7f1d5;color:#29484b;border-radius:13px;padding:5px 10px;font-size:12px}.paper{background:#fff;border:1px solid #d9e6e9;border-radius:12px;padding:26px;margin:17px 0}.paper h2{color:#264957;font-size:21px}.equation{padding:15px;background:#f0f6f6;overflow:auto}details{border:1px solid #d0dfe2;border-radius:9px;margin:12px 0;overflow:hidden}summary{cursor:pointer;background:#ebf3f4;padding:12px}pre{overflow:auto;background:#173044;color:#f1f9fc;margin:0;padding:17px;line-height:1.6}pre code{white-space:pre;font:12px/1.7 monospace}a{color:#14717b}@media(max-width:600px){main{padding:12px}.paper,.hero{padding:20px}}</style><meta name="course-status" content="taught"><script defer src="../math-typography.js?v=20261104d"></script></head><body><aside class="archive-note" style="margin:20px auto;padding:18px;max-width:940px;background:#fff8e6;border-left:4px solid #b98c3b"><strong>本课保留原稿，尚未逐课实质重写。</strong><p>历史“已授课”为展示状态，不代表本次审校通过。旧文可能包含评审指出的占位代码或重复练习，请优先学习对应新模块：<a href="../v2/modules/M36.html">M36</a>　</p><a href="../archive/2026-10-27/lessons/10-07.html">未经修改的历史档案</a> · <a href="../v2/review.html">修订范围</a><p><a href="../v2/concepts.html">术语不熟悉？先读基础概念讲解册</a></p></aside><main><p><a href="../index.html">← 返回计量经济学120天课程目录</a></p><div class="hero"><small>DAY 117 / 120 · CHAPTER 10</small><h1>第10章·第7节｜引言与文献综述写作</h1><span class="badge">已授课</span><p>七模块课程正文 · Stata + Python · 约10—15分钟</p></div><article><section class="paper" id="s1"><h2>一、通俗理解</h2><p>本节围绕<strong>引言与文献综述写作</strong>这一核心问题展开。引言和文献综述围绕研究问题、理论机制、现有证据与具体贡献展开，避免堆砌方法名和不具证据的宣传式用语。</p><p>论文复现要求公开可得的数据、代码和环境说明；无法访问的授权材料要记录限制，不得编造其结果。理解方法时首先要区分总体参数、样本估计量和软件结果；一个模型能够运行，不代表研究问题已经被正确识别。读回归表前先确认观测单位、变量单位、比较对象与可观察证据。</p><p>直觉上问：这次比较改变了什么，哪些其他条件被控制，以及剩余不确定性来自抽样、设定还是无法观测的反事实？这些问题有助于防止只看显著性星号就作出超出证据范围的解释。</p></section>
-<section class="paper" id="s2"><h2>二、核心理论与公式</h2><p>引言和文献综述围绕研究问题、理论机制、现有证据与具体贡献展开，避免堆砌方法名和不具证据的宣传式用语。 本课可用以下数学表达式把估计对象和条件写清：</p><div class="equation">\begin{equation}
-\widehat\theta=\mathcal A(\text{事先定义的数据与估计器})
-\end{equation}</div><p>式中概率、期望、变换或估计系数的含义取决于具体变量与目标人群。模型是否可识别、估计器是否一致以及标准误是否正确，分别需要对应的秩条件、分布或误差结构假设。不能以更换HC1或增加样本量自动替代这些前提。</p><p>论文复现要求公开可得的数据、代码和环境说明；无法访问的授权材料要记录限制，不得编造其结果。如果研究问题对应预测，需报告样本外表现；如果对应因果干预，必须另外定义潜在结果与处理分配机制。统计量的显著性不能推导出不存在遗漏变量、选择偏误或错误测量。</p></section>
-<section class="paper" id="s3"><h2>三、实证案例与数据</h2><p>本课使用<strong>Stata官方1978年汽车示例auto.dta</strong>。数据来源：<a href="https://www.stata-press.com/data/r19/auto.dta">Stata Press公开文件</a>。核心变量为：价格price、重量weight、油耗mpg、进口标记foreign，示例展示研究数据完整案例与OLS推断。</p><p>这里是通用的数据工作流和基线回归，不构成该高级统计主题的专用因果识别。从原始数据到估计样本，应先检查缺失编码、变量量纲、重复观测和筛选标准；如果按主体或年份分组，还应检查键是否唯一。代码产生的结果只有在实际运行后才能引用。本次不报告没有经过计算核验的估计值、置信区间和检验p值。</p></section>
-<section class="paper" id="s4"><h2>四、Stata与Python实现</h2><p>下列示例使用相同数据源或确定性数据生成过程，显示本节可复核的准备、估计或诊断步骤。对于尚未实现的方法专属估计与方差合并，正文会明确保留其限制。</p><h3>Stata</h3><details><summary>展开 Stata 完整代码</summary><pre><code class="language-stata">use &quot;https://www.stata-press.com/data/r19/auto.dta&quot;, clear
-keep if !missing(price,weight,mpg,foreign)
-count
-summarize price weight mpg
-regress price weight mpg i.foreign, vce(robust)</code></pre></details><h3>Python</h3><details><summary>展开 Python 完整代码</summary><pre><code class="language-python">import pandas as pd,statsmodels.formula.api as smf
-df=pd.read_stata(&quot;https://www.stata-press.com/data/r19/auto.dta&quot;,convert_categoricals=False)
-df=df[[&quot;price&quot;,&quot;weight&quot;,&quot;mpg&quot;,&quot;foreign&quot;]].dropna()
-r=smf.ols(&quot;price ~ weight + mpg + C(foreign)&quot;,df).fit(
- cov_type=&quot;HC1&quot;,use_t=True)
-print(&quot;N:&quot;,len(df));print(r.summary())</code></pre></details><p>同一公开数据的OLS代码可以核对样本、变量定义和HC1标准误；DAG、敏感性或论文写作的识别工作不能仅凭该OLS完成。核对两端结果时要检查观察数、类别编码、误差修正和默认自由度，而不是为了更小的p值任意选取软件。</p></section>
-<section class="paper" id="s5"><h2>五、初学者避坑</h2><p><strong>误区一：</strong>忽视模型与数据类型是否匹配。引言和文献综述围绕研究问题、理论机制、现有证据与具体贡献展开，避免堆砌方法名和不具证据的宣传式用语。这会改变参数的经济意义或有效比较集合。</p><p><strong>误区二：</strong>把统计显著性误解为识别假设已经成立。论文复现要求公开可得的数据、代码和环境说明；无法访问的授权材料要记录限制，不得编造其结果。基于观察数据的OLS、FE与其他模型仍需额外论证条件。</p><p><strong>误区三：</strong>没有说明软件与样本的差别。同一公开数据的OLS代码可以核对样本、变量定义和HC1标准误；DAG、敏感性或论文写作的识别工作不能仅凭该OLS完成。发表或提交分析前必须保留代码版本、数据来源、筛选数量、标准误结构和不利结果。</p></section>
-<section class="paper" id="s6"><h2>六、今日练习</h2><p><strong>概念题：</strong>以《引言与文献综述写作》为研究主题，指出其核心统计对象、一个必要的模型或识别条件，以及为何仅有显著p值不能证明该条件成立。</p><details><summary>概念题参考答案</summary><p>引言和文献综述围绕研究问题、理论机制、现有证据与具体贡献展开，避免堆砌方法名和不具证据的宣传式用语。 其中关键条件必须结合采样、测量或处理分配机制另行论证，不能由一个系数检验自动保证。</p></details><p><strong>计算或实操解释题：</strong>某构造示例的系数2，标准误0.5，求t统计量并说明推断限制。</p><details><summary>计算或实操题参考答案</summary><p>t=4；统计显著不能自动证明测量有效性、外生性或可复现性。</p></details></section>
-<section class="paper" id="s7"><h2>七、学习进度</h2><p><strong>第10章·第7节｜引言与文献综述写作（全课程第117课 / 共120课）</strong>，课程网站状态：<strong>已授课</strong>。本课正文、公式、Stata与Python示例及练习答案已在GitHub归档。</p><p>下一课：<a href="10-08.html">第10章·第8节｜数据、方法和结果写作</a>（全课程第118课）。具体软件结果以实际运行核验为准，不补造未经执行的估计数值。</p></section></article></main></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第10章·第7节｜引言与文献综述写作 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="引言第一段，怎样让读者看清真正的分歧？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="10-07">
+<main><div class="hero lesson-hero"><h1>第10章·第7节｜引言与文献综述写作</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>引言第一段，怎样让读者看清真正的分歧？</h2>
+<p>课堂初稿只有一句话。“随着数字经济发展，短信提醒越来越重要，国内外关于短信的研究还有不足。”读者不知道短信改变了什么、哪些证据有分歧，也无法判断为什么要同时观察两个时间点。可以先写出两种会产生不同预测的解释。</p><p class="caption">项目演练采用构造的续保试验。文中引用的外部研究单独列出来源。</p><h3>让研究问题从一个差别里出现</h3><p>引言示例。“到期提醒可能让原本会错过期限的客户完成续保，也可能让本来就准备缴费的人提前几天办理。两种过程都会增加短期续保量，对较长窗口的影响却可能不同。若机构依据第一周的办理量决定是否长期加发短信，就需要了解早期差额能保留多少。”</p>
+<p>这段文字先提出决策，再指出相同的早期结果可以来自不同路径。读到这里，读者已经知道为何单一的七日指标无法回答全部问题。</p></section>
+<section class="paper" id="s2"><h2>让文献承担不同任务</h2>
+<p>回到第九章第二节核对过的两则工作论文摘要。Karlan 等（NBER 16205）把有限注意放到储蓄提醒中讨论。Domurat、Menashe 与 Yin（NBER 26153）考察医疗保险市场中寄送信息和截止日提醒。前者提供一种行为解释，后者帮助界定期限明确的保险选择。</p>
+<p>文献段落可以接着写。“储蓄场景的提醒试验提示注意力约束可能改变行为。保险市场的期限提醒研究进一步把信息干预放进有明确截止日的选择。本项目将早晚两个累计指标放在同一批续保客户中比较，考察时间变化与最终办理数量之间的联系。”</p></section>
+<section class="paper" id="s3"><h2>把贡献写到证据够得着的地方</h2>
+<p>要声称已有研究只看短期或没有分开考察两个窗口，仍需逐篇回查原文和附录。仅凭两则摘要，适合说明已有材料如何启发问题。正式综述应按所用版本补齐引文，不能把课堂例子当成真实应用结果。</p>
+<p>结尾可补一句设计。“课堂案例按续保经历分层，在每层随机安排是否加发，按原名单构成分别估计第 7 天和第 30 天的累计差额。”这句话也预告了后文为何需要权重。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 相同绝对差对应的相对变化</h2>
+<p>为引言选择准确的量纲。固定绝对变化为 8.5 个百分点，只改变参照率，观察相对幅度如何改变。引用其他研究前先核清分母。</p><div class="equation">\begin{equation}r=100(8.5/x)\end{equation}</div><p class="caption">取 x 为对照情境的续保率。在这个演算中，x = 72.5 时，相同绝对差对应的相对变化约为 11.7241 %。</p><div class="sweep" data-grid="[40.0,0.5,65,[21.25,20.987654321,20.7317073171,20.4819277108,20.2380952381,20.0,19.7674418605,19.5402298851,19.3181818182,19.1011235955,18.8888888889,18.6813186813,18.4782608696,18.2795698925,18.085106383,17.8947368421,17.7083333333,17.5257731959,17.3469387755,17.1717171717,17.0,16.8316831683,16.6666666667,16.5048543689,16.3461538462,16.1904761905,16.0377358491,15.8878504673,15.7407407407,15.5963302752,15.4545454545,15.3153153153,15.1785714286,15.0442477876,14.9122807018,14.7826086957,14.6551724138,14.5299145299,14.406779661,14.2857142857,14.1666666667,14.0495867769,13.9344262295,13.8211382114,13.7096774194,13.6,13.4920634921,13.3858267717,13.28125,13.1782945736,13.0769230769,12.9770992366,12.8787878788,12.7819548872,12.6865671642,12.5925925926,12.5,12.4087591241,12.3188405797,12.2302158273,12.1428571429,12.0567375887,11.9718309859,11.8881118881,11.8055555556,11.724137931,11.6438356164,11.5646258503,11.4864864865,11.4093959732,11.3333333333,11.2582781457,11.1842105263,11.1111111111,11.038961039,10.9677419355,10.8974358974,10.8280254777,10.7594936709,10.6918238994,10.625,10.5590062112,10.4938271605,10.4294478528,10.3658536585,10.303030303,10.2409638554,10.1796407186,10.119047619,10.0591715976,10.0,9.9415204678,9.8837209302,9.8265895954,9.7701149425,9.7142857143,9.6590909091,9.604519774,9.5505617978,9.4972067039,9.4444444444]]">
+<div class="sweephead"><label for="dial">对照情境的续保率 <b class="dx">72.5</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>相同绝对差对应的相对变化</span><strong class="dy">11.724</strong> %</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="相同绝对差对应的相对变化随对照情境的续保率变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="100" value="65" step="1">
+<div class="ticks"><span>40</span><span>拖动或使用方向键</span><span>90</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“对照情境的续保率”的一个取值，核对两种软件算出的相同绝对差对应的相对变化。</p><h3>Stata</h3><pre><code class="language-stata">local x = 72.5
+display (100*8.5)/(`x')</code></pre><h3>Python</h3><pre><code class="language-python">x = 72.5
+y = 100*8.5/x
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>如果查到一篇研究已经比较七日和三十日结果，这段引言必须全部重写吗？</p><details class="solution"><summary>查看答案与推理</summary><p>保留决策与行为解释，删除任何依赖“首次比较”的表述。对照研究对象、分配方式、常规服务和窗口起点，说明本项目是重现、外部验证，还是针对具体差异提出了新检验。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p><a href="https://www.nber.org/papers/w16205">储蓄提醒研究</a> · <a href="https://www.nber.org/papers/w26153">保险参保提醒研究</a></p><p>相关专题　<a href="../v2/modules/M36.html">M36 · 论文复现项目与验收标准</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-10.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/10-07.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/10-07.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="10-06.html">← 分析复现差异</a><a href="10-08.html">数据、方法和结果写作 →</a></nav></section>
+</main></body></html>

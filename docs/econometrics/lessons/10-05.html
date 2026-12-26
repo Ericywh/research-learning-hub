@@ -1,18 +1,52 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第10章·第5节｜复现稳健性分析 · DAY 115</title><meta name="description" content="复现稳健性分析：理论公式、数据、双软件代码和练习答案。"><style>body{margin:0;background:#f6f9fa;color:#243a49;font:16px/1.9 system-ui,"Noto Sans SC",sans-serif}main{max-width:1050px;margin:0 auto;padding:25px}.hero{background:linear-gradient(120deg,#173c50,#226d72);border-radius:16px;padding:33px;color:#fff}.hero h1,.hero p{color:#fff}.hero h1{font-size:clamp(24px,4vw,38px)}.badge{background:#e7f1d5;color:#29484b;border-radius:13px;padding:5px 10px;font-size:12px}.paper{background:#fff;border:1px solid #d9e6e9;border-radius:12px;padding:26px;margin:17px 0}.paper h2{color:#264957;font-size:21px}.equation{padding:15px;background:#f0f6f6;overflow:auto}details{border:1px solid #d0dfe2;border-radius:9px;margin:12px 0;overflow:hidden}summary{cursor:pointer;background:#ebf3f4;padding:12px}pre{overflow:auto;background:#173044;color:#f1f9fc;margin:0;padding:17px;line-height:1.6}pre code{white-space:pre;font:12px/1.7 monospace}a{color:#14717b}@media(max-width:600px){main{padding:12px}.paper,.hero{padding:20px}}</style><meta name="course-status" content="taught"><script defer src="../math-typography.js?v=20261104d"></script></head><body><aside class="archive-note" style="margin:20px auto;padding:18px;max-width:940px;background:#fff8e6;border-left:4px solid #b98c3b"><strong>本课保留原稿，尚未逐课实质重写。</strong><p>历史“已授课”为展示状态，不代表本次审校通过。旧文可能包含评审指出的占位代码或重复练习，请优先学习对应新模块：<a href="../v2/modules/M36.html">M36</a>　</p><a href="../archive/2026-10-27/lessons/10-05.html">未经修改的历史档案</a> · <a href="../v2/review.html">修订范围</a><p><a href="../v2/concepts.html">术语不熟悉？先读基础概念讲解册</a></p></aside><main><p><a href="../index.html">← 返回计量经济学120天课程目录</a></p><div class="hero"><small>DAY 115 / 120 · CHAPTER 10</small><h1>第10章·第5节｜复现稳健性分析</h1><span class="badge">已授课</span><p>七模块课程正文 · Stata + Python · 约10—15分钟</p></div><article><section class="paper" id="s1"><h2>一、通俗理解</h2><p>本节围绕<strong>复现稳健性分析</strong>这一核心问题展开。稳健性复现需对应原研究每张表的样本、变量、估计器和推断口径，不能只复制回归命令。</p><p>论文复现要求公开可得的数据、代码和环境说明；无法访问的授权材料要记录限制，不得编造其结果。理解方法时首先要区分总体参数、样本估计量和软件结果；一个模型能够运行，不代表研究问题已经被正确识别。读回归表前先确认观测单位、变量单位、比较对象与可观察证据。</p><p>直觉上问：这次比较改变了什么，哪些其他条件被控制，以及剩余不确定性来自抽样、设定还是无法观测的反事实？这些问题有助于防止只看显著性星号就作出超出证据范围的解释。</p></section>
-<section class="paper" id="s2"><h2>二、核心理论与公式</h2><p>稳健性复现需对应原研究每张表的样本、变量、估计器和推断口径，不能只复制回归命令。 本课可用以下数学表达式把估计对象和条件写清：</p><div class="equation">\begin{equation}
-\widehat\theta=\mathcal A(\text{事先定义的数据与估计器})
-\end{equation}</div><p>式中概率、期望、变换或估计系数的含义取决于具体变量与目标人群。模型是否可识别、估计器是否一致以及标准误是否正确，分别需要对应的秩条件、分布或误差结构假设。不能以更换HC1或增加样本量自动替代这些前提。</p><p>论文复现要求公开可得的数据、代码和环境说明；无法访问的授权材料要记录限制，不得编造其结果。如果研究问题对应预测，需报告样本外表现；如果对应因果干预，必须另外定义潜在结果与处理分配机制。统计量的显著性不能推导出不存在遗漏变量、选择偏误或错误测量。</p></section>
-<section class="paper" id="s3"><h2>三、实证案例与数据</h2><p>本课使用<strong>Stata官方1978年汽车示例auto.dta</strong>。数据来源：<a href="https://www.stata-press.com/data/r19/auto.dta">Stata Press公开文件</a>。核心变量为：价格price、重量weight、油耗mpg、进口标记foreign，示例展示研究数据完整案例与OLS推断。</p><p>这里是通用的数据工作流和基线回归，不构成该高级统计主题的专用因果识别。从原始数据到估计样本，应先检查缺失编码、变量量纲、重复观测和筛选标准；如果按主体或年份分组，还应检查键是否唯一。代码产生的结果只有在实际运行后才能引用。本次不报告没有经过计算核验的估计值、置信区间和检验p值。</p></section>
-<section class="paper" id="s4"><h2>四、Stata与Python实现</h2><p>下列示例使用相同数据源或确定性数据生成过程，显示本节可复核的准备、估计或诊断步骤。对于尚未实现的方法专属估计与方差合并，正文会明确保留其限制。</p><h3>Stata</h3><details><summary>展开 Stata 完整代码</summary><pre><code class="language-stata">use &quot;https://www.stata-press.com/data/r19/auto.dta&quot;, clear
-keep if !missing(price,weight,mpg,foreign)
-count
-summarize price weight mpg
-regress price weight mpg i.foreign, vce(robust)</code></pre></details><h3>Python</h3><details><summary>展开 Python 完整代码</summary><pre><code class="language-python">import pandas as pd,statsmodels.formula.api as smf
-df=pd.read_stata(&quot;https://www.stata-press.com/data/r19/auto.dta&quot;,convert_categoricals=False)
-df=df[[&quot;price&quot;,&quot;weight&quot;,&quot;mpg&quot;,&quot;foreign&quot;]].dropna()
-r=smf.ols(&quot;price ~ weight + mpg + C(foreign)&quot;,df).fit(
- cov_type=&quot;HC1&quot;,use_t=True)
-print(&quot;N:&quot;,len(df));print(r.summary())</code></pre></details><p>同一公开数据的OLS代码可以核对样本、变量定义和HC1标准误；DAG、敏感性或论文写作的识别工作不能仅凭该OLS完成。核对两端结果时要检查观察数、类别编码、误差修正和默认自由度，而不是为了更小的p值任意选取软件。</p></section>
-<section class="paper" id="s5"><h2>五、初学者避坑</h2><p><strong>误区一：</strong>忽视模型与数据类型是否匹配。稳健性复现需对应原研究每张表的样本、变量、估计器和推断口径，不能只复制回归命令。这会改变参数的经济意义或有效比较集合。</p><p><strong>误区二：</strong>把统计显著性误解为识别假设已经成立。论文复现要求公开可得的数据、代码和环境说明；无法访问的授权材料要记录限制，不得编造其结果。基于观察数据的OLS、FE与其他模型仍需额外论证条件。</p><p><strong>误区三：</strong>没有说明软件与样本的差别。同一公开数据的OLS代码可以核对样本、变量定义和HC1标准误；DAG、敏感性或论文写作的识别工作不能仅凭该OLS完成。发表或提交分析前必须保留代码版本、数据来源、筛选数量、标准误结构和不利结果。</p></section>
-<section class="paper" id="s6"><h2>六、今日练习</h2><p><strong>概念题：</strong>以《复现稳健性分析》为研究主题，指出其核心统计对象、一个必要的模型或识别条件，以及为何仅有显著p值不能证明该条件成立。</p><details><summary>概念题参考答案</summary><p>稳健性复现需对应原研究每张表的样本、变量、估计器和推断口径，不能只复制回归命令。 其中关键条件必须结合采样、测量或处理分配机制另行论证，不能由一个系数检验自动保证。</p></details><p><strong>计算或实操解释题：</strong>某构造示例的系数2，标准误0.5，求t统计量并说明推断限制。</p><details><summary>计算或实操题参考答案</summary><p>t=4；统计显著不能自动证明测量有效性、外生性或可复现性。</p></details></section>
-<section class="paper" id="s7"><h2>七、学习进度</h2><p><strong>第10章·第5节｜复现稳健性分析（全课程第115课 / 共120课）</strong>，课程网站状态：<strong>已授课</strong>。本课正文、公式、Stata与Python示例及练习答案已在GitHub归档。</p><p>下一课：<a href="10-06.html">第10章·第6节｜分析复现差异</a>（全课程第116课）。具体软件结果以实际运行核验为准，不补造未经执行的估计数值。</p></section></article></main></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第10章·第5节｜复现稳健性分析 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="主表吻合，替代窗口和压力测试能否一起还原？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="10-05">
+<main><div class="hero lesson-hero"><h1>第10章·第5节｜复现稳健性分析</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>主表吻合，替代窗口和压力测试能否一起还原？</h2>
+<p>一份复现记录只写着“所有检验方向一致”。翻看程序却发现它每次都读取第 30 天的列。为了识别这种错误，让不同检查各有一组可预先说出的中间数字。</p><p class="caption">项目演练采用构造的续保试验。文中引用的外部研究单独列出来源。</p><h3>只改变当前要检查的条件</h3><p>四格顺序保持为新加发、新常规、老加发、老常规。程序先读取两个累计窗口，再计算后段新增，随后改变一格成功人数或改变目标构成。各行输出均为百分点，依次给出估计和标准误。</p>
+<pre class="worked"><code class="language-python">from math import sqrt
+n = [150, 50, 150, 450]
+y7 = [66, 15, 108, 270]
+y30 = [90, 25, 132, 360]
+late = [b-a for a, b in zip(y7, y30)]
+def estimate(y, share=0.25):
+    w = [share, -share, 1-share, share-1]
+    p = [a/b for a, b in zip(y, n)]
+    b = sum(x*r for x, r in zip(w, p))
+    v = sum(x*x*r*(1-r)/(m-1) for x, r, m in zip(w, p, n))
+    return round(100*b, 3), round(100*sqrt(v), 3)
+for values in [y7, y30, late, [90, 29, 132, 360]]:
+    print(estimate(values))
+print(estimate(y30, 0.5))</code></pre>
+<p>前两行应为 (12.5, 3.785) 和 (8.5, 3.192)。第 8 至 30 天新增为 [24, 10, 24, 90]，对应输出 (−4.0, 3.112)。核对 12.5 − 4.0 = 8.5，三个窗口的点估计恰好闭合。</p></section>
+<section class="paper" id="s2"><h2>最后两行各自回答什么</h2>
+<p>把新客户常规组的 25 次续保假设成 29 次，输出 (6.5, 3.179)。这模拟漏记四人，主要终点与客户构成均不变。保留原始输入，避免将假设性补录带入下一行。</p>
+<p>最后一行重用原始人数，只将新客户权重提高到 0.5，得到 (9.0, 4.41)。小样本的新客户层权重加大，估计的不确定性也随之上升。这个结果适用于另一种目标构成。</p></section>
+<section class="paper" id="s3"><h2>为什么第三行不能直接减标准误</h2>
+<p>早期续保包含在晚期累计值中，两项估计来自同一批客户。对每个人计算 Y₃₀ − Y₇ 后，得到的恰好是后段新增指标。按这个二元结果计算方差就保留了两期之间的联系。</p>
+<p>复现报告中把窗口变化、漏记情景、目标人群变化分三行写清楚。分别查输入、计算和解释，不能只查最后的正负号。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 相对主结果的改变量</h2>
+<p>复现主分析时用预设名单权重。替代人群下的结果另列，检查究竟是数值不稳定，还是目标定义已经不同。</p><div class="equation">\begin{equation}\Delta=8x+10(1-x)-8.5\end{equation}</div><p class="caption">取 x 为替代权重中的老客户占比。在这个演算中，x = 0.75 时，相对主结果的改变量约为 0 个百分点。</p><div class="sweep" data-grid="[0.0,0.05,15,[1.5,1.4,1.3,1.2,1.1,1.0,0.9,0.8,0.7,0.6,0.5,0.4,0.3,0.2,0.1,0.0,-0.1,-0.2,-0.3,-0.4,-0.5]]">
+<div class="sweephead"><label for="dial">替代权重中的老客户占比 <b class="dx">0.75</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>相对主结果的改变量</span><strong class="dy">0</strong> 个百分点</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="相对主结果的改变量随替代权重中的老客户占比变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="20" value="15" step="1">
+<div class="ticks"><span>0</span><span>拖动或使用方向键</span><span>1</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“替代权重中的老客户占比”的一个取值，核对两种软件算出的相对主结果的改变量。</p><h3>Stata</h3><pre><code class="language-stata">local x = 0.75
+display ((8*(`x'))+(10*(1-(`x'))))-8.5</code></pre><h3>Python</h3><pre><code class="language-python">x = 0.75
+y = 8*x+10*(1-x)-8.5
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>若最后一行误用了刚才假设补录后的计数，而新老权重各半，会得到什么？</p><details class="solution"><summary>查看答案与推理</summary><p>新客户差额为 0.60 − 0.58 = 0.02，老客户仍为 0.08。各半加权得到 5 个百分点。这说明两项改变在同一行叠加了。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p>相关专题　<a href="../v2/modules/M36.html">M36 · 论文复现项目与验收标准</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-10.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/10-05.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/10-05.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="10-04.html">← 复现基准模型</a><a href="10-06.html">分析复现差异 →</a></nav></section>
+</main></body></html>

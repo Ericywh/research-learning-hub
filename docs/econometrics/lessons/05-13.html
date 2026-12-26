@@ -1,24 +1,41 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="course-revision" content="2026-10-27-v2"><meta name="course-status" content="taught"><title>第5章·第13节｜异质性分析与多重检验</title><link rel="stylesheet" href="../v2/course.css"><script defer src="../v2/course.js"></script><script defer src="../math-typography.js?v=20261104d"></script></head><body><header><a href="../">← 计量经济学120天课程</a><a href="../v2/">36模块新主线</a></header><main><div class="hero"><span class="badge">已授课</span><h1>第5章·第13节｜异质性分析与多重检验</h1><p class="meta">原全课程第63课 / 120 · 原日期：无可核实日期 · 本次实质修订2026-10-27</p><p>本页现采用M34 安慰剂、敏感性与多重检验核心讲义，保留原网址、编号及标题。<a href="../archive/2026-10-27/lessons/05-13.html">阅读修订前原稿</a>。</p></div><section class="paper" id="s1"><div class="concept-primer" data-concept-primer="2026-10-28"><h3>先把概念讲清楚，再读公式</h3><p>本课可分两次学习：先读以下解释和例子；能说清含义后，再读原理与公式，代码可以第三次再做。暂时看不懂公式，不必跳过概念直接复制命令。</p><h4>多重检验与FDR</h4><p>同时检验许多命题时，偶然显著会增多。FDR控制错误发现比例的期望，不是每个结论为假的概率。</p><p class="concept-example"><strong>具体例子：</strong>独立零假设各以5%拒绝，检验20项预期会有1项误拒；这不是保证恰好出现1项。</p><h4>零假设与p值</h4><p>零假设是待检验的参数限制。p值是在零假设与模型条件成立时，出现同样或更极端统计量的概率。</p><p class="concept-example"><strong>具体例子：</strong>p=0.03不等于零假设为真概率3%，也不等于效应很大；还需效应量、区间与研究设计。</p><h4>置信区间</h4><p>由数据按一个程序构造的区间。95%覆盖率指相同规则重复抽样时，约95%的区间覆盖固定真值。</p><p class="concept-example"><strong>具体例子：</strong>某次区间是否含真值已确定但未知；频率学派不把95%直接说成该固定参数落入本次区间的概率。</p><details><summary>符号查阅（不要求一次学完）</summary><p>n表示样本量，i给观测编号；Σ表示对观测加总，E[·]表示总体期望，竖线“|”表示给定条件。β、θ通常是未知总体参数，b、带帽符号通常是样本估计。撇号′表示矩阵转置，⁻¹表示逆矩阵，√n表示样本量的平方根；→p与→d分别表示概率收敛和依分布收敛，不能当作普通等号。</p></details><p><a href="../v2/concepts.html">打开基础概念讲解册</a>，可查其他术语。<a href="../v2/concepts.html#c60">多重检验与FDR</a>　<a href="../v2/concepts.html#c20">零假设与p值</a>　<a href="../v2/concepts.html#c19">置信区间</a>　</p><p><strong>读下面正文时：</strong>先找“研究什么量”，再找“需要什么前提”，最后看“怎样计算”。公式表达的是前面文字的关系；软件命令不能替代这些前提。</p></div><h2>1 · 核心问题与推导</h2><p>安慰剂要对应具体威胁，例如虚假时间检验趋势误设，负向对照检验不应受影响的渠道。不显著不能排除所有混杂。Oster型分析以系数与R²变化，在比例选择和Rmax等附加假设下评估未观测选择，不是无假设界。BH把排序p值与iq/m比较，在独立或适当正依赖下控制FDR。FDR是错误发现比例的期望，不是每个发现为假的后验概率。分析应预先明确主要结果与检验族，不能筛选后假装只有一次检验。</p></section><section class="paper" id="s2"><h2>2 · 公式与统计前提</h2><div class="formula">\begin{equation}
-k=\max\{i:p_{(i)}\le iq/m\}
-\end{equation}</div><p class="econ-equation-note">按排序后的检验p值拒绝前k个原假设。</p><p>数据驱动选择检验族改变误差控制含义。显著性不等于实际重要性，应报告效应量和区间。</p></section><section class="paper" id="s3"><h2>3 · 图示与研究含义</h2><div class="diagram"><svg viewBox="0 0 680 100" role="img" aria-label="从识别到推断的学习路径"><title>识别先于估计，推断依赖统计条件</title><g fill="#173e49" font-size="20"><text x="20" y="55">目标量</text><text x="160" y="55">识别假设</text><text x="335" y="55">估计/优化</text><text x="520" y="55">方差与检验</text></g><path d="M95 50H145M255 50H320M445 50H505" stroke="#b98c3b" stroke-width="3"/></svg></div><p>图为概念示意；数值结论以运行代码和明确的数据来源为准。</p></section><section class="paper" id="s4"><h2>4 · 可复现实验：Stata与Python</h2><p>数据性质：固定种子的随机教学模拟，非真实研究数据。两种软件随机流不同，不要求逐行结果相同。Python已运行状态见<a href="../v2/validation.json">核验记录</a>；Stata尚未运行验证。</p><details><summary>Python · 展开代码</summary><p><a download href="../v2/labs/multiple.py">下载完整脚本</a></p><button type="button" data-copy>复制代码</button><pre><code># Teaching experiment, synthetic data unless explicitly stated. Seed 20261027.
-import numpy as np
-from statsmodels.stats.multitest import multipletests
-p=np.array([.01,.04,.2])
-reject,adjusted,_,_=multipletests(p,alpha=.05,method=&#x27;fdr_bh&#x27;)
-assert reject.tolist()==[True,False,False]
-print(&#x27;BH reject&#x27;,reject,&#x27;adjusted p&#x27;,adjusted)
-print(&#x27;Assume independent or suitable positive dependence; not posterior false probabilities&#x27;)
-</code></pre></details><details><summary>Stata · 展开代码</summary><p><a download href="../v2/labs/multiple.do">下载完整脚本</a></p><button type="button" data-copy>复制代码</button><pre><code>version 17.0
-clear all
-set more off
-set seed 20261027
-* Synthetic teaching data. Stata and NumPy RNG streams differ.
-set obs 3
-gen double p=cond(_n==1,.01,cond(_n==2,.04,.2))
-sort p
-gen double threshold=_n*.05/_N
-gen long passed=cond(p&lt;=threshold,_n,0)
-egen long k=max(passed)
-gen byte reject=_n&lt;=k
-list p threshold reject, noobs
-</code></pre></details></section><section class="paper" id="s5"><h2>5 · 专属练习与参考答案</h2><p>p=(0.01,0.04,0.2)，q=0.05，BH拒绝几项？</p><details><summary>展开答案与依据</summary><p>只拒绝第一项，阈值依次0.0167、0.0333、0.05。不能解释为每项仅5%概率为假。</p></details></section><section class="paper" id="s6"><h2>6 · 学习验收</h2><p>独立解释本模块公式中的随机对象、目标量与关键条件；运行实验，改变一个前提并说明结果为何改变。只阅读或运行命令不等于掌握。</p><label><input type="checkbox" data-module-check="M34"> 已完成 M34 的推导、实验与练习</label></section><section class="paper" id="s7"><h2>7 · 原120课映射与资料</h2><p>原课编号、标题与历史授课日期保留。下列为主题映射，合并模块并不表示每节旧课均已独立重写。</p><a class="maplink" href="../v2/../lessons/05-13.html">原课 05-13</a><a class="maplink" href="../v2/../lessons/08-08.html">原课 08-08</a><a class="maplink" href="../v2/../lessons/08-09.html">原课 08-09</a><a class="maplink" href="../v2/../lessons/08-10.html">原课 08-10</a><a class="maplink" href="../v2/../lessons/08-11.html">原课 08-11</a><a class="maplink" href="../v2/../lessons/08-12.html">原课 08-12</a><p><a href="../v2/review.html">评审回应与修订范围</a> · <a href="../v2/mapping.html">完整120课映射</a> · <a href="../v2/sources.html">原始文献与软件文档</a></p></section></main><script defer src="../study-progress.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第5章·第13节｜异质性分析与多重检验 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="大企业有星号、小企业没有，两组效果就不同吗？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="05-13">
+<main><div class="hero lesson-hero"><h1>第5章·第13节｜异质性分析与多重检验</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>大企业有星号、小企业没有，两组效果就不同吗？</h2>
+<p>构造一项政策评估。大企业组的估计效果为 6 个百分点，标准误 2。小企业组为 4 个百分点，标准误 3。大企业一行显著，小企业一行没有显著。研究者想据此建议只给大企业推广。先把他实际需要检验的等式写下来。</p><p class="caption">本节用构造情境演算。数字用于展示比较方法。</p><h3>直接估计组间差</h3><p>“两个组各自是否为零”有两条原假设。“两个组的效果是否相同”只有一条，目标是大企业效应减去小企业效应。差额为 2，精度由两个估计量的共同波动决定。</p>
+<p class="identity">差的方差 = 2² + 3² − 2 × Cov(大组估计, 小组估计)</p>
+<p>暂设两组估计独立。差额标准误为 √13 ≈ 3.61，标准化统计量约 0.55。按大样本正态近似，95% 区间约为 −5.07 至 9.07 个百分点。大企业可能受益更多，也可能受益更少。</p>
+<p>若两组共用对照地区，独立假设未必成立。可在统一模型中放入政策与基期规模组的交互项，保留相应低阶项。若希望两组控制变量斜率也不同，需要同时放开这些限制。用与研究设计一致的协方差估计直接检验目标差额。</p></section>
+<section class="paper" id="s2"><h2>再数一遍研究者试过多少个分组</h2>
+<p>若独立检验 10 个真实零假设，每个检验的误拒概率为 5%，至少误拒一次的概率为 1 − 0.95¹⁰ ≈ 40.1%。实际分组常相关，这个数只是说明多次尝试如何增加偶然发现。</p>
+<p>假设事先把规模、地区、行业、年龄四个交互检验归为同一组，原始 p 值从小到大为 0.008、0.020、0.031、0.20。采用 Holm 逐步校正控制整组至少误拒一次的概率。</p>
+<div class="gridbox" tabindex="0" role="region" aria-label="数据表"><table><thead><tr><th>顺位</th><th>原始 p</th><th>比较界限</th><th>决策</th></tr></thead><tbody><tr><td>第一</td><td>0.008</td><td>0.05 / 4 = 0.0125</td><td>拒绝，继续</td></tr><tr><td>第二</td><td>0.020</td><td>0.05 / 3 ≈ 0.0167</td><td>不拒绝，停止</td></tr><tr><td>第三和第四</td><td>0.031、0.20</td><td>不再向后拒绝</td><td>均保留</td></tr></tbody></table></div></section>
+<section class="paper" id="s3"><h2>结果表需要多留哪几列</h2>
+<p>预先写明分组使用政策前规模、分界点和主要假设。事后用政策影响过的规模分组，可能把受益后扩张的企业重新分到大组。报告每组样本、处理覆盖、估计值、差额区间以及全部原始和校正检验。</p>
+<p>初次探索中发现的模式可以产生新假设。若后续在独立数据验证，沿用原分界点和方向，避免因结果不理想不断换切法。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 至少误拒一次的概率</h2>
+<p>所有原假设都成立，每项以 5% 水平检验且结果相互独立。增加检验数量，观察出现至少一个偶然显著结果的概率。若检验相关，这个精确公式一般不再成立。</p><div class="equation">\begin{equation}P=100(1-0.95^m)\end{equation}</div><p class="caption">取 x 为独立检验个数。在这个演算中，x = 10 时，至少误拒一次的概率约为 40.1263 %。</p><div class="sweep" data-grid="[1.0,1.0,9,[5.0,9.75,14.2625,18.549375,22.62190625,26.4908109375,30.1662703906,33.6579568711,36.9750590275,40.1263060762,43.1199907724,45.9639912337,48.665791672,51.2325020884,53.670876984,55.9873331348,58.1879664781,60.2785681542,62.2646397465,64.1514077591,65.9438373712,67.6466455026,69.2643132275,70.8010975661,72.2610426878,73.6479905534,74.9655910258,76.2173114745,77.4064459007,78.5361236057]]">
+<div class="sweephead"><label for="dial">独立检验个数 <b class="dx">10</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>至少误拒一次的概率</span><strong class="dy">40.126</strong> %</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="至少误拒一次的概率随独立检验个数变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="29" value="9" step="1">
+<div class="ticks"><span>1</span><span>拖动或使用方向键</span><span>30</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“独立检验个数”的一个取值，核对两种软件算出的至少误拒一次的概率。</p><h3>Stata</h3><pre><code class="language-stata">local x = 10
+display 100*(1-(0.95^(`x')))</code></pre><h3>Python</h3><pre><code class="language-python">x = 10
+y = 100*(1-0.95**x)
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>若两组估计协方差为 2，标准误改为多少？这会改变“组间差尚不精确”的判断吗？</p><details class="solution"><summary>查看答案与推理</summary><p>方差为 4 + 9 − 4 = 9，标准误为 3。差额 2 只相当于 0.67 个标准误，大样本 95% 区间约为 −3.88 到 7.88 个百分点，仍跨过零。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p>相关专题　<a href="../v2/modules/M34.html">M34 · 安慰剂、敏感性与多重检验</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-05.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/05-13.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/05-13.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="05-12.html">← 因果机制识别的条件</a><a href="05-14.html">因果识别方法比较 →</a></nav></section>
+</main></body></html>

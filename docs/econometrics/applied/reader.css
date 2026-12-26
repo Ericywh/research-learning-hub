@@ -1,0 +1,34 @@
+/* Scopes every rule to the 120-lesson reading edition. */
+body[data-econ-edition] {--ap-ink:#203b55;--ap-green:#006e68;--ap-line:#dbe5ee;--ap-violet:#6852ac}
+body[data-econ-edition] main {min-width:0;overflow-wrap:anywhere}
+body[data-econ-edition]:not([data-selected-theme]) {margin:0;background:#f6f7fb;color:var(--ap-ink);font:17px/1.95 "Microsoft YaHei",sans-serif}
+body[data-econ-edition]:not([data-selected-theme]) main {max-width:800px;margin:2em auto;padding:1em;background:white}
+body[data-econ-edition] main :is(.jump,.directions) {display:flex!important;gap:9px 18px;align-items:center;flex-wrap:wrap;padding:10px 2px 14px;font-size:14px}
+body[data-econ-edition] main .directions {justify-content:space-between}
+body[data-econ-edition] main :is(.jump,.directions) a,body[data-econ-edition] main .go-test {color:#5b438e!important;text-decoration:none;font-weight:650}
+body[data-econ-edition] main :is(.jump,.directions) a:hover {text-decoration:underline}
+body[data-econ-edition] main .paper {scroll-margin-top:80px;min-width:0}
+body[data-econ-edition] main .paper p {text-wrap:pretty}
+body[data-econ-edition] main .paper :is(.identity,.derive,.equation,.gridbox,pre) {max-width:100%!important;box-sizing:border-box;overflow-x:auto!important}
+body[data-econ-edition] main .paper .identity {font-family:"Cambria Math","Microsoft YaHei",sans-serif!important;line-height:1.75!important;background:#f2f5fa;color:var(--ap-ink);padding:12px 16px;border-left:3px solid #7966b7}
+body[data-econ-edition] main .paper .caption {font-size:14px!important;line-height:1.8!important;color:#53677c!important}
+body[data-econ-edition] main .paper .prompt {border-left:3px solid #288680;padding:8px 15px;background:#eff9f7}
+body[data-econ-edition] main .paper .e-plot {display:block;max-width:100%!important;height:auto;margin:1.3em auto 0}
+body[data-econ-edition] main .gridbox {margin:18px 0 12px}
+body[data-econ-edition] main .gridbox table {width:100%;border-collapse:collapse;min-width:370px;font-variant-numeric:tabular-nums}
+body[data-econ-edition] main .gridbox :is(th,td) {text-align:left!important;line-height:1.65!important;padding:9px 12px!important;font-size:15px!important;border:none!important;border-bottom:1px solid var(--ap-line)!important;overflow-wrap:normal;min-width:64px}
+body[data-econ-edition] main .gridbox th {background:#2a4564!important;color:#fff!important}
+body[data-econ-edition] main .gridbox tr:nth-child(even) td {background:#f2f6fa!important}
+body[data-econ-edition] main .sweep {font:15px/1.6 system-ui,sans-serif;background:linear-gradient(120deg,#f4effe,#edf9f9);padding:clamp(10px,2vw,22px);border-radius:15px;color:#233f5c;margin-top:1em}
+body[data-econ-edition] main .sweep :is(.sweephead,.ticks) {display:flex;align-items:center;justify-content:space-between;gap:8px}
+body[data-econ-edition] main .sweep :is(.dx,.dy) {font-variant-numeric:tabular-nums;font-size:1.4em;font-weight:700;color:#106c67!important;margin:0 6px}
+body[data-econ-edition] main .sweep .readout {margin-top:5px}
+body[data-econ-edition] main .sweep svg {display:block;width:100%!important;max-width:100%!important;height:auto!important;overflow:visible;margin:5px 0}
+body[data-econ-edition] main .sweep input[type=range] {display:block;accent-color:#6652a7;width:84%;margin:0 4% 0 12%;padding:0;min-height:26px;cursor:pointer}
+body[data-econ-edition] main .sweep .ticks {margin:0 3% 0 11%;color:#426079;font-size:12px}
+body[data-econ-edition] main :is(.copy-source,.initial) {flex-shrink:0;border:1px solid #cec1e0;background:#fff;color:#563e86;font-weight:600;padding:5px 13px;border-radius:20px;cursor:pointer}
+body[data-econ-edition] main .personal textarea {display:block;resize:vertical;margin:.8em 0;box-sizing:border-box;width:100%;border:1px solid #b5b7cf;border-radius:10px;padding:12px;font:16px/1.8 system-ui,sans-serif;background:#fff;color:var(--ap-ink)}
+body[data-econ-edition] main :is(.personal,.solution,.setup) {margin:16px 0;padding:10px 16px;border:1px solid #d8d6ed;background:#f7f7fd;border-radius:12px}
+body[data-econ-edition] main :is(.personal,.solution,.setup) summary {color:var(--ap-violet);font-size:16px;font-weight:650;cursor:pointer}
+body[data-econ-edition] main :is(.personal,.solution,.setup) summary:focus-visible,body[data-econ-edition] main :focus-visible {outline:3px solid #118580;outline-offset:3px}
+@media print {body[data-econ-edition] main :is(.jump,.directions,.personal,.sweep,.go-test) {display:none!important}}

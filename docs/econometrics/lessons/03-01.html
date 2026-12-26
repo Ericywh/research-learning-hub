@@ -1,34 +1,39 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="course-status" content="taught"><meta name="lesson-date" content="2026-10-30"><title>第3章·第1节｜内生性及其统计后果（全课程第23课）</title><link rel="stylesheet" href="../v2/course.css"><script defer src="../v2/course.js"></script><script defer src="../math-typography.js?v=20261104d"></script></head><body><header><a href="../">← 计量经济学120天课程</a><a href="../v2/">36模块新主线</a></header><main><div class="hero"><span class="badge">已授课</span><span class="badge">2026-10-30</span><h1>第3章·第1节｜内生性及其统计后果（全课程第23课）</h1><p class="meta">原纲第23课 / 共120课 · 同一NLSW88数据 · Stata与Python</p></div><section class="paper"><p>授课日期：2026-10-30。全课程第23课 / 共120课；第3章第1节。预计学习10—15分钟。</p><h2>一、通俗理解</h2><p>假设我们用受教育年限解释工资。回归系数可能同时反映教育与工资的关系，以及能力、家庭背景等未观测因素的影响。如果这些因素既影响工资，又与教育相关，回归中的“教育变量”便与误差项相关，这就是线性结构模型中的典型内生性。样本再大，也不能仅凭普通最小二乘法（OLS）把教育系数解释为教育的因果回报。</p><p>关键区别在于：OLS总能计算一条拟合直线，但“拟合得好”“系数显著”与“识别出因果效应”是三个不同命题。内生性关心的是模型对目标参数的识别是否可靠，不只是标准误大小。</p></section><section class="paper"><h2>二、核心理论与公式</h2><p>设$x_i$包含截距及所有解释变量，$u_i$是结构误差，目标参数为$\beta$。常用的外生性矩条件是：</p><div class="formula">\begin{equation}
-y_i=x_i^\top\beta+u_i,\qquad\mathbb E[x_iu_i]=0
-\end{equation}</div><p>如果样本满足适当的大数定律、有关矩存在，且$Q=E[x_i x_i^{\prime}]$可逆，则OLS的概率极限为：</p><div class="formula">\begin{equation}
-\operatorname{plim}\widehat\beta_{\mathrm{OLS}}=\beta+Q^{-1}\mathbb E[x_iu_i]
-\end{equation}</div><p>第二项说明内生性如何造成渐近偏差：只要$E[x_i u_i]\ne0$，通常就无法一致估计结构参数。条件均值为零$E[u_i\mid x_i]=0$是上述正交条件的充分条件，但并非同一概念。有限样本偏差与不一致也不能混为一谈。实际研究中的常见来源包括遗漏共同决定因素、解释变量测量误差、双向因果或同时性，以及特定样本选择机制；它们是否存在必须结合具体模型判断。</p><p>即使改用HC1稳健标准误，也只是调整异方差条件下的方差估计，不能消除$E[x_i u_i]\ne0$。此时围绕结构参数的常规$t$检验和置信区间可能缺乏有效依据。</p></section><section class="paper"><h2>三、实证案例与数据</h2><p>使用Stata公开教学数据<a href="https://www.stata-press.com/data/r17/nlsw88.dta">NLSW88</a>，它是美国青年女性纵向调查的1988年截面提取数据，原始文件约2246条观测。变量包括小时工资<code>wage</code>、受教育年限<code>grade</code>、累计工作经验<code>ttl_exp</code>、任职年限<code>tenure</code>及年龄<code>age</code>。两套代码均仅保留这五个变量非缺失且工资为正的观测，并构造工资对数；最终回归样本量以运行后输出为准。</p><p>比较“教育、经验、任职年限”和“再加入年龄”的两个工资方程。教育系数变化可用于理解控制变量与模型设定的敏感性，却不能证明年龄是遗漏混杂因素，也不能证明加入年龄后教育已外生。数据没有直接观测能力等潜在因素，而且样本只覆盖特定女性群体，不能直接外推总体或认定教育因果效应。</p></section><section class="paper"><h2>四、Stata与Python实现</h2><p>两套代码使用同一公开文件、相同完整案例样本、相同含截距OLS方程和HC1型异方差稳健标准误。Stata的<code>vce(robust)</code>与statsmodels的<code>cov_type=&quot;HC1&quot;</code>在此设定下具有可比性。代码尚未实际运行，不提供虚构系数或显著性结果。</p><h3>Stata</h3><pre><code class="language-stata">* NLSW88：真实公开教学数据；以下命令未在此运行
-clear all
-set more off
-use &quot;https://www.stata-press.com/data/r17/nlsw88.dta&quot;, clear
-* 与Python保持完全相同的完整案例筛选
-keep if !missing(wage, grade, ttl_exp, tenure, age) &amp; wage &gt; 0
-gen double lnwage = ln(wage)
-count
-* 两个OLS模型均使用HC1型异方差稳健标准误
-regress lnwage grade ttl_exp tenure, vce(robust)
-scalar b_short = _b[grade]
-regress lnwage grade ttl_exp tenure age, vce(robust)
-display &quot;grade系数变化 = &quot; _b[grade] - b_short</code></pre><h3>Python</h3><pre><code class="language-python"># pip install pandas statsmodels
-# NLSW88：与Stata读取同一个公开.dta文件；代码未在此运行
-import numpy as np
-import pandas as pd
-import statsmodels.formula.api as smf
-
-url = &quot;https://www.stata-press.com/data/r17/nlsw88.dta&quot;
-df = pd.read_stata(url, convert_categoricals=False)
-cols = [&quot;wage&quot;, &quot;grade&quot;, &quot;ttl_exp&quot;, &quot;tenure&quot;, &quot;age&quot;]
-df = df.dropna(subset=cols).copy()
-df = df.loc[df[&quot;wage&quot;] &gt; 0].copy()
-df[&quot;lnwage&quot;] = np.log(df[&quot;wage&quot;])
-print(&quot;共同样本量：&quot;, len(df))
-m1 = smf.ols(&quot;lnwage ~ grade + ttl_exp + tenure&quot;, data=df).fit(cov_type=&quot;HC1&quot;)
-m2 = smf.ols(&quot;lnwage ~ grade + ttl_exp + tenure + age&quot;, data=df).fit(cov_type=&quot;HC1&quot;)
-print(m1.summary())
-print(m2.summary())
-print(&quot;grade系数变化：&quot;, m2.params[&quot;grade&quot;] - m1.params[&quot;grade&quot;])</code></pre><p>读结果时依次检查共同样本量、<code>grade</code>系数变化、HC1标准误及置信区间。系数变化本身既不是内生性检验，也不是因果效应的估计。若要识别教育回报，仍须讨论可信的外生变异或工具变量及其识别假设。</p></section><section class="paper"><h2>五、初学者避坑</h2><p>1. OLS残差与样本解释变量正交，是含截距OLS的代数性质；不能据此推断总体结构误差外生。 2. 增加控制变量可能减少遗漏偏误，也可能引入碰撞变量或后处理偏误；不能以“控制得越多越好”替代因果结构分析。 3. 稳健标准误解决的是特定方差估计问题，不会修复内生性；显著的回归系数也不自动具有因果含义。</p></section><section class="paper"><h2>六、今日练习</h2><p><strong>概念题：</strong> 回归后发现教育年限与OLS残差的样本协方差为零，能否据此认定教育外生？</p><p><strong>答案：</strong> 不能。OLS一阶条件本来就要求样本残差与回归变量正交；外生性要求的是未观测结构误差满足相应总体矩条件，两者不同。</p><p><strong>计算题：</strong> 在含截距的一元结构模型中，若$\operatorname{Var}(x)=4$，$\operatorname{Cov}(x,u)=1$，且适用概率极限公式，OLS斜率的渐近偏差是多少？改用HC1标准误会改变它吗？</p><p><strong>答案：</strong> 渐近偏差为$\operatorname{Cov}(x,u)/\operatorname{Var}(x)=1/4=0.25$；HC1只影响方差估计，不改变OLS斜率点估计及其概率极限。</p></section><section class="paper"><h2>七、学习进度</h2><p>本课：第3章·第1节《内生性及其统计后果》，全课程第23课 / 共120课，2026-10-30完成正式授课。下一课按原纲为第3章·第2节《遗漏变量偏差》（全课程第24课）。本课程独立于73课数学微课程及新版36模块学习主线。</p></section></main><script defer src="../study-progress.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第3章·第1节｜内生性及其统计后果 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="样本扩大一百倍，为什么可能把错答案估得更准？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="03-01">
+<main><div class="hero lesson-hero"><h1>第3章·第1节｜内生性及其统计后果</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>样本扩大一百倍，为什么可能把错答案估得更准？</h2>
+<p>一家保险公司请高风险客户参加防灾培训。培训组每户平均赔款反而更高。业务员说是培训无效，分析师建议再多收几万条保单。先用一组构造数字判断，增加样本到底能消除哪一种误差。</p><p class="caption">本节用构造情境演算。数字用于展示比较方法。</p><h3>从一句话里找出两个比较对象</h3><p>若想评价培训，目标是相同风险条件下，有无培训对应的平均赔款差。设每户参加培训都能少赔 200 元。可是，受邀者更常住在易涝地区。即便不培训，他们平均也要赔 1,400 元，未参训者只需赔 900 元。</p>
+<p>于是实际比较得到 1,200 − 900 = 300 元。它包含两部分，培训带来的 −200 元和原有风险差 500 元。后一项大到足以翻转前一项的符号。即使观察到整个业务名单，也仍然缺少参训者没有参加培训时的赔款。</p></section>
+<section class="paper" id="s2"><h2>把原有差异写进误差项</h2>
+<p>令 D 为参训指标，Y 是赔款，写出目标模型 Y = α + βD + u。没有纳入模型的住房位置、排水条件等都可能进入 u。当这些因素同时决定谁参训，D 就可能与 u 相关。这是线性模型中常见的内生性。</p>
+<p class="identity">样本斜率 b = β + Σ[(Dᵢ − D̄)uᵢ] / Σ(Dᵢ − D̄)²</p>
+<p>在独立同分布、相关矩存在且 D 有变异等条件下，右边第二项趋向 Cov(D,u) / Var(D)。对于二元 D，这个比值恰好等于两组误差均值之差。这里它等于 500，故大量样本会把 b 推向 300，离目标仍差 500。</p></section>
+<section class="paper" id="s3"><h2>精度检查与识别检查各做一遍</h2>
+<p>若抽样方式相同且记录独立，把样本扩大到一百倍，标准误通常缩到原来的十分之一。置信区间可能紧紧围绕正的组间价差，无法自动覆盖负的培训效应。换异方差稳健标准误也没有改变谁进入培训组。</p>
+<p>先请业务员解释筛选过程，再核对培训前的风险评分、历史赔款和地区资料。若报名还取决于表里没有的风险信息，写作时保留“参训组平均多赔 300 元”这一描述，另找分批随机邀请等能改变选择机制的机会。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 观察赔款差</h2>
+<p>设每户培训都让赔款减少 200 元。横轴是即使都不参训，参训组也会比未参训组多赔的金额。把它调大，观察何时实际组差从少赔翻成多赔。</p><div class="equation">\begin{equation}\Delta=x-200\end{equation}</div><p class="caption">取 x 为参训前的平均风险差。在这个演算中，x = 500 时，观察赔款差约为 300 元/户。</p><div class="sweep" data-grid="[-300.0,10.0,80,[-500.0,-490.0,-480.0,-470.0,-460.0,-450.0,-440.0,-430.0,-420.0,-410.0,-400.0,-390.0,-380.0,-370.0,-360.0,-350.0,-340.0,-330.0,-320.0,-310.0,-300.0,-290.0,-280.0,-270.0,-260.0,-250.0,-240.0,-230.0,-220.0,-210.0,-200.0,-190.0,-180.0,-170.0,-160.0,-150.0,-140.0,-130.0,-120.0,-110.0,-100.0,-90.0,-80.0,-70.0,-60.0,-50.0,-40.0,-30.0,-20.0,-10.0,0.0,10.0,20.0,30.0,40.0,50.0,60.0,70.0,80.0,90.0,100.0,110.0,120.0,130.0,140.0,150.0,160.0,170.0,180.0,190.0,200.0,210.0,220.0,230.0,240.0,250.0,260.0,270.0,280.0,290.0,300.0,310.0,320.0,330.0,340.0,350.0,360.0,370.0,380.0,390.0,400.0,410.0,420.0,430.0,440.0,450.0,460.0,470.0,480.0,490.0,500.0,510.0,520.0,530.0,540.0,550.0,560.0,570.0,580.0,590.0,600.0]]">
+<div class="sweephead"><label for="dial">参训前的平均风险差 <b class="dx">500</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>观察赔款差</span><strong class="dy">300</strong> 元/户</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="观察赔款差随参训前的平均风险差变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="110" value="80" step="1">
+<div class="ticks"><span>-300</span><span>拖动或使用方向键</span><span>800</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“参训前的平均风险差”的一个取值，核对两种软件算出的观察赔款差。</p><h3>Stata</h3><pre><code class="language-stata">local x = 500
+display (`x')-200</code></pre><h3>Python</h3><pre><code class="language-python">x = 500
+y = x-200
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>某门店优先给快流失的客户发优惠券。领券组的复购率为 45%，未领组为 50%。若领券组不领券只能达到 35%，实际效果和组间差各是多少？</p><details class="solution"><summary>查看答案与推理</summary><p>对已领券者，效果为 45% − 35% = 10 个百分点。观察组差为 −5 个百分点，分解成 10 加上原有差异 35% − 50% = −15 个百分点。35% 是题目额外给出的反事实，通常不能从成交表直接读到。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p>相关专题　<a href="../v2/modules/M07.html">M07 · 大数定律与一致性实验</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-03.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/03-01.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/03-01.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="02-15.html">← 工资影响因素综合实操</a><a href="03-02.html">遗漏变量偏差 →</a></nav></section>
+</main></body></html>

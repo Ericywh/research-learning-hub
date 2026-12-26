@@ -1,52 +1,39 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第3章·第3节｜测量误差 · 全课程第25课</title><meta name="description" content="计量经济学120天系统课程第25课：测量误差、经典衰减偏误、公开汽车数据、Stata与Python HC1实证及练习答案。"><meta name="course-status" content="taught"><meta name="lesson-date" content="2026-11-01"><style>:root{color-scheme:light;font-family:system-ui,-apple-system,"Noto Sans SC","PingFang SC",sans-serif;color:#213a47;background:#f5f8f8}*{box-sizing:border-box}body{margin:0;line-height:1.9}a{color:#176b70}main{max-width:1040px;margin:0 auto;padding:24px 18px 70px}.hero{background:linear-gradient(120deg,#153f50,#246b6d);border-radius:16px;color:white;padding:34px 38px}.hero h1{font-size:clamp(25px,4vw,37px);line-height:1.4;margin:10px 0}.hero p{margin:5px 0;color:#e1f1f0}.hero small{letter-spacing:.08em}.paper{background:#fff;border:1px solid #dce8e8;border-radius:13px;padding:26px 32px;margin:18px 0;box-shadow:0 3px 15px #18374408}.paper h2{font-size:23px;color:#214b55;margin:0 0 16px}.paper h3{font-size:18px;color:#28616b}.paper p{margin:13px 0}.paper code:not(pre code){background:#edf4f4;border-radius:4px;padding:1px 5px}.equation{overflow:auto;padding:10px 12px;background:#f0f7f6;border-radius:8px;margin:18px 0;text-align:center}.badge{display:inline-block;margin-bottom:10px;padding:3px 12px;border-radius:999px;background:#e2f4e9;color:#19543d;font-size:13px;font-weight:700}details{border:1px solid #d7e5e5;border-radius:9px;margin:15px 0;overflow:hidden}summary{cursor:pointer;padding:10px 14px;background:#eff5f5;font-weight:600}pre{overflow:auto;background:#183546;color:#f2f9fc;padding:18px;margin:0;line-height:1.6;font-size:12px}pre code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre}.answer p{padding:4px 16px 12px}ol{padding-left:24px}li{margin:8px 0}@media(max-width:650px){main{padding:12px}.hero,.paper{padding:19px}.paper h2{font-size:20px}}</style><script defer src="../study-progress.js?v=20261101-1"></script><script defer src="../math-typography.js?v=20261104d"></script></head><body><main><header class="hero"><span class="badge">已授课</span><small style="display:block">ECONOMETRICS · DAY 025 / 120 · 2026-11-01</small><h1>第3章·第3节｜测量误差</h1><p>全课程第25课 / 共120课 · 10—15分钟 · Stata + Python</p></header><article><p>授课日期：2026-11-01。全课程第25课 / 共120课。预计学习10—15分钟。</p><section class="paper" id="s1"><h2>一、通俗理解</h2><p>回归使用的数据未必等于研究者真正想测量的变量。例如，汽车真实重量为3000磅，登记数据却因录入、四舍五入或仪器误差变成3150磅。若用错误的重量解释价格，OLS会把测量误差当作重量本身的变动，斜率可能偏离真实变量对应的线性投影系数。</p><p>要分清两个问题：数据是否测量准确，以及回归能否识别因果效应。即使没有测量误差，汽车重量与价格的回归也不能自动解释为重量对价格的因果作用。今天重点研究解释变量测量误差对OLS的影响。</p></section><section class="paper" id="s2"><h2>二、核心理论与公式</h2><p>设真正的解释变量为 $x_i$，记录到的数据为 $w_i$，测量误差为 $v_i$；结果变量为 $y_i$，结构扰动为 $u_i$：</p><div class="equation">\begin{equation}
-y_i=\alpha+\beta x_i+u_i,\qquad w_i=x_i+v_i.
-\end{equation}</div><p>若观测独立同分布、二阶矩有限，$\operatorname{Var}(x_i)&gt;0$，且 $\operatorname{Cov}(x_i,u_i)=\operatorname{Cov}(x_i,v_i)=\operatorname{Cov}(u_i,v_i)=0$，那么将 $y_i$ 对 $w_i$ 作含截距OLS回归时：</p><div class="equation">\begin{equation}
-\operatorname{plim}\widehat\beta_w =\beta\frac{\operatorname{Var}(x_i)} {\operatorname{Var}(x_i)+\operatorname{Var}(v_i)}.
-\end{equation}</div><p>分式称为可靠性比率，介于0与1之间。在这些经典条件下，斜率向零收缩，称为衰减偏误。若测量误差与真实变量、结构扰动相关，或模型包含多个解释变量，偏差方向不一定向零。若测量误差只出现在因变量，且与解释变量正交，OLS斜率通常仍一致，但误差方差和推断精度会受到影响。</p></section><section class="paper" id="s3"><h2>三、实证案例与数据</h2><p>使用Stata官方1978年汽车教学数据 <a href="https://www.stata-press.com/data/r17/auto.dta">auto.dta</a>。原始数据有74辆汽车，观测单位为汽车，变量 &lt;code&gt;price&lt;/code&gt; 为价格（美元），&lt;code&gt;weight&lt;/code&gt; 为重量（磅）。仅保留两变量均非缺失的记录，实际样本量由代码输出。</p><p>我们把原始 &lt;code&gt;weight&lt;/code&gt; 视为教学中的基准测量值，再用确定性正弦、余弦扰动生成 &lt;code&gt;weight_observed&lt;/code&gt;。这样两套软件可严格复现同一扰动。它只是人为误录情景，不能据此声称扰动满足经典独立性，也不保证本次样本一定发生衰减。</p></section><section class="paper" id="s4"><h2>四、Stata与Python实现</h2><p>两套代码使用相同数据、相同筛选、含截距OLS与HC1异方差稳健标准误。分别估计 &lt;code&gt;price ~ weight&lt;/code&gt; 与 &lt;code&gt;price ~ weight_observed&lt;/code&gt;，比较斜率和置信区间；代码未经本次运行，不报告估计数值。</p><h3>Stata</h3><details class="code"><summary>展开 Stata 完整代码</summary><pre><code class="language-stata">* 官方汽车数据；保留相同的完整案例
-clear all
-set more off
-use &quot;https://www.stata-press.com/data/r17/auto.dta&quot;, clear
-keep if !missing(price, weight)
-
-* 构造可跨软件复现的人工测量扰动
-gen long obs_id = _n
-gen double v = 250*sin(7*obs_id) + 150*cos(11*obs_id)
-quietly summarize v, meanonly
-replace v = v - r(mean)
-gen double weight_observed = weight + v
-count
-
-* 基准重量回归：HC1稳健标准误
-regress price weight, vce(robust)
-scalar b_base = _b[weight]
-
-* 含测量误差重量回归：相同样本
-regress price weight_observed, vce(robust)
-scalar b_noisy = _b[weight_observed]
-display &quot;斜率变化 = &quot; %10.6f (b_noisy-b_base)</code></pre></details><h3>Python</h3><details class="code"><summary>展开 Python 完整代码</summary><pre><code class="language-python"># pip install pandas numpy statsmodels
-import numpy as np
-import pandas as pd
-import statsmodels.formula.api as smf
-
-url = &quot;https://www.stata-press.com/data/r17/auto.dta&quot;
-df = pd.read_stata(url, convert_categoricals=False)
-df = df.dropna(subset=[&quot;price&quot;, &quot;weight&quot;]).copy()
-
-# 与Stata相同的行号和扰动生成公式
-i = np.arange(1, len(df) + 1)
-v = 250*np.sin(7*i) + 150*np.cos(11*i)
-df[&quot;weight_observed&quot;] = df[&quot;weight&quot;] + v - v.mean()
-print(&quot;共同样本量：&quot;, len(df))
-
-# OLS + HC1；t分布参考与Stata常规输出接近
-base = smf.ols(&quot;price ~ weight&quot;, data=df).fit(
-    cov_type=&quot;HC1&quot;, use_t=True
-)
-noisy = smf.ols(&quot;price ~ weight_observed&quot;, data=df).fit(
-    cov_type=&quot;HC1&quot;, use_t=True
-)
-print(base.summary())
-print(noisy.summary())
-print(&quot;斜率变化：&quot;,
-      noisy.params[&quot;weight_observed&quot;] - base.params[&quot;weight&quot;])</code></pre></details></section><section class="paper" id="s5"><h2>五、初学者避坑</h2><ol><li>经典衰减结论需要严格的正交条件；在多元回归、非经典测量误差中不能直接套用。</li><li>HC1稳健标准误只修正方差估计的异方差问题，不能消除测量误差造成的斜率不一致。</li><li>把代理变量与真实变量混同，或者把“加入噪声后系数变小”直接称为因果偏误，都会误读模型。重复测量、外部验证样本或合适工具变量才可能提供进一步识别信息，但各自也有条件。</li></ol></section><section class="paper" id="s6"><h2>六、今日练习</h2><p><strong>概念题：</strong> 如果工资因变量存在均值为零、与教育及结构扰动正交的记录误差，教育系数是否必然出现经典衰减偏误？</p><details class="answer"><summary>查看参考答案</summary><p><strong>答案：</strong> 不会。经典衰减主要针对解释变量的测量误差；满足正交条件时，因变量的加性测量误差不改变斜率一致性，但会增大残差变异，影响估计精度。</p></details><p><strong>计算题：</strong> 若真实模型斜率 $\beta=2$，$\operatorname{Var}(x)=400$，$\operatorname{Var}(v)=100$，并满足经典条件，使用误测解释变量的OLS斜率概率极限是多少？</p><details class="answer"><summary>查看参考答案</summary><p><strong>答案：</strong> 可靠性比率为 $400/(400+100)=0.8$，所以 $\operatorname{plim}\widehat\beta_w=2\times0.8=1.6$。渐近偏差为 $-0.4$。这些是练习设定值，不是汽车数据的估计结果。</p></details></section><section class="paper" id="s7"><h2>七、学习进度</h2><p>本课为第3章·第3节《测量误差》，全课程第25课 / 120课。前24课已在普通聊天正式交付；本课完成后累计25/120。下一课严格按原纲为第3章·第4节《双向因果和同时性》（全课程第26课）。</p></section></article></main></body></html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第3章·第3节｜测量误差 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="通勤时长填得不准，回归斜率会偏向哪里？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="03-03">
+<main><div class="hero lesson-hero"><h1>第3章·第3节｜测量误差</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>通勤时长填得不准，回归斜率会偏向哪里？</h2>
+<p>问卷要求受访者回忆上月平均通勤时长，有人填了整数，有人只记得最近一周。研究者想用通勤时间解释迟到次数。把同样大小的记录误差放在横轴或纵轴，后果会一样吗？</p><p class="caption">本节用构造情境演算。数字用于展示比较方法。</p><h3>先把测到的量和想测的量分开</h3><p>设真实通勤时间为 X，问卷值为 W = X + v，迟到次数为 Y = α + βX + u。先假定真实时长与 u 不相关，测量误差 v 均值为零，且与 X、u 都不相关。这组条件常称为解释变量的经典测量误差设定。</p>
+<p>记错的人有多填也有少填，因此总体平均时长仍可能很准。可是算斜率需要知道每个人相对均值偏离多少。随机记错会把横轴拉散，却没有带来更多与迟到同步的变化。</p></section>
+<section class="paper" id="s2"><h2>从分子与分母分别计算</h2>
+<p>一元回归的总体斜率是协方差除以方差。把 W 的两部分展开，含 v 的交叉项为零，所以 Cov(W,Y) = β Var(X)，而 Var(W) = Var(X) + Var(v)。把两行合并。</p>
+<p class="identity">b 的概率极限 = β × Var(X) / [Var(X) + Var(v)]</p>
+<p>设每多通勤 1 分钟，月均迟到多 0.05 次。用构造数字 Var(X) = 100 分钟²、Var(v) = 25 分钟²，可靠性比率为 0.8。问卷回归在大样本中只得到 0.04。解释 10 分钟的差距时，0.5 次会被估成 0.4 次。</p></section>
+<section class="paper" id="s3"><h2>换一列记错，再检查条件</h2>
+<p>若 X 准确，只有迟到次数漏记或多记，且记录误差在给定 X 后平均为零，那么新误差进入纵轴，斜率的总体目标仍为 β。独立的额外噪声通常让区间更宽。若长距离通勤者更容易隐瞒迟到，条件均值就变了。</p>
+<p>多元回归中，还应看扣除控制项后真实 X 剩下多少变化。可在一部分受访者中比较问卷与门禁、路线记录，核对日期和通勤定义。两套记录若共享同一种漏记原因，彼此相符也未必意味着测得准确。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 通勤多十分钟对应的迟到差</h2>
+<p>真实通勤时间的标准差为 10 分钟，每多十分钟对应月均多迟到 0.5 次。横轴以分钟计，假设记录误差满足经典条件。注意代入分母前要先平方。</p><div class="equation">\begin{equation}\Delta=\frac{50}{100+x^2}\end{equation}</div><p class="caption">取 x 为问卷记录误差的标准差。在这个演算中，x = 5 时，通勤多十分钟对应的迟到差约为 0.4 次/月。</p><div class="sweep" data-grid="[0.0,1.0,5,[0.5,0.495049505,0.4807692308,0.4587155963,0.4310344828,0.4,0.3676470588,0.3355704698,0.3048780488,0.2762430939,0.25,0.2262443439,0.2049180328,0.1858736059,0.1689189189,0.1538461538,0.1404494382,0.1285347044,0.1179245283,0.1084598698,0.1,0.0924214418,0.0856164384,0.079491256,0.073964497,0.0689655172,0.0644329897,0.0603136309,0.056561086,0.0531349628,0.05]]">
+<div class="sweephead"><label for="dial">问卷记录误差的标准差 <b class="dx">5</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>通勤多十分钟对应的迟到差</span><strong class="dy">0.4</strong> 次/月</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="通勤多十分钟对应的迟到差随问卷记录误差的标准差变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="30" value="5" step="1">
+<div class="ticks"><span>0</span><span>拖动或使用方向键</span><span>30</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“问卷记录误差的标准差”的一个取值，核对两种软件算出的通勤多十分钟对应的迟到差。</p><h3>Stata</h3><pre><code class="language-stata">local x = 5
+display (0.5*100)/(100+((`x')^2))</code></pre><h3>Python</h3><pre><code class="language-python">x = 5
+y = 0.5*100/(100+x**2)
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>一台仪器总把真实用量翻倍，另一台总多报 3 升。含截距的一元回归斜率各怎样变？能套用经典衰减公式吗？</p><details class="solution"><summary>查看答案与推理</summary><p>第一台 W = 2X，代回得到斜率 β/2。第二台 W = X + 3，斜率仍为 β，截距变为 α − 3β。第一台的误差与 X 同步，第二台是固定平移，都不符合上述零均值随机误差设定。先校准单位和零点更直接。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p>相关专题　<a href="../v2/modules/M13.html">M13 · 遗漏变量、测量误差与联立性</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-03.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/03-03.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/03-03.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="03-02.html">← 遗漏变量偏差</a><a href="03-04.html">双向因果和同时性 →</a></nav></section>
+</main></body></html>

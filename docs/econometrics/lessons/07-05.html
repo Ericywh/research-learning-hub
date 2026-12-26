@@ -1,20 +1,80 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第7章·第5节｜面板模型结果报告 · DAY 79</title><meta name="description" content="面板模型结果报告：理论公式、数据、双软件代码和练习答案。"><style>body{margin:0;background:#f6f9fa;color:#243a49;font:16px/1.9 system-ui,"Noto Sans SC",sans-serif}main{max-width:1050px;margin:0 auto;padding:25px}.hero{background:linear-gradient(120deg,#173c50,#226d72);border-radius:16px;padding:33px;color:#fff}.hero h1,.hero p{color:#fff}.hero h1{font-size:clamp(24px,4vw,38px)}.badge{background:#e7f1d5;color:#29484b;border-radius:13px;padding:5px 10px;font-size:12px}.paper{background:#fff;border:1px solid #d9e6e9;border-radius:12px;padding:26px;margin:17px 0}.paper h2{color:#264957;font-size:21px}.equation{padding:15px;background:#f0f6f6;overflow:auto}details{border:1px solid #d0dfe2;border-radius:9px;margin:12px 0;overflow:hidden}summary{cursor:pointer;background:#ebf3f4;padding:12px}pre{overflow:auto;background:#173044;color:#f1f9fc;margin:0;padding:17px;line-height:1.6}pre code{white-space:pre;font:12px/1.7 monospace}a{color:#14717b}@media(max-width:600px){main{padding:12px}.paper,.hero{padding:20px}}</style><meta name="course-status" content="taught"><script defer src="../math-typography.js?v=20261104d"></script></head><body><aside class="archive-note" style="margin:20px auto;padding:18px;max-width:940px;background:#fff8e6;border-left:4px solid #b98c3b"><strong>本课保留原稿，尚未逐课实质重写。</strong><p>历史“已授课”为展示状态，不代表本次审校通过。旧文可能包含评审指出的占位代码或重复练习，请优先学习对应新模块：<a href="../v2/modules/M29.html">M29</a>　</p><a href="../archive/2026-10-27/lessons/07-05.html">未经修改的历史档案</a> · <a href="../v2/review.html">修订范围</a><p><a href="../v2/concepts.html">术语不熟悉？先读基础概念讲解册</a></p></aside><main><p><a href="../index.html">← 返回计量经济学120天课程目录</a></p><div class="hero"><small>DAY 79 / 120 · CHAPTER 7</small><h1>第7章·第5节｜面板模型结果报告</h1><span class="badge">已授课</span><p>七模块课程正文 · Stata + Python · 约10—15分钟</p></div><article><section class="paper" id="s1"><h2>一、通俗理解</h2><p>本节围绕<strong>面板模型结果报告</strong>这一核心问题展开。面板模型的回归表不仅报告系数，还应列示主体数、时期数、固定效应、误差聚类层级和有效观测。</p><p>软件实操必须记录面板索引、估计样本、固定效应和误差相关。模型默认设置的差异可能让结果表看似冲突。理解方法时首先要区分总体参数、样本估计量和软件结果；一个模型能够运行，不代表研究问题已经被正确识别。读回归表前先确认观测单位、变量单位、比较对象与可观察证据。</p><p>直觉上问：这次比较改变了什么，哪些其他条件被控制，以及剩余不确定性来自抽样、设定还是无法观测的反事实？这些问题有助于防止只看显著性星号就作出超出证据范围的解释。</p></section>
-<section class="paper" id="s2"><h2>二、核心理论与公式</h2><p>面板模型的回归表不仅报告系数，还应列示主体数、时期数、固定效应、误差聚类层级和有效观测。 本课可用以下数学表达式把估计对象和条件写清：</p><div class="equation">\begin{equation}
-Y_{it}=\alpha_i+\lambda_t+\beta X_{it}+u_{it}
-\end{equation}</div><p>式中概率、期望、变换或估计系数的含义取决于具体变量与目标人群。模型是否可识别、估计器是否一致以及标准误是否正确，分别需要对应的秩条件、分布或误差结构假设。不能以更换HC1或增加样本量自动替代这些前提。</p><p>软件实操必须记录面板索引、估计样本、固定效应和误差相关。模型默认设置的差异可能让结果表看似冲突。如果研究问题对应预测，需报告样本外表现；如果对应因果干预，必须另外定义潜在结果与处理分配机制。统计量的显著性不能推导出不存在遗漏变量、选择偏误或错误测量。</p></section>
-<section class="paper" id="s3"><h2>三、实证案例与数据</h2><p>本课使用<strong>Stata官方nlswork.dta美国劳动市场纵向示例</strong>。数据来源：<a href="https://www.stata-press.com/data/r19/nlswork.dta">Stata Press公开文件</a>。核心变量为：个体编号idcode、年份year、对数工资ln_wage、年龄age和工作资历tenure。</p><p>个体固定效应只能识别组内变化；动态面板GMM需要额外的工具与矩条件。从原始数据到估计样本，应先检查缺失编码、变量量纲、重复观测和筛选标准；如果按主体或年份分组，还应检查键是否唯一。代码产生的结果只有在实际运行后才能引用。本次不报告没有经过计算核验的估计值、置信区间和检验p值。</p></section>
-<section class="paper" id="s4"><h2>四、Stata与Python实现</h2><p>下列示例使用相同数据源或确定性数据生成过程，显示本节可复核的准备、估计或诊断步骤。对于尚未实现的方法专属估计与方差合并，正文会明确保留其限制。</p><h3>Stata</h3><details><summary>展开 Stata 完整代码</summary><pre><code class="language-stata">use &quot;https://www.stata-press.com/data/r19/nlswork.dta&quot;, clear
-keep if !missing(idcode,year,ln_wage,age,tenure)
-xtset idcode year
-xtdescribe
-xtreg ln_wage age tenure, fe vce(cluster idcode)</code></pre></details><h3>Python</h3><details><summary>展开 Python 完整代码</summary><pre><code class="language-python">import pandas as pd,statsmodels.api as sm
-df=pd.read_stata(&quot;https://www.stata-press.com/data/r19/nlswork.dta&quot;,convert_categoricals=False)
-df=df[[&quot;idcode&quot;,&quot;year&quot;,&quot;ln_wage&quot;,&quot;age&quot;,&quot;tenure&quot;]].dropna()
-a=[&quot;ln_wage&quot;,&quot;age&quot;,&quot;tenure&quot;]
-w=df[a]-df.groupby(&quot;idcode&quot;)[a].transform(&quot;mean&quot;)
-r=sm.OLS(w.ln_wage,w[[&quot;age&quot;,&quot;tenure&quot;]]).fit(
- cov_type=&quot;cluster&quot;,cov_kwds={&quot;groups&quot;:df.idcode})
-print(&quot;N/主体:&quot;,len(df),df.idcode.nunique());print(r.summary())</code></pre></details><p>Python是组内去均值的单向FE，非动态面板GMM，也不自动含年份固定效应。两端聚类自由度修正可能存在差异。核对两端结果时要检查观察数、类别编码、误差修正和默认自由度，而不是为了更小的p值任意选取软件。</p></section>
-<section class="paper" id="s5"><h2>五、初学者避坑</h2><p><strong>误区一：</strong>忽视模型与数据类型是否匹配。面板模型的回归表不仅报告系数，还应列示主体数、时期数、固定效应、误差聚类层级和有效观测。这会改变参数的经济意义或有效比较集合。</p><p><strong>误区二：</strong>把统计显著性误解为识别假设已经成立。软件实操必须记录面板索引、估计样本、固定效应和误差相关。模型默认设置的差异可能让结果表看似冲突。基于观察数据的OLS、FE与其他模型仍需额外论证条件。</p><p><strong>误区三：</strong>没有说明软件与样本的差别。Python是组内去均值的单向FE，非动态面板GMM，也不自动含年份固定效应。两端聚类自由度修正可能存在差异。发表或提交分析前必须保留代码版本、数据来源、筛选数量、标准误结构和不利结果。</p></section>
-<section class="paper" id="s6"><h2>六、今日练习</h2><p><strong>概念题：</strong>以《面板模型结果报告》为研究主题，指出其核心统计对象、一个必要的模型或识别条件，以及为何仅有显著p值不能证明该条件成立。</p><details><summary>概念题参考答案</summary><p>面板模型的回归表不仅报告系数，还应列示主体数、时期数、固定效应、误差聚类层级和有效观测。 其中关键条件必须结合采样、测量或处理分配机制另行论证，不能由一个系数检验自动保证。</p></details><p><strong>计算或实操解释题：</strong>主体内部X增加2单位、估计斜率0.15，线性拟合结果改变多少？</p><details><summary>计算或实操题参考答案</summary><p>改变0.30单位；FE吸收主体不变特征，仍可能存在时变混杂。</p></details></section>
-<section class="paper" id="s7"><h2>七、学习进度</h2><p><strong>第7章·第5节｜面板模型结果报告（全课程第79课 / 共120课）</strong>，课程网站状态：<strong>已授课</strong>。本课正文、公式、Stata与Python示例及练习答案已在GitHub归档。</p><p>下一课：<a href="07-06.html">第7章·第6节｜时间趋势与滞后项</a>（全课程第80课）。具体软件结果以实际运行核验为准，不补造未经执行的估计数值。</p></section></article></main></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第7章·第5节｜面板模型结果报告 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="怎样让读者一眼看清固定效应表在比较什么？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="07-05">
+<main><div class="hero lesson-hero"><h1>第7章·第5节｜面板模型结果报告</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>怎样让读者一眼看清固定效应表在比较什么？</h2>
+<p>研究简报写着“控制固定效应后，培训每增加一小时，签单数提高 1.59 单”。这句话没有说是哪一种变化，也把估计关系讲成了干预承诺。现在用前三节同一份面板，从表头开始重写。</p><p class="caption">本节用构造情境演算。数字用于展示比较方法。</p><p class="caption">前五节使用同一组机构记录。回看<a href="07-01.html">第7章第1节</a>的原始七行数据。</p><h3>把比较条件放进结果表</h3><p>在七行构造数据中，培训总和为 28、均值为 4，签单总和为 91、均值为 13。混合回归把每一行与全表均值比较。固定效应回归把每一行与本机构的均值比较。</p>
+<div class="gridbox" tabindex="0" role="region" aria-label="数据表"><table><thead><tr><th>报告项目</th><th>混合回归</th><th>机构固定效应</th></tr></thead><tbody><tr><td>斜率分子</td><td>31</td><td>13.5</td></tr><tr><td>斜率分母</td><td>14</td><td>8.5</td></tr><tr><td>每小时对应的签单差</td><td>2.214</td><td>1.588</td></tr><tr><td>机构数与记录数</td><td>3 家，7 行</td><td>3 家，7 行</td></tr><tr><td>机构截距</td><td>共同</td><td>各自独立</td></tr><tr><td>年份固定效应</td><td>无</td><td>无</td></tr></tbody></table></div></section>
+<section class="paper" id="s2"><h2>怎样读这一列变化</h2>
+<p>先核对没有因变量缺失导致换人。两列用同一批机构和年份，变化来自比较基准。混合回归同时使用乙通常培训多、签单多这条跨机构信息，加入机构效应后只保留每家随时间变化的那部分信息。</p>
+<p>可写成“在这三家机构有记录的年份内，相对各自平均水平，人均培训多一小时的年份，人均拟合签单数多约 1.59 单。该模型允许机构有不同的截距，尚未扣除共同年份冲击”。写清这一点，就不会把跨机构差异理解成同一机构的改善。</p></section>
+<section class="paper" id="s3"><h2>哪些内容应该写在表下注</h2>
+<p>说明甲在 2022 年存在缺口，未填零。列出样本期间、观测单位、单位换算与所用权重。报告哪一层信息被吸收、是否排除了只出现一次的对象、报告的是组内还是整体拟合优度。</p>
+<p>这里的表专为手算比较而设，没有用三个机构给出常规大样本显著性结论。读实际论文时，继续找标准误的处理依据和可独立比较的组数，别把不报星号理解成检验结果恰好不显著。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 混合回归斜率</h2>
+<p>固定机构内乘积和与全表培训离差平方和。分别改变机构的平均签单水平，能够改变跨机构分子，机构内斜率保持原样。</p><div class="equation">\begin{equation}b=(13.5+x)/14\end{equation}</div><p class="caption">取 x 为跨机构的额外乘积和。在这个演算中，x = 17.5 时，混合回归斜率约为 2.21429 单 / 小时。</p><div class="sweep" data-grid="[-15.0,0.5,65,[-0.1071428571,-0.0714285714,-0.0357142857,0.0,0.0357142857,0.0714285714,0.1071428571,0.1428571429,0.1785714286,0.2142857143,0.25,0.2857142857,0.3214285714,0.3571428571,0.3928571429,0.4285714286,0.4642857143,0.5,0.5357142857,0.5714285714,0.6071428571,0.6428571429,0.6785714286,0.7142857143,0.75,0.7857142857,0.8214285714,0.8571428571,0.8928571429,0.9285714286,0.9642857143,1.0,1.0357142857,1.0714285714,1.1071428571,1.1428571429,1.1785714286,1.2142857143,1.25,1.2857142857,1.3214285714,1.3571428571,1.3928571429,1.4285714286,1.4642857143,1.5,1.5357142857,1.5714285714,1.6071428571,1.6428571429,1.6785714286,1.7142857143,1.75,1.7857142857,1.8214285714,1.8571428571,1.8928571429,1.9285714286,1.9642857143,2.0,2.0357142857,2.0714285714,2.1071428571,2.1428571429,2.1785714286,2.2142857143,2.25,2.2857142857,2.3214285714,2.3571428571,2.3928571429,2.4285714286,2.4642857143,2.5,2.5357142857,2.5714285714,2.6071428571,2.6428571429,2.6785714286,2.7142857143,2.75]]">
+<div class="sweephead"><label for="dial">跨机构的额外乘积和 <b class="dx">17.5</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>混合回归斜率</span><strong class="dy">2.2143</strong> 单 / 小时</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="混合回归斜率随跨机构的额外乘积和变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="80" value="65" step="1">
+<div class="ticks"><span>-15</span><span>拖动或使用方向键</span><span>25</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“跨机构的额外乘积和”的一个取值，核对两种软件算出的混合回归斜率。</p><h3>Stata</h3><pre><code class="language-stata">local x = 17.5
+display (13.5+(`x'))/14</code></pre><h3>Python</h3><pre><code class="language-python">x = 17.5
+y = (13.5+x)/14
+print(y)</code></pre><h3>完整实操 · 用七行记录还原两列斜率</h3><p>在新会话中运行，先保存已有数据。程序检查时间缺口与两种斜率。Python 需安装 pandas 和 statsmodels。Stata 分别采用机构指示变量和组内估计，复核同一个斜率。</p><pre class="worked"><code class="language-stata">version 19
+clear
+input id year x y
+1 2021 2 10
+1 2023 5 15
+2 2021 4 14
+2 2022 5 16
+2 2023 6 18
+3 2022 2 8
+3 2023 4 10
+end
+isid id year
+xtset id year
+generate double dy = D.y
+list id year x y dy, sepby(id)
+count if !missing(dy)
+assert r(N)==3
+regress y x
+assert abs(_b[x]-31/14)&lt;1e-8
+regress y x i.id
+assert abs(_b[x]-13.5/8.5)&lt;1e-8
+xtreg y x, fe
+assert abs(_b[x]-13.5/8.5)&lt;1e-8
+</code></pre><pre class="worked"><code class="language-python">import pandas as pd
+import statsmodels.formula.api as smf
+rows = [
+    (1,2021,2,10),(1,2023,5,15),
+    (2,2021,4,14),(2,2022,5,16),(2,2023,6,18),
+    (3,2022,2,8),(3,2023,4,10)
+]
+df = pd.DataFrame(rows, columns=["id","year","x","y"])
+assert not df.duplicated(["id","year"]).any()
+prev = df[["id","year","y"]].rename(columns={"y":"prev"})
+prev["year"] += 1
+panel = df.merge(prev, how="left", on=["id","year"], validate="1:1")
+panel["dy"] = panel.y - panel.prev
+print(panel)
+assert panel.dy.count()==3
+for model, truth in [("y ~ x",31/14),("y ~ x + C(id)",13.5/8.5)]:
+    b = smf.ols(model, df).fit().params["x"]
+    print(model, b)
+    assert abs(b-truth) &lt; 1e-8
+</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>如果两列的样本量相同，是否足以说明只改变了固定效应？请提出一个无需重新估计的核查办法。</p><details class="solution"><summary>查看答案与推理</summary><p>不够。两个样本都可能恰好有七行，却替换了一家机构或一年记录。用机构和年份构成唯一键，对两列实际回归样本做一对一外连接，列出各自独有的键，然后再查单位、变量值和权重。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p><a href="https://www.stata.com/manuals/xtxtreg.pdf">Stata · 面板回归</a></p><p>相关专题　<a href="../v2/modules/M29.html">M29 · 交错处理与组别时间ATT</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-07.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/07-05.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/07-05.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="07-04.html">← 聚类标准误</a><a href="07-06.html">时间趋势与滞后项 →</a></nav></section>
+</main></body></html>

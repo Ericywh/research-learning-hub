@@ -1,20 +1,52 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第3章·第10节｜Stata模型诊断进阶 · DAY 32</title><meta name="description" content="Stata模型诊断进阶：理论公式、数据、双软件代码和练习答案。"><style>body{margin:0;background:#f6f9fa;color:#243a49;font:16px/1.9 system-ui,"Noto Sans SC",sans-serif}main{max-width:1050px;margin:0 auto;padding:25px}.hero{background:linear-gradient(120deg,#163c50,#236d72);border-radius:15px;padding:33px;color:#fff}.hero h1,.hero p{color:#fff}.hero h1{font-size:clamp(24px,4vw,38px)}.badge{background:#e7f1d5;color:#29484b;border-radius:13px;padding:5px 10px;font-size:12px}.paper{background:#fff;border:1px solid #d9e6e9;border-radius:12px;padding:26px;margin:17px 0}.paper h2{color:#264957;font-size:21px}.equation{padding:15px;background:#f0f6f6;overflow:auto}details{border:1px solid #d0dfe2;border-radius:9px;margin:12px 0;overflow:hidden}summary{cursor:pointer;background:#ebf3f4;padding:12px}pre{overflow:auto;background:#173044;color:#f1f9fc;margin:0;padding:17px;line-height:1.6}pre code{white-space:pre;font:12px/1.7 monospace}a{color:#14717b}@media(max-width:600px){main{padding:12px}.paper,.hero{padding:20px}}</style><meta name="course-status" content="taught"><script defer src="../math-typography.js?v=20261104d"></script></head><body><aside class="archive-note" style="margin:20px auto;padding:18px;max-width:940px;background:#fff8e6;border-left:4px solid #b98c3b"><strong>本课保留原稿，尚未逐课实质重写。</strong><p>历史“已授课”为展示状态，不代表本次审校通过。旧文可能包含评审指出的占位代码或重复练习，请优先学习对应新模块：<a href="../v2/modules/M12.html">M12</a>　</p><a href="../archive/2026-10-27/lessons/03-10.html">未经修改的历史档案</a> · <a href="../v2/review.html">修订范围</a><p><a href="../v2/concepts.html">术语不熟悉？先读基础概念讲解册</a></p></aside><main><p><a href="../index.html">← 返回计量经济学120天课程目录</a></p><div class="hero"><small>DAY 32 / 120 · CHAPTER 3</small><h1>第3章·第10节｜Stata模型诊断进阶</h1><span class="badge">已授课</span><p>七模块课程正文 · Stata + Python · 约10—15分钟</p></div><article><section class="paper" id="s1"><h2>一、通俗理解</h2><p>本课研究《Stata模型诊断进阶》的核心问题。Stata诊断流程应保留样本筛选、回归规格、残差图、异方差检验和影响观测核查记录。理解这一问题时，不应从软件命令倒推出研究设计，而应先确定研究对象、估计量和数据提供的变异。识别假设、比较对象和统计推断构成解释结果的共同基础。判断统计关联是否可以上升为因果解释，必须给出额外可辩护的识别条件。</p><p>直觉上先问“相对于哪个对照，改变了什么、未观测因素是否可比”，再写回归方程。即使数据非常多或结果显著，也不能省略这一步。对于方法不匹配的公开示例，宁可明确使用教学模拟，也不能伪装为可信的现实因果证据。</p></section>
-<section class="paper" id="s2"><h2>二、核心理论与公式</h2><p>本节重要的数学表达式如下。Stata诊断流程应保留样本筛选、回归规格、残差图、异方差检验和影响观测核查记录。式中的下标、参数和条件必须由数据结构与研究目的界定。涉及潜在结果时，要区分可观察结果和反事实；涉及协方差或条件均值时，应明确是总体假设还是样本估计。任何公式只有在相应外生性、满秩、时间结构或连续性条件下才具备预期的识别意义。</p><div class="equation">\begin{equation}
-E(Y_i\mid X_i)=X_i^\top\beta
-\end{equation}</div><p>检验与估计所需的矩条件、概率模型或识别假设要与这里的对象一致：完全共线性影响参数可识别性；异方差主要影响常规协方差估计；内生性则可能破坏OLS的一致性。不要以为使用HC1就能同时解决这些问题。</p></section>
-<section class="paper" id="s3"><h2>三、实证案例与数据</h2><p>使用Stata官方1978年汽车教学数据auto.dta。价格price、重量weight、油耗mpg、进口标记foreign及必要的长度length。原始数据不是随机政策试验，解释以条件关联与诊断为主。教学时先检查观测单位、变量类型、缺失与筛选规则，确保Stata和Python的有效样本一致。公开数据由Stata Press提供，可以在链接下载，其中没有编造真实政策、论文或因果效应估计结果。 <a href="https://www.stata-press.com/data/r19/auto.dta">官方公开数据文件</a>。</p><p>按照预先确定的口径筛选样本。对处理变量，必须说明其赋值规则与时点；对连续自变量，必须说明量纲；对面板数据，必须说明主体、时间与缺失结构。分析没有实际运行，因此本页只给出计算流程，不填写未经验证的回归系数或p值。</p></section>
-<section class="paper" id="s4"><h2>四、Stata与Python实现</h2><p>以下Stata和Python采用相同数据文件或相同透明模拟公式，目的是让估计流程可以复核。不能将未实际执行的程序输出标记为“已运行”。</p><h3>Stata</h3><details><summary>展开 Stata 完整代码</summary><pre><code class="language-stata">use &quot;https://www.stata-press.com/data/r19/auto.dta&quot;, clear
-keep if !missing(price,weight,mpg,foreign)
-regress price weight mpg i.foreign, vce(robust)
-rvfplot, yline(0)
-regress price weight mpg i.foreign
-estat hettest, rhs
-estat vif</code></pre></details><h3>Python</h3><details><summary>展开 Python 完整代码</summary><pre><code class="language-python">import pandas as pd,statsmodels.formula.api as smf
-from statsmodels.stats.diagnostic import het_breuschpagan
-df=pd.read_stata(&quot;https://www.stata-press.com/data/r19/auto.dta&quot;,convert_categoricals=False)
-df=df[[&quot;price&quot;,&quot;weight&quot;,&quot;mpg&quot;,&quot;foreign&quot;]].dropna()
-f=smf.ols(&quot;price ~ weight + mpg + C(foreign)&quot;,df).fit()
-print(&quot;N:&quot;,len(df),&quot;BP/Koenker:&quot;,het_breuschpagan(f.resid,f.model.exog,robust=True)[:2])</code></pre></details><p>Stata het-test与Python Koenker版本不保证p值一致，诊断拒绝只说明对应统计假设受到挑战。若两端自由度、小样本修正或处理变量定义不同，应先核对这些选择，再比较系数和标准误；不能为了获得更小p值而选择软件。</p></section>
-<section class="paper" id="s5"><h2>五、初学者避坑</h2><p>误区一：把“Stata模型诊断进阶”当成所有数据都适用的默认模型。Stata诊断流程应保留样本筛选、回归规格、残差图、异方差检验和影响观测核查记录。误区二：仅根据p值判断假设成立。研究设计的关键条件往往不能由一个显著性检验直接证明。误区三：忽略样本和标准误口径。Stata het-test与Python Koenker版本不保证p值一致，诊断拒绝只说明对应统计假设受到挑战。应逐项记录样本量、变量单位、基准组、模型估计方法以及置信区间的计算约定。</p></section>
-<section class="paper" id="s6"><h2>六、今日练习</h2><p><strong>概念题：</strong>请说明本课《Stata模型诊断进阶》针对的核心统计对象，并指出一个不能只依靠显著性结果验证的条件。</p><details><summary>查看概念题答案</summary><p>Stata诊断流程应保留样本筛选、回归规格、残差图、异方差检验和影响观测核查记录。相应模型还需要关于数据生成机制、可比性或外生性的条件，显著性本身不会验证这些条件。</p></details><p><strong>计算或应用题：</strong>某项教学示例中斜率估计为2、HC1标准误为0.5，求t值并解释局限。</p><details><summary>查看计算题答案</summary><p>t=4；在所用模型下给出零系数的统计检验证据，不证明遗漏变量不存在，也不意味着因果识别成功。</p></details></section>
-<section class="paper" id="s7"><h2>七、学习进度</h2><p><strong>第3章·第10节｜Stata模型诊断进阶（全课程第32课 / 共120课）</strong>，课程网站状态：<strong>已授课</strong>。本课正文、公式、Stata与Python示例及练习答案已在GitHub归档。</p><p>下一课：<a href="03-11.html">第3章·第11节｜Python模型诊断进阶</a>（全课程第33课）。具体软件结果以实际运行核验为准，不补造未经执行的估计数值。</p></section></article></main></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第3章·第10节｜Stata模型诊断进阶 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="Stata 把哪一辆车列在影响力首位？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="03-10">
+<main><div class="hero lesson-hero"><h1>第3章·第10节｜Stata模型诊断进阶</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>Stata 把哪一辆车列在影响力首位？</h2>
+<p>回到第二章的报价问题。固定燃油效率和产地，车重每多一百磅，拟合均价高 346.47 美元。现在要把这句话交给另一位分析员复核。先用 Stata 查明哪些车型最牵动拟合，再判断应不应该改变样本。</p><p class="caption">数据文件　<a href="https://www.stata-press.com/data/r19/auto.dta">auto.dta</a> 为 Stata Press 的教学数据，保存到当前工作目录即可。</p><h3>在同一份文件中完成三类检查</h3><p>使用 Stata Press 第 19 版教学文件 <a href="https://www.stata-press.com/data/r19/auto.dta">auto.dta</a>，样本是 74 款车型。把第二章的原文件放在工作目录，在保存好手头数据的新会话运行。W 以百磅计，mpg 为每加仑英里数，foreign 为进口指标。isid 和 assert 先检查一行是否唯一、所需字段是否完整。</p>
+<pre class="worked"><code class="language-stata">version 19
+use "auto.dta", clear
+isid make
+assert !missing(price,weight,mpg,foreign)
+generate double W = weight/100
+regress price W mpg foreign
+estat hettest, rhs iid
+estat vif
+predict double hat, hat
+predict double r, rstudent
+predict double cook, cooksd
+gsort -cook make
+list make hat r cook in 1/3, clean
+regress price W mpg foreign, vce(robust)</code></pre>
+<p>先估计常规回归，再取得模型诊断，最后用相同记录和方程报告 HC1 稳健标准误。gsort 只改变顺序。查看前三行是为了找到核查入口，74 行都留在最后一次估计中。</p></section>
+<section class="paper" id="s2"><h2>先读整张表的两个诊断</h2>
+<p>estat hettest, rhs iid 使用右侧三个解释变量检查残差方差。这里的学生化统计量约为 6.859，参照三个自由度的卡方分布，p 约为 0.0765。在 5% 水平未拒绝同方差，仍不足以确认方差恒定。</p>
+<p>车重的方差膨胀因子约为 3.86。其倒数 0.2588 表示在扣除燃油效率、产地和常数后，约有 25.88% 的车重离差平方和还可用。第二章另一张表加入了车长，那里报告的 10.31 属于不同的解释变量组合。</p></section>
+<section class="paper" id="s3"><h2>再回到具体的一辆车</h2>
+<p>Cad. Seville 的杠杆为 0.1221，外部学生化残差为 3.469，库克距离为 0.3614，按最后一项排在首位。它重 4,290 磅，mpg 为 21，美国车。代入第二章的价格式，拟合价约 9,469 美元，而记录价格为 15,906 美元。</p>
+<p>核对车型、价格单位和配置后，再考虑豪华车定位是否遗漏。车重标准误从常规的 63.07 变为稳健的 77.76，斜率仍为 346.47。稳健协方差并未降低豪华车型在拟合中的权重。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 车重方差膨胀因子</h2>
+<p>用燃油效率和产地解释车重，横轴是这条辅助回归的拟合优度。默认值接近车型案例。让比例接近 1，观察剩余车重变化越少时方差膨胀得有多快。</p><div class="equation">\begin{equation}VIF=\frac{1}{1-x}\end{equation}</div><p class="caption">取 x 为其他解释列可解释的车重比例。在这个演算中，x = 0.74 时，车重方差膨胀因子约为 3.84615 倍。</p><div class="sweep" data-grid="[0.0,0.01,74,[1.0,1.0101010101,1.0204081633,1.0309278351,1.0416666667,1.0526315789,1.0638297872,1.0752688172,1.0869565217,1.0989010989,1.1111111111,1.1235955056,1.1363636364,1.1494252874,1.1627906977,1.1764705882,1.1904761905,1.2048192771,1.2195121951,1.2345679012,1.25,1.2658227848,1.2820512821,1.2987012987,1.3157894737,1.3333333333,1.3513513514,1.3698630137,1.3888888889,1.4084507042,1.4285714286,1.4492753623,1.4705882353,1.4925373134,1.5151515152,1.5384615385,1.5625,1.5873015873,1.6129032258,1.6393442623,1.6666666667,1.6949152542,1.724137931,1.7543859649,1.7857142857,1.8181818182,1.8518518519,1.8867924528,1.9230769231,1.9607843137,2.0,2.0408163265,2.0833333333,2.1276595745,2.1739130435,2.2222222222,2.2727272727,2.3255813953,2.380952381,2.4390243902,2.5,2.5641025641,2.6315789474,2.7027027027,2.7777777778,2.8571428571,2.9411764706,3.0303030303,3.125,3.2258064516,3.3333333333,3.4482758621,3.5714285714,3.7037037037,3.8461538462,4.0,4.1666666667,4.347826087,4.5454545455,4.7619047619,5.0,5.2631578947,5.5555555556,5.8823529412,6.25,6.6666666667,7.1428571429,7.6923076923,8.3333333333,9.0909090909,10.0,11.1111111111,12.5,14.2857142857,16.6666666667,20.0,25.0,33.3333333333,50.0,100.0]]">
+<div class="sweephead"><label for="dial">其他解释列可解释的车重比例 <b class="dx">0.74</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>车重方差膨胀因子</span><strong class="dy">3.8462</strong> 倍</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="车重方差膨胀因子随其他解释列可解释的车重比例变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="99" value="74" step="1">
+<div class="ticks"><span>0</span><span>拖动或使用方向键</span><span>0.99</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“其他解释列可解释的车重比例”的一个取值，核对两种软件算出的车重方差膨胀因子。</p><h3>Stata</h3><pre><code class="language-stata">local x = 0.74
+display 1/(1-(`x'))</code></pre><h3>Python</h3><pre><code class="language-python">x = 0.74
+y = 1/(1-x)
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>本模型有 74 行、4 个独立参数。若所有车型的杠杆平均为 0.054，Cad. Seville 的杠杆约是平均值几倍？这能成为删掉它的充分理由吗？</p><details class="solution"><summary>查看答案与推理</summary><p>平均杠杆为 4/74 ≈ 0.05405，0.1221 除以这个数约为 2.26。横轴组合相对少见值得检查，仍需核对原始资料并判断研究是否涵盖这类车。仅凭杠杆倍数删行会改变所研究的车型范围。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p><a href="https://www.stata.com/manuals/rregresspostestimation.pdf">Stata · 回归后诊断</a></p><p>相关专题　<a href="../v2/modules/M12.html">M12 · 共线性、杠杆与HAC</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-03.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/03-10.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/03-10.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="03-09.html">← 样本选择偏差</a><a href="03-11.html">Python模型诊断进阶 →</a></nav></section>
+</main></body></html>

@@ -1,41 +1,39 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="course-revision" content="2026-10-27-v2"><meta name="course-status" content="taught"><title>第4章·第11节｜倾向得分匹配（PSM）</title><link rel="stylesheet" href="../v2/course.css"><script defer src="../v2/course.js"></script><script defer src="../math-typography.js?v=20261104d"></script></head><body><header><a href="../">← 计量经济学120天课程</a><a href="../v2/">36模块新主线</a></header><main><div class="hero"><span class="badge">已授课</span><h1>第4章·第11节｜倾向得分匹配（PSM）</h1><p class="meta">原全课程第48课 / 120 · 原日期：无可核实日期 · 本次实质修订2026-10-27</p><p>本页现采用M24 匹配、IPW与AIPW核心讲义，保留原网址、编号及标题。<a href="../archive/2026-10-27/lessons/04-11.html">阅读修订前原稿</a>。</p></div><section class="paper" id="s1"><div class="concept-primer" data-concept-primer="2026-10-28"><h3>先把概念讲清楚，再读公式</h3><p>本课可分两次学习：先读以下解释和例子；能说清含义后，再读原理与公式，代码可以第三次再做。暂时看不懂公式，不必跳过概念直接复制命令。</p><h4>IPW与双重稳健</h4><p>IPW按处理概率的倒数加权；AIPW另加入结果模型，在相应识别与正则条件下，两类干扰模型任一正确可保证一致性。</p><p class="concept-example"><strong>具体例子：</strong>处理概率0.1者的处理权重为10，概率0.01者为100。极端权重可不稳定；双重稳健不消除未测混杂。</p><h4>重叠与倾向得分</h4><p>倾向得分是给定处理前特征的处理概率；重叠要求待比较特征区域中两种处理状态都有支持。</p><p class="concept-example"><strong>具体例子：</strong>某类人全部接受培训，其不培训结果无法靠该区域的对照直接估计。分类越准不一定越利于因果比较。</p><h4>权重</h4><p>规定每条观测或每个矩条件对目标函数的贡献。抽样权重、倾向得分权重和GMM矩权重用途不同。</p><p class="concept-example"><strong>具体例子：</strong>某些人被抽中机会低，抽样权重可较大；GMM则给矩条件组合加权，并不是给同一类人补代表性。</p><details><summary>符号查阅（不要求一次学完）</summary><p>n表示样本量，i给观测编号；Σ表示对观测加总，E[·]表示总体期望，竖线“|”表示给定条件。β、θ通常是未知总体参数，b、带帽符号通常是样本估计。撇号′表示矩阵转置，⁻¹表示逆矩阵，√n表示样本量的平方根；→p与→d分别表示概率收敛和依分布收敛，不能当作普通等号。</p></details><p><a href="../v2/concepts.html">打开基础概念讲解册</a>，可查其他术语。<a href="../v2/concepts.html#c50">IPW与双重稳健</a>　<a href="../v2/concepts.html#c49">重叠与倾向得分</a>　<a href="../v2/concepts.html#c27">权重</a>　</p><p><strong>读下面正文时：</strong>先找“研究什么量”，再找“需要什么前提”，最后看“怎样计算”。公式表达的是前面文字的关系；软件命令不能替代这些前提。</p></div><h2>1 · 核心问题与推导</h2><p>只运行Logit没有完成PSM，必须实际构造匹配或权重，并说明目标量、卡尺、是否放回和匹配后平衡。IPW用1/e与1/(1−e)重建可比总体。AIPW将结果回归m_d与倾向得分结合，平均m₁−m₀+D(Y−m₁)/e−(1−D)(Y−m₀)/(1−e)。在条件独立、重叠与正则条件下，两类干扰模型任一正确可保证一致性；推断仍需收敛率与经验过程条件，交叉拟合可减弱过拟合。两者都错或存在未测混杂时没有保护。</p></section><section class="paper" id="s2"><h2>2 · 公式与统计前提</h2><div class="formula">\begin{equation}
-\psi=m_1-m_0+\frac{D(Y-m_1)}e-\frac{(1-D)(Y-m_0)}{1-e}
-\end{equation}</div><p>极端得分造成不稳定权重；裁剪应报告阈值及敏感性，不能隐去其对目标和偏差的影响。</p></section><section class="paper" id="s3"><h2>3 · 图示与研究含义</h2><div class="diagram"><svg viewBox="0 0 680 100" role="img" aria-label="从识别到推断的学习路径"><title>识别先于估计，推断依赖统计条件</title><g fill="#173e49" font-size="20"><text x="20" y="55">目标量</text><text x="160" y="55">识别假设</text><text x="335" y="55">估计/优化</text><text x="520" y="55">方差与检验</text></g><path d="M95 50H145M255 50H320M445 50H505" stroke="#b98c3b" stroke-width="3"/></svg></div><p>图为概念示意；数值结论以运行代码和明确的数据来源为准。</p></section><section class="paper" id="s4"><h2>4 · 可复现实验：Stata与Python</h2><p>数据性质：固定种子的随机教学模拟，非真实研究数据。两种软件随机流不同，不要求逐行结果相同。Python已运行状态见<a href="../v2/validation.json">核验记录</a>；Stata尚未运行验证。</p><details><summary>Python · 展开代码</summary><p><a download href="../v2/labs/weighting.py">下载完整脚本</a></p><button type="button" data-copy>复制代码</button><pre><code># Teaching experiment, synthetic data unless explicitly stated. Seed 20261027.
-import numpy as np
-import statsmodels.api as sm
-from scipy.special import expit
-from scipy.spatial import cKDTree
-rng=np.random.default_rng(20261027);n=4000
-x=rng.normal(size=n);X=sm.add_constant(x)
-d=rng.binomial(1,expit(.2+.6*x));y=1+2*d+x+rng.normal(size=n)
-e=sm.Logit(d,X).fit(disp=False).predict(X)
-e=np.clip(e,.02,.98) # explicit clipping, check sensitivity in exercise
-m0=sm.OLS(y[d==0],X[d==0]).fit().predict(X)
-m1=sm.OLS(y[d==1],X[d==1]).fit().predict(X)
-ipw=np.mean(d*y/e-(1-d)*y/(1-e))
-psi=m1-m0+d*(y-m1)/e-(1-d)*(y-m0)/(1-e)
-# Actual nearest propensity match, with replacement, ATT, explicit caliper .05.
-treated=np.flatnonzero(d==1);controls=np.flatnonzero(d==0)
-dist,idx=cKDTree(e[controls,None]).query(e[treated,None],k=1)
-keep=dist&lt;=.05;ti=treated[keep];ci=controls[idx[keep]]
-att=np.mean(y[ti]-y[ci])
-before=(x[d==1].mean()-x[d==0].mean())/np.sqrt((x[d==1].var()+x[d==0].var())/2)
-after=(x[ti].mean()-x[ci].mean())/np.sqrt((x[ti].var()+x[ci].var())/2)
-print(&#x27;IPW ATE&#x27;,ipw,&#x27;AIPW ATE&#x27;,psi.mean(),&#x27;matched ATT&#x27;,att)
-print(&#x27;Matched&#x27;,len(ti),&#x27;of&#x27;,len(treated),&#x27;SMD before/after&#x27;,before,after)
-print(&#x27;Point estimates, not valid matching SE; no claim of unobserved-confounding correction&#x27;)
-</code></pre></details><details><summary>Stata · 展开代码</summary><p><a download href="../v2/labs/weighting.do">下载完整脚本</a></p><button type="button" data-copy>复制代码</button><pre><code>version 17.0
-clear all
-set more off
-set seed 20261027
-* Synthetic teaching data. Stata and NumPy RNG streams differ.
-set obs 4000
-gen double x=rnormal()
-gen byte d=runiform()&lt;invlogit(.2+.6*x)
-gen double y=1+2*d+x+rnormal()
-teffects psmatch (y) (d x, logit), atet nneighbor(1) caliper(.05)
-tebalance summarize
-teffects ipw (y) (d x, logit), ate
-teffects aipw (y x) (d x, logit), ate
-* Official teffects target/options differ from the hand-written clipped Python example.
-</code></pre></details></section><section class="paper" id="s5"><h2>5 · 专属练习与参考答案</h2><p>e=0.02的处理者权重是多少？裁剪到0.05后呢？</p><details><summary>展开答案与依据</summary><p>从50降至20，改变样本贡献与偏差方差权衡，必须透明报告。</p></details></section><section class="paper" id="s6"><h2>6 · 学习验收</h2><p>独立解释本模块公式中的随机对象、目标量与关键条件；运行实验，改变一个前提并说明结果为何改变。只阅读或运行命令不等于掌握。</p><label><input type="checkbox" data-module-check="M24"> 已完成 M24 的推导、实验与练习</label></section><section class="paper" id="s7"><h2>7 · 原120课映射与资料</h2><p>原课编号、标题与历史授课日期保留。下列为主题映射，合并模块并不表示每节旧课均已独立重写。</p><a class="maplink" href="../v2/../lessons/04-11.html">原课 04-11</a><a class="maplink" href="../v2/../lessons/05-10.html">原课 05-10</a><p><a href="../v2/review.html">评审回应与修订范围</a> · <a href="../v2/mapping.html">完整120课映射</a> · <a href="../v2/sources.html">原始文献与软件文档</a></p></section></main><script defer src="../study-progress.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第4章·第11节｜倾向得分匹配（PSM） · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="匹到了分数很近的客户，为什么还要检查原变量？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="04-11">
+<main><div class="hero lesson-hero"><h1>第4章·第11节｜倾向得分匹配（PSM）</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>匹到了分数很近的客户，为什么还要检查原变量？</h2>
+<p>保险公司主动邀请容易流失的客户参加保单体检。未经调整，体检组续保率偏低。分析员为每位体检者找一位参加概率相近的未体检者。若两人的预测概率都为 0.6，年龄和风险就必然接近吗？</p><p class="caption">本节用构造情境演算。数字用于展示比较方法。</p><h3>把很多列压缩成一个参与概率</h3><p>令 D 表示是否参加，X 包含邀请前已经确定的年龄、保费、历史理赔次数及上年续保行为。倾向得分 e(X) 是给定这些特征时参加的概率。它预测的是谁接受处理，不能把处理之后的满意度或当年最终续保结果拿来凑分。</p>
+<p>若控制 X 后处理选择与潜在结果独立，且目标特征组合下有可用对照，真实倾向得分可用于平衡已观测协变量。平衡说的是条件分布的性质，不保证每一对个体逐项相同。样本里用模型估出的分数还会有误差。</p></section>
+<section class="paper" id="s2"><h2>匹配后，先弄清楚还有谁</h2>
+<p>以下构造三位参加者的最近匹配。预先要求绝对分差不超过 0.05，且每名对照只使用一次。续保为 1、未续为 0。</p>
+<div class="gridbox" tabindex="0" role="region" aria-label="数据表"><table><thead><tr><th>参加者</th><th>本人得分</th><th>最近对照得分</th><th>本人续保</th><th>对照续保</th></tr></thead><tbody><tr><td>甲</td><td>0.30</td><td>0.28</td><td>1</td><td>0</td></tr><tr><td>乙</td><td>0.64</td><td>0.67</td><td>1</td><td>1</td></tr><tr><td>丙</td><td>0.94</td><td>0.76</td><td>0</td><td>1</td></tr></tbody></table></div>
+<p>甲、乙分别相差 0.02 和 0.03，可匹配。丙相差 0.18，超出范围。等权计算前两对，平均差为 [(1 − 0) + (1 − 1)]/2 = 0.5。这个小表仅演示算法，结果只对应能匹配的参加者。丙恰好最容易参加，遗漏他可能明显改变推广对象。</p></section>
+<section class="paper" id="s3"><h2>用原始变量验收</h2>
+<p>对照匹配前后的年龄、保费和过往理赔分布。若两组平均年龄仍差 4 岁，预定的标准化分母为 10 岁，标准化差异就是 0.4。即便得分分布接近，也应重新检查模型中的非线性、交互和匹配方式。不要只看受样本量影响的显著性检验。</p>
+<p>若销售员知道客户的退保意向而系统未记录，匹配无法自动平衡这项信息。报告要说明匹配规则、失配人数、变量平衡与剩余混杂风险，推断还应考虑匹配和对照重复使用的方式。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 标准化年龄差</h2>
+<p>以参加组减对照组计算年龄差，横轴单位为岁。预先固定标准化分母为 10 岁。观察原变量差异，不要仅因两人的参与概率相同就宣布整体平衡。</p><div class="equation">\begin{equation}SMD=\frac{x}{10}\end{equation}</div><p class="caption">取 x 为匹配后两组平均年龄差。在这个演算中，x = 4 时，标准化年龄差约为 0.4 标准差。</p><div class="sweep" data-grid="[-8.0,0.5,24,[-0.8,-0.75,-0.7,-0.65,-0.6,-0.55,-0.5,-0.45,-0.4,-0.35,-0.3,-0.25,-0.2,-0.15,-0.1,-0.05,0.0,0.05,0.1,0.15,0.2,0.25,0.3,0.35,0.4,0.45,0.5,0.55,0.6,0.65,0.7,0.75,0.8]]">
+<div class="sweephead"><label for="dial">匹配后两组平均年龄差 <b class="dx">4</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>标准化年龄差</span><strong class="dy">0.4</strong> 标准差</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="标准化年龄差随匹配后两组平均年龄差变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="32" value="24" step="1">
+<div class="ticks"><span>-8</span><span>拖动或使用方向键</span><span>8</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“匹配后两组平均年龄差”的一个取值，核对两种软件算出的标准化年龄差。</p><h3>Stata</h3><pre><code class="language-stata">local x = 4
+display (`x')/10</code></pre><h3>Python</h3><pre><code class="language-python">x = 4
+y = x/10
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>若 100 位参加者中只有 75 位获得可用对照，匹配后平均续保率差为 6 个百分点，能直接宣称全部参加者平均效果为 6 个百分点吗？</p><details class="solution"><summary>查看答案与推理</summary><p>不能。即便识别条件在匹配区间内成立，仍有四分之一参加者的反事实缺乏支持。全体平均效应还取决于这 25 人的平均效应，形式上为 0.75 × 6 加上 0.25 乘以未知值，单位均为百分点。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p>相关专题　<a href="../v2/modules/M24.html">M24 · 匹配、IPW与AIPW</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-04.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/04-11.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/04-11.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="04-10.html">← 精确断点与模糊断点</a><a href="04-12.html">合成控制法 →</a></nav></section>
+</main></body></html>

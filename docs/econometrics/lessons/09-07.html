@@ -1,18 +1,40 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第9章·第7节｜变量构造与模型设定 · DAY 105</title><meta name="description" content="变量构造与模型设定：理论公式、数据、双软件代码和练习答案。"><style>body{margin:0;background:#f6f9fa;color:#243a49;font:16px/1.9 system-ui,"Noto Sans SC",sans-serif}main{max-width:1050px;margin:0 auto;padding:25px}.hero{background:linear-gradient(120deg,#173c50,#226d72);border-radius:16px;padding:33px;color:#fff}.hero h1,.hero p{color:#fff}.hero h1{font-size:clamp(24px,4vw,38px)}.badge{background:#e7f1d5;color:#29484b;border-radius:13px;padding:5px 10px;font-size:12px}.paper{background:#fff;border:1px solid #d9e6e9;border-radius:12px;padding:26px;margin:17px 0}.paper h2{color:#264957;font-size:21px}.equation{padding:15px;background:#f0f6f6;overflow:auto}details{border:1px solid #d0dfe2;border-radius:9px;margin:12px 0;overflow:hidden}summary{cursor:pointer;background:#ebf3f4;padding:12px}pre{overflow:auto;background:#173044;color:#f1f9fc;margin:0;padding:17px;line-height:1.6}pre code{white-space:pre;font:12px/1.7 monospace}a{color:#14717b}@media(max-width:600px){main{padding:12px}.paper,.hero{padding:20px}}</style><meta name="course-status" content="taught"><script defer src="../math-typography.js?v=20261104d"></script></head><body><aside class="archive-note" style="margin:20px auto;padding:18px;max-width:940px;background:#fff8e6;border-left:4px solid #b98c3b"><strong>本课保留原稿，尚未逐课实质重写。</strong><p>历史“已授课”为展示状态，不代表本次审校通过。旧文可能包含评审指出的占位代码或重复练习，请优先学习对应新模块：<a href="../v2/modules/M36.html">M36</a>　</p><a href="../archive/2026-10-27/lessons/09-07.html">未经修改的历史档案</a> · <a href="../v2/review.html">修订范围</a><p><a href="../v2/concepts.html">术语不熟悉？先读基础概念讲解册</a></p></aside><main><p><a href="../index.html">← 返回计量经济学120天课程目录</a></p><div class="hero"><small>DAY 105 / 120 · CHAPTER 9</small><h1>第9章·第7节｜变量构造与模型设定</h1><span class="badge">已授课</span><p>七模块课程正文 · Stata + Python · 约10—15分钟</p></div><article><section class="paper" id="s1"><h2>一、通俗理解</h2><p>本节围绕<strong>变量构造与模型设定</strong>这一核心问题展开。变量构造要与理论对象一致，记录对数转换、标准化、缩尾与交互项。不同转换改变系数的量纲和外推范围。</p><p>完整研究设计应该从estimand和数据字典开始，保留变量构造、样本筛选、模型估计与结果报告的版本记录。理解方法时首先要区分总体参数、样本估计量和软件结果；一个模型能够运行，不代表研究问题已经被正确识别。读回归表前先确认观测单位、变量单位、比较对象与可观察证据。</p><p>直觉上问：这次比较改变了什么，哪些其他条件被控制，以及剩余不确定性来自抽样、设定还是无法观测的反事实？这些问题有助于防止只看显著性星号就作出超出证据范围的解释。</p></section>
-<section class="paper" id="s2"><h2>二、核心理论与公式</h2><p>变量构造要与理论对象一致，记录对数转换、标准化、缩尾与交互项。不同转换改变系数的量纲和外推范围。 本课可用以下数学表达式把估计对象和条件写清：</p><div class="equation">\begin{equation}
-\widehat\theta=\mathcal A(\text{事先定义的数据与估计器})
-\end{equation}</div><p>式中概率、期望、变换或估计系数的含义取决于具体变量与目标人群。模型是否可识别、估计器是否一致以及标准误是否正确，分别需要对应的秩条件、分布或误差结构假设。不能以更换HC1或增加样本量自动替代这些前提。</p><p>完整研究设计应该从estimand和数据字典开始，保留变量构造、样本筛选、模型估计与结果报告的版本记录。如果研究问题对应预测，需报告样本外表现；如果对应因果干预，必须另外定义潜在结果与处理分配机制。统计量的显著性不能推导出不存在遗漏变量、选择偏误或错误测量。</p></section>
-<section class="paper" id="s3"><h2>三、实证案例与数据</h2><p>本课使用<strong>Stata官方1978年汽车示例auto.dta</strong>。数据来源：<a href="https://www.stata-press.com/data/r19/auto.dta">Stata Press公开文件</a>。核心变量为：价格price、重量weight、油耗mpg、进口标记foreign，示例展示研究数据完整案例与OLS推断。</p><p>这里是通用的数据工作流和基线回归，不构成该高级统计主题的专用因果识别。从原始数据到估计样本，应先检查缺失编码、变量量纲、重复观测和筛选标准；如果按主体或年份分组，还应检查键是否唯一。代码产生的结果只有在实际运行后才能引用。本次不报告没有经过计算核验的估计值、置信区间和检验p值。</p></section>
-<section class="paper" id="s4"><h2>四、Stata与Python实现</h2><p>下列示例使用相同数据源或确定性数据生成过程，显示本节可复核的准备、估计或诊断步骤。对于尚未实现的方法专属估计与方差合并，正文会明确保留其限制。</p><h3>Stata</h3><details><summary>展开 Stata 完整代码</summary><pre><code class="language-stata">use &quot;https://www.stata-press.com/data/r19/auto.dta&quot;, clear
-keep if !missing(price,weight,mpg,foreign)
-count
-summarize price weight mpg
-regress price weight mpg i.foreign, vce(robust)</code></pre></details><h3>Python</h3><details><summary>展开 Python 完整代码</summary><pre><code class="language-python">import pandas as pd,statsmodels.formula.api as smf
-df=pd.read_stata(&quot;https://www.stata-press.com/data/r19/auto.dta&quot;,convert_categoricals=False)
-df=df[[&quot;price&quot;,&quot;weight&quot;,&quot;mpg&quot;,&quot;foreign&quot;]].dropna()
-r=smf.ols(&quot;price ~ weight + mpg + C(foreign)&quot;,df).fit(
- cov_type=&quot;HC1&quot;,use_t=True)
-print(&quot;N:&quot;,len(df));print(r.summary())</code></pre></details><p>同一公开数据的OLS代码可以核对样本、变量定义和HC1标准误；DAG、敏感性或论文写作的识别工作不能仅凭该OLS完成。核对两端结果时要检查观察数、类别编码、误差修正和默认自由度，而不是为了更小的p值任意选取软件。</p></section>
-<section class="paper" id="s5"><h2>五、初学者避坑</h2><p><strong>误区一：</strong>忽视模型与数据类型是否匹配。变量构造要与理论对象一致，记录对数转换、标准化、缩尾与交互项。不同转换改变系数的量纲和外推范围。这会改变参数的经济意义或有效比较集合。</p><p><strong>误区二：</strong>把统计显著性误解为识别假设已经成立。完整研究设计应该从estimand和数据字典开始，保留变量构造、样本筛选、模型估计与结果报告的版本记录。基于观察数据的OLS、FE与其他模型仍需额外论证条件。</p><p><strong>误区三：</strong>没有说明软件与样本的差别。同一公开数据的OLS代码可以核对样本、变量定义和HC1标准误；DAG、敏感性或论文写作的识别工作不能仅凭该OLS完成。发表或提交分析前必须保留代码版本、数据来源、筛选数量、标准误结构和不利结果。</p></section>
-<section class="paper" id="s6"><h2>六、今日练习</h2><p><strong>概念题：</strong>以《变量构造与模型设定》为研究主题，指出其核心统计对象、一个必要的模型或识别条件，以及为何仅有显著p值不能证明该条件成立。</p><details><summary>概念题参考答案</summary><p>变量构造要与理论对象一致，记录对数转换、标准化、缩尾与交互项。不同转换改变系数的量纲和外推范围。 其中关键条件必须结合采样、测量或处理分配机制另行论证，不能由一个系数检验自动保证。</p></details><p><strong>计算或实操解释题：</strong>某构造示例的系数2，标准误0.5，求t统计量并说明推断限制。</p><details><summary>计算或实操题参考答案</summary><p>t=4；统计显著不能自动证明测量有效性、外生性或可复现性。</p></details></section>
-<section class="paper" id="s7"><h2>七、学习进度</h2><p><strong>第9章·第7节｜变量构造与模型设定（全课程第105课 / 共120课）</strong>，课程网站状态：<strong>已授课</strong>。本课正文、公式、Stata与Python示例及练习答案已在GitHub归档。</p><p>下一课：<a href="09-08.html">第9章·第8节｜基准模型估计</a>（全课程第106课）。具体软件结果以实际运行核验为准，不补造未经执行的估计数值。</p></section></article></main></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第9章·第7节｜变量构造与模型设定 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="把日期和短信日志变成模型，每一列该怎样写？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="09-07">
+<main><div class="hero lesson-hero"><h1>第9章·第7节｜变量构造与模型设定</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>把日期和短信日志变成模型，每一列该怎样写？</h2>
+<p>同一位客户在到期前两天续保，另一位恰好在到期后第七天续保。分析员把第 7 天结果写成“到期日以后且不足七天内完成”，两人都被他排除了。一次边界选择就改变了问题。</p><p class="caption">项目演练采用构造的续保试验。文中引用的外部研究单独列出来源。</p><h3>把定义翻译成可检查的逻辑</h3><p>先限定事件发生在随机分配之后，再从这些事件里取首次有效续保。day 表示相对到期日的天数，负值表示提前。已确认完整追踪的客户，只要存在这样的首次事件且 day ≤ k，累计结果 Yₖ 就取 1，否则取 0。</p>
+<div class="gridbox" tabindex="0" role="region" aria-label="数据表"><table><thead><tr><th>首次成功相对日</th><th>Y₇</th><th>Y₃₀</th><th>第 8 至 30 天新增</th></tr></thead><tbody><tr><td>−2</td><td>1</td><td>1</td><td>0</td></tr><tr><td>7</td><td>1</td><td>1</td><td>0</td></tr><tr><td>8</td><td>0</td><td>1</td><td>1</td></tr><tr><td>30</td><td>0</td><td>1</td><td>1</td></tr><tr><td>完整观察未续保</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>用这五行检验程序，再加一行“观察中断”检查它能否保留未知。若分配和缴费在同一天，需用时间戳判断先后。</p></section>
+<section class="paper" id="s2"><h2>让回归保留四格均值</h2>
+<p>令 O 为老客户指标，Z 为最初加发分配，乘积 ZO 只有在老客户且分配加发时才为 1。对第 30 天结果拟合下式。</p>
+<p class="identity">Ŷ₃₀ = a + bZ + cO + dZO</p>
+<p>新客户令 O = 0，常规组的预测是 a，加发组是 a + b。老客户令 O = 1，两组分别是 a + c 和 a + b + c + d。四个参数可以分别还原四个组均值，所以 b 是新客户差额，b + d 是老客户差额。</p></section>
+<section class="paper" id="s3"><h2>从回归式读出总体问题</h2>
+<p>若直接摘抄 Z 的系数，报告的是新客户结果。按原名单汇总应计算 0.25b + 0.75(b + d)，也就是 b + 0.75d。换一个参照组，软件输出的单项系数会变，正确汇总的差额应保持不变。</p>
+<p>不要把最终送达、打开链接等分配以后才发生的行为作为主模型的控制项。这些行为可能承载方案的实际作用，同时还受客户偏好影响。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 距第 30 天办妥还差的窗口长度</h2>
+<p>假定某人恰在到期后第 30 天办妥。窗口最后一天计入。检查 29、30、31 三个值，纵轴等于零时这一笔已在窗口内。</p><div class="equation">\begin{equation}g=\max(30-x,0)\end{equation}</div><p class="caption">取 x 为从到期日算起的窗口天数。在这个演算中，x = 30 时，距第 30 天办妥还差的窗口长度约为 0 天。</p><div class="sweep" data-grid="[1.0,1.0,29,[29.0,28.0,27.0,26.0,25.0,24.0,23.0,22.0,21.0,20.0,19.0,18.0,17.0,16.0,15.0,14.0,13.0,12.0,11.0,10.0,9.0,8.0,7.0,6.0,5.0,4.0,3.0,2.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]]">
+<div class="sweephead"><label for="dial">从到期日算起的窗口天数 <b class="dx">30</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>距第 30 天办妥还差的窗口长度</span><strong class="dy">0</strong> 天</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="距第 30 天办妥还差的窗口长度随从到期日算起的窗口天数变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="39" value="29" step="1">
+<div class="ticks"><span>1</span><span>拖动或使用方向键</span><span>40</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“从到期日算起的窗口天数”的一个取值，核对两种软件算出的距第 30 天办妥还差的窗口长度。</p><h3>Stata</h3><pre><code class="language-stata">local x = 30
+display 0.5*((30-(`x'))+abs((30-(`x'))))</code></pre><h3>Python</h3><pre><code class="language-python">x = 30
+y = 0.5*(30-x+abs(30-x))
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>若把老客户设为参照，令 N 表示新客户，新模型中加发系数是 g、交互系数是 h，总体差额怎么写？</p><details class="solution"><summary>查看答案与推理</summary><p>老客户差额是 g，新客户差额是 g + h。按名单权重相加得 g + 0.25h。代入 g = 0.08、h = 0.02，结果为 0.085。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p>相关专题　<a href="../v2/modules/M36.html">M36 · 论文复现项目与验收标准</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-09.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/09-07.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/09-07.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="09-06.html">← 描述统计与可视化</a><a href="09-08.html">基准模型估计 →</a></nav></section>
+</main></body></html>

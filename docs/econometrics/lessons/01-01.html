@@ -1,42 +1,56 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="course-revision" content="2026-10-27-v2"><meta name="course-status" content="taught"><title>第1章·第1节｜计量经济学的本质与适用范围</title><link rel="stylesheet" href="../v2/course.css"><script defer src="../v2/course.js"></script><script defer src="../math-typography.js?v=20261104d"></script></head><body><header><a href="../">← 计量经济学120天课程</a><a href="../v2/">36模块新主线</a></header><main><div class="hero"><span class="badge">已授课</span><h1>第1章·第1节｜计量经济学的本质与适用范围</h1><p class="meta">原全课程第1课 / 120 · 原日期：2026-10-09 · 本次实质修订2026-10-27</p><p>本页现采用M01 描述、预测与反事实因果核心讲义，保留原网址、编号及标题。<a href="../archive/2026-10-27/lessons/01-01.html">阅读修订前原稿</a>。</p></div><section class="paper" id="s1"><div class="concept-primer" data-concept-primer="2026-10-28"><h3>先把概念讲清楚，再读公式</h3><p>本课可分两次学习：先读以下解释和例子；能说清含义后，再读原理与公式，代码可以第三次再做。暂时看不懂公式，不必跳过概念直接复制命令。</p><h4>反事实</h4><p>同一个对象在另一种处理状态下本来会出现的结果。现实中通常无法同时观测两个状态。</p><p class="concept-example"><strong>具体例子：</strong>参加培训者工资8000，不代表培训带来8000；还需知道他未培训时本来能挣多少。</p><h4>处理效应</h4><p>比较潜在结果Y(1)与Y(0)的差。ATE平均全体，ATT平均实际处理者，LATE平均特定工具影响的依从者。</p><p class="concept-example"><strong>具体例子：</strong>培训可能对自愿报名者更有效，所以ATT不必等于ATE。不能仅因都叫“平均效应”就互换。</p><h4>识别</h4><p>在给定假设下，理想地知道总体数据分布后，能否唯一确定目标参数。识别先于有限样本估计。</p><p class="concept-example"><strong>具体例子：</strong>若工资同时受教育和未观测能力影响，教育与工资的相关性本身不能唯一确定教育的因果作用。</p><details><summary>符号查阅（不要求一次学完）</summary><p>n表示样本量，i给观测编号；Σ表示对观测加总，E[·]表示总体期望，竖线“|”表示给定条件。β、θ通常是未知总体参数，b、带帽符号通常是样本估计。撇号′表示矩阵转置，⁻¹表示逆矩阵，√n表示样本量的平方根；→p与→d分别表示概率收敛和依分布收敛，不能当作普通等号。</p></details><p><a href="../v2/concepts.html">打开基础概念讲解册</a>，可查其他术语。<a href="../v2/concepts.html#c11">反事实</a>　<a href="../v2/concepts.html#c26">处理效应</a>　<a href="../v2/concepts.html#c10">识别</a>　</p><p><strong>读下面正文时：</strong>先找“研究什么量”，再找“需要什么前提”，最后看“怎样计算”。公式表达的是前面文字的关系；软件命令不能替代这些前提。</p></div><h2>1 · 核心问题与推导</h2><p>观察到的工资差包含教育作用，也可能包含能力和家庭背景的选择。描述任务报告关系，预测任务评价新样本误差，因果任务必须先定义干预。三种任务可以使用同一条回归式，却需要不同的证据。令Y(1)、Y(0)表示接受和不接受处理的潜在结果，实际只能观察其中一个。处理组与对照组均值差等于ATT加选择偏差E[Y(0)|D=1]−E[Y(0)|D=0]。随机分配在设计上切断这一选择差异，观察性回归则需额外识别假设。研究总体、处理时间、结果窗口都应先于估计确定。</p></section><section class="paper" id="s2"><h2>2 · 公式与统计前提</h2><div class="formula">\begin{equation}
-\mathrm{ATE}=\mathbb E[Y(1)-Y(0)],\qquad\mathrm{ATT}=\mathbb E[Y(1)-Y(0)\mid D=1]
-\end{equation}</div><p>SUTVA要求处理版本明确且无相关个体间干扰；随机分配不保证实际接受处理，差异失访也可能破坏可比性。</p></section><section class="paper" id="s3"><h2>3 · 图示与研究含义</h2><div class="diagram"><svg viewBox="0 0 680 220" role="img" aria-label="投影与残差正交的示意图"><title>拟合值是投影，残差垂直于列空间</title><path d="M60 180H610M60 180L370 40M370 40V180" stroke="#176f70" stroke-width="3" fill="none"/><path d="M350 180V160H370" stroke="#b98c3b" fill="none"/><g fill="#173e49" font-size="19"><text x="380" y="45">y</text><text x="250" y="205">拟合值 Pₓy</text><text x="388" y="118">残差 Mₓy</text><text x="470" y="174">X的列空间</text></g></svg></div><p>图为概念示意；数值结论以运行代码和明确的数据来源为准。</p></section><section class="paper" id="s4"><h2>4 · 可复现实验：Stata与Python</h2><p>数据性质：固定种子的随机教学模拟，非真实研究数据。两种软件随机流不同，不要求逐行结果相同。Python已运行状态见<a href="../v2/validation.json">核验记录</a>；Stata尚未运行验证。</p><details><summary>Python · 展开代码</summary><p><a download href="../v2/labs/foundation.py">下载完整脚本</a></p><button type="button" data-copy>复制代码</button><pre><code># Teaching experiment, synthetic data unless explicitly stated. Seed 20261027.
-import numpy as np
-import statsmodels.api as sm
-rng=np.random.default_rng(20261027)
-n=800
-z=rng.normal(size=n); x=.6*z+rng.normal(size=n)
-y=1+2*x+.8*z+rng.normal(size=n)
-X=np.column_stack([np.ones(n),x,z])
-b=np.linalg.lstsq(X,y,rcond=None)[0]
-Z=np.column_stack([np.ones(n),z])
-rx=x-Z@np.linalg.lstsq(Z,x,rcond=None)[0]
-ry=y-Z@np.linalg.lstsq(Z,y,rcond=None)[0]
-fwl=rx@ry/(rx@rx)
-P=X@np.linalg.solve(X.T@X,X.T)
-assert abs(fwl-b[1])&lt;1e-10
-assert np.max(np.abs(P@P-P))&lt;1e-10
-assert np.max(np.abs(X.T@(y-X@b)))&lt;1e-8
-fit=sm.OLS(y,X).fit(cov_type=&#x27;HC1&#x27;)
-print(&#x27;OLS&#x27;,b,&#x27;FWL&#x27;,fwl,&#x27;HC1 SE&#x27;,fit.bse)
-print(&#x27;Joint Wald&#x27;,fit.wald_test(np.array([[0,1,0],[0,0,1]]),scalar=True))
-</code></pre></details><details><summary>Stata · 展开代码</summary><p><a download href="../v2/labs/foundation.do">下载完整脚本</a></p><button type="button" data-copy>复制代码</button><pre><code>version 17.0
-clear all
-set more off
-set seed 20261027
-* Synthetic teaching data. Stata and NumPy RNG streams differ.
-set obs 800
-gen double z=rnormal()
-gen double x=.6*z+rnormal()
-gen double y=1+2*x+.8*z+rnormal()
-regress y x z, vce(robust)
-scalar full_b=_b[x]
-test x z
-regress x z
-predict double rx, residuals
-regress y z
-predict double ry, residuals
-regress ry rx, noconstant
-assert abs(_b[rx]-full_b)&lt;1e-8
-* Coefficient identity only: final default SE is not full-model HC1.
-</code></pre></details></section><section class="paper" id="s5"><h2>5 · 专属练习与参考答案</h2><p>处理组均值10、对照组7，未处理潜在结果的组间差为2，ATT是多少？</p><details><summary>展开答案与依据</summary><p>ATT=10−7−2=1。均值差本身不能排除选择偏差。</p></details></section><section class="paper" id="s6"><h2>6 · 学习验收</h2><p>独立解释本模块公式中的随机对象、目标量与关键条件；运行实验，改变一个前提并说明结果为何改变。只阅读或运行命令不等于掌握。</p><label><input type="checkbox" data-module-check="M01"> 已完成 M01 的推导、实验与练习</label></section><section class="paper" id="s7"><h2>7 · 原120课映射与资料</h2><p>原课编号、标题与历史授课日期保留。下列为主题映射，合并模块并不表示每节旧课均已独立重写。</p><a class="maplink" href="../v2/../lessons/01-01.html">原课 01-01</a><a class="maplink" href="../v2/../lessons/01-02.html">原课 01-02</a><a class="maplink" href="../v2/../lessons/01-03.html">原课 01-03</a><a class="maplink" href="../v2/../lessons/01-05.html">原课 01-05</a><a class="maplink" href="../v2/../lessons/01-06.html">原课 01-06</a><a class="maplink" href="../v2/../lessons/01-07.html">原课 01-07</a><p><a href="../v2/review.html">评审回应与修订范围</a> · <a href="../v2/mapping.html">完整120课映射</a> · <a href="../v2/sources.html">原始文献与软件文档</a></p></section></main><script defer src="../study-progress.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第1章·第1节｜计量经济学的本质与适用范围 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="计量经济学能替我们回答什么？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="01-01">
+<main><div class="hero lesson-hero"><h1>第1章·第1节｜计量经济学的本质与适用范围</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>计量经济学能替我们回答什么？</h2>
+<p>一位同事看完汽车价格表后说“车越重就越贵”。他想用这句话概括眼前的 74 款车，给一款没见过的车报价，还是建议车厂加重车身？用途不同，需要的证据就不同。</p><h3>两款车一样重、一样长，为什么差了 1,876 美元？</h3>
+<p>先把最后一列遮住。只知道汽车的产地、重量和车长，你会给这两款车报出不同的价格吗？如果不会，问题出在数据、算法，还是你能看到的信息？</p>
+<div class="gridbox" tabindex="0" role="region" aria-label="数据表"><table><thead><tr><th>车型</th><th>产地</th><th>车重（磅）</th><th>车长（英寸）</th><th>价格（美元）</th></tr></thead><tbody><tr><td>Dodge Diplomat</td><td>美国</td><td>3,600</td><td>206</td><td>4,010</td></tr><tr><td>Dodge Magnum</td><td>美国</td><td>3,600</td><td>206</td><td>5,886</td></tr></tbody></table></div>
+<p class="caption">数据取自 Stata Press 的 1978 年汽车示例 <a href="https://www.stata-press.com/data/r19/auto.dta">auto.dta</a>。每行是一款车型，两行均为原始记录。</p>
+<p>本章要做的事，是用 74 款车找出车重和价格之间的规律，再回到这两款车，说明这条规律为什么给不出两个准确的报价。你也会看到，即使规律很稳定，给一辆车加装配重后的价格仍然是另一个问题。</p></section>
+<section class="paper" id="s2"><h2>问题与证据</h2>
+<p><strong>计量经济学</strong>把经济问题变成能够用数据检验的比较。经济理论提示我们该比较什么，统计方法把零散观察概括为数值，研究设计则决定这些数值能支持多强的结论。</p>
+<img class="e-plot" src="../applied/fig-01-01.png" alt="图 1　每一点代表一款车。直线概括全样本的线性趋势，橙色两点是导读中的两款道奇。数据来自 auto.dta。" loading="lazy">
+<p class="caption">图 1　每一点代表一款车。直线概括全样本的线性趋势，橙色两点是导读中的两款道奇。数据来自 <a href="https://www.stata-press.com/data/r19/auto.dta">auto.dta</a>。</p>
+<h3>先读散点，再读直线</h3>
+<p>目光从左向右移，较高的价格更多出现在右侧。再沿着 3,600 磅的位置向上看，两款车落在不同高度。前一个观察支持“总体上有正向联系”，后一个观察足以否定“重量能唯一决定价格”。这两句话并不冲突。</p>
+<p>把价格记为 Y，把车重记为 X。<strong>结果变量</strong>是我们想解释或预测的量，<strong>解释变量</strong>是用来区分观察对象的特征。给 X 起了这个名字，并没有证明它是 Y 的原因。</p>
+<h3>说“平均”时，你让谁占一票？</h3>
+<p>74 个价格合计 456,229 美元。每款一票，除以 74 得 6,165.26 美元。如果把价格从低到高排，取中间两款的平均，只得到 5,006.50 美元。少数昂贵车型把均值往上拉了。关心排在中间的车型时，中位数更贴切。</p>
+<p>若要回答买家平均花了多少钱，畅销车型应占更多份量，还要知道实际成交价。表里缺少销量和交易记录。再精细地计算车型均价，也补不上这两列信息。</p></section>
+<section class="paper" id="s3"><h2>描述、预测与干预，分别怎样验收？</h2>
+<h3>描述要说清比较范围</h3>
+<p>设想一位编辑要给图 1 写图注。可以写“在这 74 款车中，车重每相差 100 磅，拟合直线上的价格相差约 204 美元，较重的一端更贵”。这里的 204 是用全部点概括出来的斜率。任取两款车，实际差价完全可能方向相反。</p>
+<h3>预测要把答案先藏起来</h3>
+<p>如果一家估价机构要求你给陌生车型报价，你可以先找一批知道价格的车型来定规则，叫作<strong>训练集</strong>。另一批车型只交给你重量等特征，等你报完价才揭晓价格，叫作<strong>测试集</strong>。拿预测价减实际价，取绝对值后再平均，就得到平均绝对误差（MAE）。</p>
+<p>例如，两辆车各报错 400 美元，一辆偏高、一辆偏低。带方向的误差平均为零，客户却每次都遇到 400 美元的偏差。绝对值保留了这个代价。</p>
+<div class="gridbox" tabindex="0" role="region" aria-label="数据表"><table><thead><tr><th>同一批 15 款留出车型</th><th>首款报价（美元）</th><th>平均绝对误差（美元）</th></tr></thead><tbody><tr><td>一律报训练集均价</td><td>6,161.54</td><td>1,960.25</td></tr><tr><td>根据车重报价</td><td>6,108.24</td><td>1,878.00</td></tr></tbody></table></div>
+<p class="caption">从原表第 1 行开始，每隔 5 行留出一款（1、6、11……），其余 59 款用于训练。首款 AMC Concord 的价格为 4,099 美元。完整复核见<a href="01-07.html">第1章第7节</a>。</p>
+<p>以首款为例，两次报价都偏高，用重量报价少错约 53.31 美元。把 15 个绝对误差分别平均，用重量报价平均少错约 82 美元。若固定报价改用中位数，优势还能剩多少？<a href="01-07.html">第1章第7节</a>再检验。这只是一次留出比较。若要给下一年上市的新车报价，还需要用后一年数据检验，尤其要考虑价格水平和车型配置的变化。</p>
+<h3>干预要讲清到底做了什么</h3>
+<p>车厂可以加一块配重，也可以换一套更重的安全装置。两者都增加 100 磅，买家愿付的钱却可能完全不同。研究干预前，先把方案、比较对象和结果指标写具体。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 平均绝对误差</h2>
+<p>只看两款道奇，报价在两个实际价格之间移动时，一款多错的金额恰好等于另一款少错的金额。改到区间外，再看平均绝对误差如何变化。</p><div class="equation">\begin{equation}MAE=\frac{\lvert x-4010\rvert+\lvert x-5886\rvert}{2}\end{equation}</div><p class="caption">取 x 为给两车的统一报价。在这个演算中，x = 4900 时，平均绝对误差约为 938 美元。</p><div class="sweep" data-grid="[3800.0,10.0,110,[1148.0,1138.0,1128.0,1118.0,1108.0,1098.0,1088.0,1078.0,1068.0,1058.0,1048.0,1038.0,1028.0,1018.0,1008.0,998.0,988.0,978.0,968.0,958.0,948.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,938.0,942.0,952.0,962.0,972.0,982.0,992.0,1002.0,1012.0,1022.0,1032.0,1042.0,1052.0,1062.0,1072.0,1082.0,1092.0,1102.0,1112.0,1122.0,1132.0,1142.0,1152.0]]">
+<div class="sweephead"><label for="dial">给两车的统一报价 <b class="dx">4900</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>平均绝对误差</span><strong class="dy">938</strong> 美元</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="平均绝对误差随给两车的统一报价变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="230" value="110" step="1">
+<div class="ticks"><span>3800</span><span>拖动或使用方向键</span><span>6100</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“给两车的统一报价”的一个取值，核对两种软件算出的平均绝对误差。</p><h3>Stata</h3><pre><code class="language-stata">local x = 4900
+display (abs(((`x')-4010))+abs(((`x')-5886)))/2</code></pre><h3>Python</h3><pre><code class="language-python">x = 4900
+y = (abs(x-4010)+abs(x-5886))/2
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>有人用全表均价给每款车报价，发现平均有符号误差为零，便说预测很准。这句话漏了哪两道检查？</p><details class="solution"><summary>查看答案与推理</summary><p>平均没有偏差，仍可能每辆都报错　把全表均价当报价，实际价格减均价的总和按定义就为零。先用绝对误差或平方误差防止正负抵消，再拿未参与拟合的车型与基准规则比较。只在原表上验收，还会把训练表现当成未来表现。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p>相关专题　<a href="../v2/modules/M01.html">M01 · 描述、预测与反事实因果</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-01.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/01-01.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/01-01.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="01-02.html">相关关系与因果关系 →</a></nav></section>
+</main></body></html>

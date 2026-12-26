@@ -1,30 +1,40 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="course-revision" content="2026-10-27-v2"><meta name="course-status" content="taught"><title>第6章·第1节｜面板数据、固定效应和随机效应</title><link rel="stylesheet" href="../v2/course.css"><script defer src="../v2/course.js"></script><script defer src="../math-typography.js?v=20261104d"></script></head><body><header><a href="../">← 计量经济学120天课程</a><a href="../v2/">36模块新主线</a></header><main><div class="hero"><span class="badge">已授课</span><h1>第6章·第1节｜面板数据、固定效应和随机效应</h1><p class="meta">原全课程第66课 / 120 · 原日期：无可核实日期 · 本次实质修订2026-10-27</p><p>本页现采用M25 静态面板：FE、FD与RE核心讲义，保留原网址、编号及标题。<a href="../archive/2026-10-27/lessons/06-01.html">阅读修订前原稿</a>。</p></div><section class="paper" id="s1"><div class="concept-primer" data-concept-primer="2026-10-28"><h3>先把概念讲清楚，再读公式</h3><p>本课可分两次学习：先读以下解释和例子；能说清含义后，再读原理与公式，代码可以第三次再做。暂时看不懂公式，不必跳过概念直接复制命令。</p><h4>组内变换</h4><p>每个变量减去同一个体的时间均值，去掉个体不随时间变化的部分。</p><p class="concept-example"><strong>具体例子：</strong>某人教育始终16年，减个人均值后为0，因此不能靠其组内变化识别教育系数。</p><h4>固定效应</h4><p>每个个体或时期拥有自己的截距，用于吸收指定层级不变的差异；不是把估计系数强行固定为某个数。</p><p class="concept-example"><strong>具体例子：</strong>追踪同一人多年，个人固定效应吸收不变背景，但无法消除每年变化且与政策相关的冲击。</p><h4>外生性</h4><p>解释变量与误差之间满足特定正交或条件均值限制。不同模型要求不同，不是“变量来自系统外面”的日常说法。</p><p class="concept-example"><strong>具体例子：</strong>若能力影响工资，又与教育相关，遗漏能力后E[u｜教育]可能不为零。仅换稳健SE不能解决。</p><details><summary>符号查阅（不要求一次学完）</summary><p>n表示样本量，i给观测编号；Σ表示对观测加总，E[·]表示总体期望，竖线“|”表示给定条件。β、θ通常是未知总体参数，b、带帽符号通常是样本估计。撇号′表示矩阵转置，⁻¹表示逆矩阵，√n表示样本量的平方根；→p与→d分别表示概率收敛和依分布收敛，不能当作普通等号。</p></details><p><a href="../v2/concepts.html">打开基础概念讲解册</a>，可查其他术语。<a href="../v2/concepts.html#c51">组内变换</a>　<a href="../v2/concepts.html#c25">固定效应</a>　<a href="../v2/concepts.html#c9">外生性</a>　</p><p><strong>读下面正文时：</strong>先找“研究什么量”，再找“需要什么前提”，最后看“怎样计算”。公式表达的是前面文字的关系；软件命令不能替代这些前提。</p></div><h2>1 · 核心问题与推导</h2><p>固定效应用同一个体随时间的变化，分别对y和x减去个体均值后消除时间不变效应，也无法估计完全不变的变量系数。静态FE常依赖严格外生性E[u_it|X_i1,…,X_iT,α_i]=0，政策受过去冲击影响时可能不成立。FD同样消除固定效应但改变误差相关结构；RE还要求个体效应与X适当不相关。Hausman不拒绝不是RE假设已证明，检验解释依赖估计与协方差设定。</p></section><section class="paper" id="s2"><h2>2 · 公式与统计前提</h2><div class="formula">\begin{equation}
-y_{it}-\bar y_i=\beta^\top(x_{it}-\bar x_i)+(u_{it}-\bar u_i)
-\end{equation}</div><p>固定效应不消除时变混杂；短面板加入滞后因变量后不能套静态FE论证。</p></section><section class="paper" id="s3"><h2>3 · 图示与研究含义</h2><div class="diagram"><svg viewBox="0 0 680 100" role="img" aria-label="从识别到推断的学习路径"><title>识别先于估计，推断依赖统计条件</title><g fill="#173e49" font-size="20"><text x="20" y="55">目标量</text><text x="160" y="55">识别假设</text><text x="335" y="55">估计/优化</text><text x="520" y="55">方差与检验</text></g><path d="M95 50H145M255 50H320M445 50H505" stroke="#b98c3b" stroke-width="3"/></svg></div><p>图为概念示意；数值结论以运行代码和明确的数据来源为准。</p></section><section class="paper" id="s4"><h2>4 · 可复现实验：Stata与Python</h2><p>数据性质：固定种子的随机教学模拟，非真实研究数据。两种软件随机流不同，不要求逐行结果相同。Python已运行状态见<a href="../v2/validation.json">核验记录</a>；Stata尚未运行验证。</p><details><summary>Python · 展开代码</summary><p><a download href="../v2/labs/panel.py">下载完整脚本</a></p><button type="button" data-copy>复制代码</button><pre><code># Teaching experiment, synthetic data unless explicitly stated. Seed 20261027.
-import numpy as np
-import pandas as pd
-import statsmodels.api as sm
-rng=np.random.default_rng(20261027);N=200;T=8
-id=np.repeat(np.arange(N),T);t=np.tile(np.arange(T),N)
-a=rng.normal(size=N);x=np.repeat(.5*a,T)+rng.normal(size=N*T)
-y=2*x+np.repeat(a,T)+.2*t+rng.normal(size=N*T)
-df=pd.DataFrame({&#x27;id&#x27;:id,&#x27;t&#x27;:t,&#x27;x&#x27;:x,&#x27;y&#x27;:y})
-dm=df[[&#x27;x&#x27;,&#x27;y&#x27;]]-df.groupby(&#x27;id&#x27;)[[&#x27;x&#x27;,&#x27;y&#x27;]].transform(&#x27;mean&#x27;)
-# Balanced panel: demeaned time controls remove the shared deterministic trend.
-fit=sm.OLS(dm.y,np.column_stack([dm.x,t-(T-1)/2])).fit(cov_type=&#x27;cluster&#x27;,cov_kwds={&#x27;groups&#x27;:id})
-print(&#x27;FE slope&#x27;,fit.params.iloc[0],&#x27;cluster SE&#x27;,fit.bse.iloc[0])
-</code></pre></details><details><summary>Stata · 展开代码</summary><p><a download href="../v2/labs/panel.do">下载完整脚本</a></p><button type="button" data-copy>复制代码</button><pre><code>version 17.0
-clear all
-set more off
-set seed 20261027
-* Synthetic teaching data. Stata and NumPy RNG streams differ.
-set obs 200
-gen long id=_n
-gen double a=rnormal()
-expand 8
-bysort id: gen long t=_n
-gen double x=.5*a+rnormal()
-gen double y=2*x+a+.2*t+rnormal()
-xtset id t
-xtreg y x i.t, fe vce(cluster id)
-</code></pre></details></section><section class="paper" id="s5"><h2>5 · 专属练习与参考答案</h2><p>为什么个体FE不能单独估计不随时间改变的性别系数？</p><details><summary>展开答案与依据</summary><p>组内变换后变量为零，与个体固定效应完全共线，缺乏组内识别信息。</p></details></section><section class="paper" id="s6"><h2>6 · 学习验收</h2><p>独立解释本模块公式中的随机对象、目标量与关键条件；运行实验，改变一个前提并说明结果为何改变。只阅读或运行命令不等于掌握。</p><label><input type="checkbox" data-module-check="M25"> 已完成 M25 的推导、实验与练习</label></section><section class="paper" id="s7"><h2>7 · 原120课映射与资料</h2><p>原课编号、标题与历史授课日期保留。下列为主题映射，合并模块并不表示每节旧课均已独立重写。</p><a class="maplink" href="../v2/../lessons/06-01.html">原课 06-01</a><a class="maplink" href="../v2/../lessons/06-02.html">原课 06-02</a><a class="maplink" href="../v2/../lessons/07-01.html">原课 07-01</a><a class="maplink" href="../v2/../lessons/07-02.html">原课 07-02</a><p><a href="../v2/review.html">评审回应与修订范围</a> · <a href="../v2/mapping.html">完整120课映射</a> · <a href="../v2/sources.html">原始文献与软件文档</a></p></section></main><script defer src="../study-progress.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第6章·第1节｜面板数据、固定效应和随机效应 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="比较不同企业和跟踪同一家企业，为什么结论会相反？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="06-01">
+<main><div class="hero lesson-hero"><h1>第6章·第1节｜面板数据、固定效应和随机效应</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>比较不同企业和跟踪同一家企业，为什么结论会相反？</h2>
+<p>两家企业连续两年记录了每百名员工的培训投入和人均产出。构造台账里，投入更多的那家产出反而低，可两家增加投入以后，产出都提高了。研究者要怎样说明自己利用的是哪一种变化？</p><p class="caption">本节用构造情境演算。数字用于展示比较方法。</p><h3>面板给每一行加上两个地址</h3><p>同一个企业编号 i 可以反复出现，同一年 t 也有许多企业。若企业与年份共同确定一行，便能把长期水平差异和企业内部变化分开。下表 X 为每百人培训投入，单位为万元，Y 为人均产出指数。</p>
+<div class="gridbox" tabindex="0" role="region" aria-label="数据表"><table><thead><tr><th>企业</th><th>第一年 X</th><th>第二年 X</th><th>第一年 Y</th><th>第二年 Y</th></tr></thead><tbody><tr><td>甲</td><td>2</td><td>4</td><td>9</td><td>11</td></tr><tr><td>乙</td><td>6</td><td>8</td><td>5</td><td>7</td></tr></tbody></table></div>
+<p>把四行当成普通样本，X 的均值为 5，Y 的均值为 8。中心化后，四行乘积均为 −3，横轴离差平方和为 20。混合回归斜率是 −12 / 20 = −0.6。原因可能是乙长期技术基础薄弱，反而需要投入更多培训。</p></section>
+<section class="paper" id="s2"><h2>固定效应怎样消去企业底子</h2>
+<p>写 Yᵢₜ = αᵢ + βXᵢₜ + uᵢₜ。αᵢ 允许每家有自己的基准产出。先对每家沿时间求平均，再用原式减去本企业平均式。αᵢ 不随时间变，在两式相减时正好消失。</p>
+<p class="identity">Yᵢₜ − 企业平均 Yᵢ = β(Xᵢₜ − 企业平均 Xᵢ) + (uᵢₜ − 企业平均 uᵢ)</p>
+<p>甲乙两家各自的 X 离差都为 −1、1，Y 离差也均为 −1、1。斜率为 4 / 4 = 1。固定效应让每家和自己的平均状态比较，因此能容许长期基础与培训投入有关。总部所在地若从未变化，它自身的系数也一并被吸收。</p></section>
+<section class="paper" id="s3"><h2>随机效应为何还会参考企业之间的信息</h2>
+<p>常规随机效应把企业长期差异看成误差的一部分，利用同一企业各期误差之间的相关结构，在组内与组间信息间分配权重。它通常要求在控制模型内其他变量后，企业效应与各期解释变量不相关。若基础弱的企业长期培训更多，这一条件值得怀疑。</p>
+<p>可把企业平均投入与偏离企业平均的投入分开放入模型，检查两类关系有多不同。但即便消掉企业固定差异，需求变化仍可能同时推动培训和产出。还需论证各期投入与当期误差的关系，尤其要防范业绩下滑触发下期培训。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 混合回归斜率</h2>
+<p>甲两年投入为 2、4 万元，产出指数为 9、11。乙投入为 6、8 万元，产出以 5、7 为起点同时增减。各自变化保持不变，观察混合斜率怎样受企业基准差异影响。</p><div class="equation">\begin{equation}b=\frac{-12+4x}{20}\end{equation}</div><p class="caption">取 x 为乙企业两年产出同时上调。在这个演算中，x = 0 时，混合回归斜率约为 -0.6 指数点／万元。</p><div class="sweep" data-grid="[-2.0,1.0,2,[-1.0,-0.8,-0.6,-0.4,-0.2,0.0,0.2,0.4,0.6,0.8,1.0,1.2,1.4]]">
+<div class="sweephead"><label for="dial">乙企业两年产出同时上调 <b class="dx">0</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>混合回归斜率</span><strong class="dy">-0.6</strong> 指数点／万元</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="混合回归斜率随乙企业两年产出同时上调变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="12" value="2" step="1">
+<div class="ticks"><span>-2</span><span>拖动或使用方向键</span><span>10</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“乙企业两年产出同时上调”的一个取值，核对两种软件算出的混合回归斜率。</p><h3>Stata</h3><pre><code class="language-stata">local x = 0
+display ((-12)+(4*(`x')))/20</code></pre><h3>Python</h3><pre><code class="language-python">x = 0
+y = (-12+4*x)/20
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>若第二年所有企业的投入都正好增加 2 万元，加上年份固定效应还能估出培训斜率吗？</p><details class="solution"><summary>查看答案与推理</summary><p>不能。所有企业投入的共同增量都能用年份指示项表示，基期差异又被企业指示项吸收。剔除两类效应后，投入没有剩余变化。上面算出的 1 完全可能反映共同时间变化。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p><a href="https://www.stata.com/manuals/xtxtreg.pdf">Stata · 面板回归</a></p><p>相关专题　<a href="../v2/modules/M25.html">M25 · 静态面板：FE、FD与RE</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-06.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/06-01.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/06-01.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="05-15.html">← 政策评估论文综合分析</a><a href="06-02.html">双向固定效应模型 →</a></nav></section>
+</main></body></html>

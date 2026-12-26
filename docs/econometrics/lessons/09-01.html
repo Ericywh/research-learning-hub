@@ -1,18 +1,38 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第9章·第1节｜研究问题的选择 · DAY 99</title><meta name="description" content="研究问题的选择：理论公式、数据、双软件代码和练习答案。"><style>body{margin:0;background:#f6f9fa;color:#243a49;font:16px/1.9 system-ui,"Noto Sans SC",sans-serif}main{max-width:1050px;margin:0 auto;padding:25px}.hero{background:linear-gradient(120deg,#173c50,#226d72);border-radius:16px;padding:33px;color:#fff}.hero h1,.hero p{color:#fff}.hero h1{font-size:clamp(24px,4vw,38px)}.badge{background:#e7f1d5;color:#29484b;border-radius:13px;padding:5px 10px;font-size:12px}.paper{background:#fff;border:1px solid #d9e6e9;border-radius:12px;padding:26px;margin:17px 0}.paper h2{color:#264957;font-size:21px}.equation{padding:15px;background:#f0f6f6;overflow:auto}details{border:1px solid #d0dfe2;border-radius:9px;margin:12px 0;overflow:hidden}summary{cursor:pointer;background:#ebf3f4;padding:12px}pre{overflow:auto;background:#173044;color:#f1f9fc;margin:0;padding:17px;line-height:1.6}pre code{white-space:pre;font:12px/1.7 monospace}a{color:#14717b}@media(max-width:600px){main{padding:12px}.paper,.hero{padding:20px}}</style><meta name="course-status" content="taught"><script defer src="../math-typography.js?v=20261104d"></script></head><body><aside class="archive-note" style="margin:20px auto;padding:18px;max-width:940px;background:#fff8e6;border-left:4px solid #b98c3b"><strong>本课保留原稿，尚未逐课实质重写。</strong><p>历史“已授课”为展示状态，不代表本次审校通过。旧文可能包含评审指出的占位代码或重复练习，请优先学习对应新模块：<a href="../v2/modules/M36.html">M36</a>　</p><a href="../archive/2026-10-27/lessons/09-01.html">未经修改的历史档案</a> · <a href="../v2/review.html">修订范围</a><p><a href="../v2/concepts.html">术语不熟悉？先读基础概念讲解册</a></p></aside><main><p><a href="../index.html">← 返回计量经济学120天课程目录</a></p><div class="hero"><small>DAY 99 / 120 · CHAPTER 9</small><h1>第9章·第1节｜研究问题的选择</h1><span class="badge">已授课</span><p>七模块课程正文 · Stata + Python · 约10—15分钟</p></div><article><section class="paper" id="s1"><h2>一、通俗理解</h2><p>本节围绕<strong>研究问题的选择</strong>这一核心问题展开。选题要确认问题具有理论与现实价值、目标总体清楚、可观测结果和对照条件合理，不能只根据有现成显著系数决定。</p><p>完整研究设计应该从estimand和数据字典开始，保留变量构造、样本筛选、模型估计与结果报告的版本记录。理解方法时首先要区分总体参数、样本估计量和软件结果；一个模型能够运行，不代表研究问题已经被正确识别。读回归表前先确认观测单位、变量单位、比较对象与可观察证据。</p><p>直觉上问：这次比较改变了什么，哪些其他条件被控制，以及剩余不确定性来自抽样、设定还是无法观测的反事实？这些问题有助于防止只看显著性星号就作出超出证据范围的解释。</p></section>
-<section class="paper" id="s2"><h2>二、核心理论与公式</h2><p>选题要确认问题具有理论与现实价值、目标总体清楚、可观测结果和对照条件合理，不能只根据有现成显著系数决定。 本课可用以下数学表达式把估计对象和条件写清：</p><div class="equation">\begin{equation}
-\widehat\theta=\mathcal A(\text{事先定义的数据与估计器})
-\end{equation}</div><p>式中概率、期望、变换或估计系数的含义取决于具体变量与目标人群。模型是否可识别、估计器是否一致以及标准误是否正确，分别需要对应的秩条件、分布或误差结构假设。不能以更换HC1或增加样本量自动替代这些前提。</p><p>完整研究设计应该从estimand和数据字典开始，保留变量构造、样本筛选、模型估计与结果报告的版本记录。如果研究问题对应预测，需报告样本外表现；如果对应因果干预，必须另外定义潜在结果与处理分配机制。统计量的显著性不能推导出不存在遗漏变量、选择偏误或错误测量。</p></section>
-<section class="paper" id="s3"><h2>三、实证案例与数据</h2><p>本课使用<strong>Stata官方1978年汽车示例auto.dta</strong>。数据来源：<a href="https://www.stata-press.com/data/r19/auto.dta">Stata Press公开文件</a>。核心变量为：价格price、重量weight、油耗mpg、进口标记foreign，示例展示研究数据完整案例与OLS推断。</p><p>这里是通用的数据工作流和基线回归，不构成该高级统计主题的专用因果识别。从原始数据到估计样本，应先检查缺失编码、变量量纲、重复观测和筛选标准；如果按主体或年份分组，还应检查键是否唯一。代码产生的结果只有在实际运行后才能引用。本次不报告没有经过计算核验的估计值、置信区间和检验p值。</p></section>
-<section class="paper" id="s4"><h2>四、Stata与Python实现</h2><p>下列示例使用相同数据源或确定性数据生成过程，显示本节可复核的准备、估计或诊断步骤。对于尚未实现的方法专属估计与方差合并，正文会明确保留其限制。</p><h3>Stata</h3><details><summary>展开 Stata 完整代码</summary><pre><code class="language-stata">use &quot;https://www.stata-press.com/data/r19/auto.dta&quot;, clear
-keep if !missing(price,weight,mpg,foreign)
-count
-summarize price weight mpg
-regress price weight mpg i.foreign, vce(robust)</code></pre></details><h3>Python</h3><details><summary>展开 Python 完整代码</summary><pre><code class="language-python">import pandas as pd,statsmodels.formula.api as smf
-df=pd.read_stata(&quot;https://www.stata-press.com/data/r19/auto.dta&quot;,convert_categoricals=False)
-df=df[[&quot;price&quot;,&quot;weight&quot;,&quot;mpg&quot;,&quot;foreign&quot;]].dropna()
-r=smf.ols(&quot;price ~ weight + mpg + C(foreign)&quot;,df).fit(
- cov_type=&quot;HC1&quot;,use_t=True)
-print(&quot;N:&quot;,len(df));print(r.summary())</code></pre></details><p>同一公开数据的OLS代码可以核对样本、变量定义和HC1标准误；DAG、敏感性或论文写作的识别工作不能仅凭该OLS完成。核对两端结果时要检查观察数、类别编码、误差修正和默认自由度，而不是为了更小的p值任意选取软件。</p></section>
-<section class="paper" id="s5"><h2>五、初学者避坑</h2><p><strong>误区一：</strong>忽视模型与数据类型是否匹配。选题要确认问题具有理论与现实价值、目标总体清楚、可观测结果和对照条件合理，不能只根据有现成显著系数决定。这会改变参数的经济意义或有效比较集合。</p><p><strong>误区二：</strong>把统计显著性误解为识别假设已经成立。完整研究设计应该从estimand和数据字典开始，保留变量构造、样本筛选、模型估计与结果报告的版本记录。基于观察数据的OLS、FE与其他模型仍需额外论证条件。</p><p><strong>误区三：</strong>没有说明软件与样本的差别。同一公开数据的OLS代码可以核对样本、变量定义和HC1标准误；DAG、敏感性或论文写作的识别工作不能仅凭该OLS完成。发表或提交分析前必须保留代码版本、数据来源、筛选数量、标准误结构和不利结果。</p></section>
-<section class="paper" id="s6"><h2>六、今日练习</h2><p><strong>概念题：</strong>以《研究问题的选择》为研究主题，指出其核心统计对象、一个必要的模型或识别条件，以及为何仅有显著p值不能证明该条件成立。</p><details><summary>概念题参考答案</summary><p>选题要确认问题具有理论与现实价值、目标总体清楚、可观测结果和对照条件合理，不能只根据有现成显著系数决定。 其中关键条件必须结合采样、测量或处理分配机制另行论证，不能由一个系数检验自动保证。</p></details><p><strong>计算或实操解释题：</strong>某构造示例的系数2，标准误0.5，求t统计量并说明推断限制。</p><details><summary>计算或实操题参考答案</summary><p>t=4；统计显著不能自动证明测量有效性、外生性或可复现性。</p></details></section>
-<section class="paper" id="s7"><h2>七、学习进度</h2><p><strong>第9章·第1节｜研究问题的选择（全课程第99课 / 共120课）</strong>，课程网站状态：<strong>已授课</strong>。本课正文、公式、Stata与Python示例及练习答案已在GitHub归档。</p><p>下一课：<a href="09-02.html">第9章·第2节｜文献检索与研究缺口</a>（全课程第100课）。具体软件结果以实际运行核验为准，不补造未经执行的估计数值。</p></section></article></main></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第9章·第1节｜研究问题的选择 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="多发一条短信，带来更多续保还是更早续保？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="09-01">
+<main><div class="hero lesson-hero"><h1>第9章·第1节｜研究问题的选择</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>多发一条短信，带来更多续保还是更早续保？</h2>
+<p>第二章的续保表留下了一个问题。知道哪些人可能退保的业务员，恰好也有权挑选短信接收者。现在假设可以在发送前设计一次比较。本章和下一章使用另一份有 800 名客户的固定构造案例。所有人数均为教学设定，未使用客户资料，也没有随机生成数据。</p><p class="caption">项目演练采用构造的续保试验。文中引用的外部研究单独列出来源。</p><h3>把业务决定写进问题</h3><p>保险机构要决定到期前七天是否向每位符合条件的客户加发一条提醒。必要通知和原有服务对所有人照常提供。主管说“只要点击率高就值得发”，财务同事则认为应看最终续保量。两人关心的是同一条短信的不同后果。</p>
+<p>设想短信让 20 名客户今天就交费，其中 18 人原本下周也会交费。如果只看今天，变化为 20 人。看到下周结束，净差可能只剩 2 人。单看某一天的新增量，容易把时间提前误认为最终增加。</p></section>
+<section class="paper" id="s2"><h2>先决定用哪一个结果作答</h2>
+<p>本项目把到期后第 30 天结束前是否已续保作为主要结果。另记截至第 7 天的累计续保，用于判断短期反应。两个指标都从分配后开始累计，包含到期前已完成的续保。名单在分配前冻结，已完成续保者不进入本次试验。</p>
+<p>在纸上写出一句完整的问题。对本期到期且尚未续保、符合联系条件的客户，分配一次额外短信，相对于只提供常规通知，使截至到期后第 30 天的续保概率改变多少个百分点？</p></section>
+<section class="paper" id="s3"><h2>设想互相竞争的解释</h2>
+<p>若瓶颈是遗忘，提醒可能让原本会错过期限的人完成续保。若瓶颈是短期资金安排，顾客即使注意到信息，也可能只能在发薪后交费。若只是把原计划提前，第 7 天的差异可能大于第 30 天。</p>
+<p>把三个解释分别写成可观察的预期。即使两个时点的差额吻合某个预期，也可能有其他原因。先保留双侧判断，下一节再查已有研究如何区分这些过程。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 7 日续保率增量</h2>
+<p>另做一个只改变办理日期的实验。在三百名加发对象中，一些人从第 20 天提前到第 5 天办理，其他人保持不变。留意 30 日比例为什么没有提高。</p><div class="equation">\begin{equation}\Delta_7=100x/300\end{equation}</div><p class="caption">取 x 为提前办理但本就会续保的人数。在这个演算中，x = 15 时，7 日续保率增量约为 5 个百分点。</p><div class="sweep" data-grid="[0.0,1.0,15,[0.0,0.3333333333,0.6666666667,1.0,1.3333333333,1.6666666667,2.0,2.3333333333,2.6666666667,3.0,3.3333333333,3.6666666667,4.0,4.3333333333,4.6666666667,5.0,5.3333333333,5.6666666667,6.0,6.3333333333,6.6666666667,7.0,7.3333333333,7.6666666667,8.0,8.3333333333,8.6666666667,9.0,9.3333333333,9.6666666667,10.0]]">
+<div class="sweephead"><label for="dial">提前办理但本就会续保的人数 <b class="dx">15</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>7 日续保率增量</span><strong class="dy">5</strong> 个百分点</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="7 日续保率增量随提前办理但本就会续保的人数变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="30" value="15" step="1">
+<div class="ticks"><span>0</span><span>拖动或使用方向键</span><span>30</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“提前办理但本就会续保的人数”的一个取值，核对两种软件算出的7 日续保率增量。</p><h3>Stata</h3><pre><code class="language-stata">local x = 15
+display (100*(`x'))/300</code></pre><h3>Python</h3><pre><code class="language-python">x = 15
+y = 100*x/300
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>如业务方新增“减少截止日前柜面拥堵”的目标，第 30 天续保率相同，能推断没有运营收益吗？</p><details class="solution"><summary>查看答案与推理</summary><p>不能。需要另记办理时间与渠道，按分配组比较高峰时段每百人到柜人数或等待时长。若这项目标在看过数据后才提出，就作为新问题单列，保留原来的主要结果。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p>相关专题　<a href="../v2/modules/M36.html">M36 · 论文复现项目与验收标准</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-09.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/09-01.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/09-01.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="08-12.html">← 统计可靠性综合审查</a><a href="09-02.html">文献检索与研究缺口 →</a></nav></section>
+</main></body></html>

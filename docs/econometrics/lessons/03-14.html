@@ -1,29 +1,40 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="course-revision" content="2026-10-27-v2"><meta name="course-status" content="taught"><title>第3章·第14节｜标准误与聚类推断</title><link rel="stylesheet" href="../v2/course.css"><script defer src="../v2/course.js"></script><script defer src="../math-typography.js?v=20261104d"></script></head><body><header><a href="../">← 计量经济学120天课程</a><a href="../v2/">36模块新主线</a></header><main><div class="hero"><span class="badge">已授课</span><h1>第3章·第14节｜标准误与聚类推断</h1><p class="meta">原全课程第36课 / 120 · 原日期：无可核实日期 · 本次实质修订2026-10-27</p><p>本页现采用M10 组内相关与聚类层级核心讲义，保留原网址、编号及标题。<a href="../archive/2026-10-27/lessons/03-14.html">阅读修订前原稿</a>。</p></div><section class="paper" id="s1"><div class="concept-primer" data-concept-primer="2026-10-28"><h3>先把概念讲清楚，再读公式</h3><p>本课可分两次学习：先读以下解释和例子；能说清含义后，再读原理与公式，代码可以第三次再做。暂时看不懂公式，不必跳过概念直接复制命令。</p><h4>聚类</h4><p>一组观测共享冲击，组内不视为独立。聚类标准误允许同组误差相关，通常仍要求不同组适当独立。</p><p class="concept-example"><strong>具体例子：</strong>学校政策影响整校学生，不能把2000名学生都当2000次独立政策分配；学校数也决定信息量。</p><h4>样本</h4><p>实际观察到的一组单位。样本能否代表总体取决于抽样与失访过程，不能只看人数。</p><p class="concept-example"><strong>具体例子：</strong>只调查大学毕业生，即使有一万人，也不能自动代表全部劳动者。</p><h4>标准差与标准误</h4><p>标准差描述个体数据的离散；标准误描述估计量在重复抽样中的波动。两者回答不同问题。</p><p class="concept-example"><strong>具体例子：</strong>工资差异很大，但若独立样本很多，平均工资仍可估得较精确。独立同分布时均值SE约为SD/√n。</p><details><summary>符号查阅（不要求一次学完）</summary><p>n表示样本量，i给观测编号；Σ表示对观测加总，E[·]表示总体期望，竖线“|”表示给定条件。β、θ通常是未知总体参数，b、带帽符号通常是样本估计。撇号′表示矩阵转置，⁻¹表示逆矩阵，√n表示样本量的平方根；→p与→d分别表示概率收敛和依分布收敛，不能当作普通等号。</p></details><p><a href="../v2/concepts.html">打开基础概念讲解册</a>，可查其他术语。<a href="../v2/concepts.html#c36">聚类</a>　<a href="../v2/concepts.html#c2">样本</a>　<a href="../v2/concepts.html#c7">标准差与标准误</a>　</p><p><strong>读下面正文时：</strong>先找“研究什么量”，再找“需要什么前提”，最后看“怎样计算”。公式表达的是前面文字的关系；软件命令不能替代这些前提。</p></div><h2>1 · 核心问题与推导</h2><p>同校学生共享教师与制度环境，独立信息可能主要来自学校数。聚类方差把每组得分先加总，再取不同组之间的外积。聚类层级应根据抽样设计、处理分配和误差相关来源确定，不能按哪种结果更显著选择。组数趋于无穷且无单组支配样本，是常见渐近论证的重要条件；增加组内人数不能替代增加独立组。多维聚类处理交叉相关，但相应维度也需足够信息。</p></section><section class="paper" id="s2"><h2>2 · 公式与统计前提</h2><div class="formula">\begin{equation}
-\widehat S_{\mathrm{cluster}}=\frac1n\sum_g\left(\sum_{i\in g}x_i\widehat u_i\right)\left(\sum_{i\in g}x_i\widehat u_i\right)^\top
-\end{equation}</div><p>少量聚类或极少处理组时常规修正可能不足，应考虑设计适配的随机化推断、CR2或wild cluster bootstrap。</p></section><section class="paper" id="s3"><h2>3 · 图示与研究含义</h2><div class="diagram"><svg viewBox="0 0 680 100" role="img" aria-label="从识别到推断的学习路径"><title>识别先于估计，推断依赖统计条件</title><g fill="#173e49" font-size="20"><text x="20" y="55">目标量</text><text x="160" y="55">识别假设</text><text x="335" y="55">估计/优化</text><text x="520" y="55">方差与检验</text></g><path d="M95 50H145M255 50H320M445 50H505" stroke="#b98c3b" stroke-width="3"/></svg></div><p>图为概念示意；数值结论以运行代码和明确的数据来源为准。</p></section><section class="paper" id="s4"><h2>4 · 可复现实验：Stata与Python</h2><p>数据性质：固定种子的随机教学模拟，非真实研究数据。两种软件随机流不同，不要求逐行结果相同。Python已运行状态见<a href="../v2/validation.json">核验记录</a>；Stata尚未运行验证。</p><details><summary>Python · 展开代码</summary><p><a download href="../v2/labs/cluster.py">下载完整脚本</a></p><button type="button" data-copy>复制代码</button><pre><code># Teaching experiment, synthetic data unless explicitly stated. Seed 20261027.
-import numpy as np
-import statsmodels.api as sm
-rng=np.random.default_rng(20261027);G=80;m=20
-group=np.repeat(np.arange(G),m)
-x=np.repeat(rng.normal(size=G),m)+rng.normal(size=G*m)
-y=1+2*x+np.repeat(rng.normal(size=G),m)+rng.normal(size=G*m)
-X=sm.add_constant(x)
-hc=sm.OLS(y,X).fit(cov_type=&#x27;HC1&#x27;)
-cl=sm.OLS(y,X).fit(cov_type=&#x27;cluster&#x27;,cov_kwds={&#x27;groups&#x27;:group,&#x27;use_correction&#x27;:True})
-assert np.allclose(hc.params,cl.params)
-print(&#x27;G=&#x27;,G,&#x27;HC1 SE&#x27;,hc.bse,&#x27;cluster SE&#x27;,cl.bse)
-</code></pre></details><details><summary>Stata · 展开代码</summary><p><a download href="../v2/labs/cluster.do">下载完整脚本</a></p><button type="button" data-copy>复制代码</button><pre><code>version 17.0
-clear all
-set more off
-set seed 20261027
-* Synthetic teaching data. Stata and NumPy RNG streams differ.
-set obs 80
-gen long id=_n
-gen double a=rnormal()
-gen double c=rnormal()
-expand 20
-gen double x=c+rnormal()
-gen double y=1+2*x+a+rnormal()
-regress y x, vce(robust)
-regress y x, vce(cluster id)
-</code></pre></details></section><section class="paper" id="s5"><h2>5 · 专属练习与参考答案</h2><p>20校每校100人与200校每校10人，能保证政策效应精度一样吗？</p><details><summary>展开答案与依据</summary><p>不能。组内共同冲击下后者通常有更多独立信息，实际还取决于分配、组内相关和组大小。</p></details></section><section class="paper" id="s6"><h2>6 · 学习验收</h2><p>独立解释本模块公式中的随机对象、目标量与关键条件；运行实验，改变一个前提并说明结果为何改变。只阅读或运行命令不等于掌握。</p><label><input type="checkbox" data-module-check="M10"> 已完成 M10 的推导、实验与练习</label></section><section class="paper" id="s7"><h2>7 · 原120课映射与资料</h2><p>原课编号、标题与历史授课日期保留。下列为主题映射，合并模块并不表示每节旧课均已独立重写。</p><a class="maplink" href="../v2/../lessons/03-14.html">原课 03-14</a><p><a href="../v2/review.html">评审回应与修订范围</a> · <a href="../v2/mapping.html">完整120课映射</a> · <a href="../v2/sources.html">原始文献与软件文档</a></p></section></main><script defer src="../study-progress.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第3章·第14节｜标准误与聚类推断 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="一百位学员来自十个班，信息量该怎样算？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="03-14">
+<main><div class="hero lesson-hero"><h1>第3章·第14节｜标准误与聚类推断</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>一百位学员来自十个班，信息量该怎样算？</h2>
+<p>一项培训在班级之间安排不同授课方式，每班十名学员。遇到教室停电，同班十个人可能同时少学一节课。统计表有一百行，实际却只经历了十次教室条件。把一百个误差都当作独立，会漏掉多少不确定性？</p><p class="caption">本节用构造情境演算。数字用于展示比较方法。</p><h3>同一冲击会在表里重复几次</h3><p>设每个人的测验成绩误差由班级共同冲击和个人独有冲击构成。构造一个等规模例子，每项总方差为 1，同班任意两人的误差相关系数为 0.2，不同班级互相独立。先只算总平均成绩，暂不做回归。</p>
+<p>一个班的总分误差包含 10 个方差项和 10 × 9 个有序协方差项。其方差为 10 + 90 × 0.2 = 28。十个班相加得到 280，除以 100² 得到总平均的方差 0.028。若把每人都看成独立，只会得到 0.01。</p>
+<p class="identity">均值方差的放大倍数 = 1 + (每班人数 − 1) × 班内相关系数</p></section>
+<section class="paper" id="s2"><h2>从均值过渡到回归</h2>
+<p>例中的标准误放大约 √2.8 = 1.67 倍。按均值方差换算，约相当于 100/2.8 = 35.7 个独立同方差个体。这个等效数用于理解均值精度，不能直接当成回归的自由度，也不能拿来统一乘每个系数的标准误。</p>
+<p>回归斜率受每行解释变量和误差共同影响。异方差稳健算法逐行累加贡献，聚类稳健算法先在同一组内把贡献加起来，再计算组间波动。先求和再平方，恰好让组内交叉项重新出现。若某个变量主要在组间变化，组内新增记录就很难产生新的独立对照。</p></section>
+<section class="paper" id="s3"><h2>真实研究中先查设计</h2>
+<p>先列出处理由谁分配、样本怎样抽取、哪些人可能共享冲击。若同一学员跨期出现，还要核查时间维度的关联。固定效应可以扣掉稳定的组别差异，组内随时间变化的共同冲击仍可能存在。</p>
+<p>常用聚类近似依赖足够多的独立组。这里只设了十个，不能仅凭总人数就相信大样本近似。需报告组数、每组大小和处理组数量，并结合设计考虑有限样本修正或与分配规则一致的随机化推断。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 均值标准误的放大倍数</h2>
+<p>每班 10 人，班与班独立，所有学生的误差方差相同。与把所有人当作独立个体的算法相比，先算均值方差比，再开平方得到标准误比。</p><div class="equation">\begin{equation}r=\sqrt{1+9x}\end{equation}</div><p class="caption">取 x 为班内任意两人的误差相关系数。在这个演算中，x = 0.2 时，均值标准误的放大倍数约为 1.67332 倍。</p><div class="sweep" data-grid="[0.0,0.01,20,[1.0,1.0440306509,1.0862780491,1.126942767,1.166190379,1.2041594579,1.2409673646,1.2767145335,1.3114877049,1.3453624047,1.3784048752,1.410673598,1.4422205102,1.4730919863,1.5033296378,1.5329709717,1.5620499352,1.5905973721,1.6186414056,1.6462077633,1.6733200531,1.7,1.7262676502,1.7521415468,1.7776388835,1.8027756377,1.8275666882,1.8520259177,1.8761663039,1.9,1.9235384062,1.9467922334,1.9697715604,1.9924858845,2.014944168,2.0371548787,2.0591260282,2.0808652047,2.1023796042,2.1236760582,2.144761059,2.1656407828,2.1863211109,2.2068076491,2.2271057451,2.2472205054,2.2671568098,2.2869193252,2.3065125189,2.3259406699,2.3452078799,2.3643180835,2.3832750576,2.4020824299,2.4207436874,2.4392621835,2.4576411455,2.4758836806,2.4939927827,2.5119713374,2.5298221281,2.5475478406,2.5651510677,2.582634314,2.6,2.6172504657,2.6343879745,2.6514147167,2.6683328128,2.6851443164,2.7018512172,2.7184554438,2.7349588662,2.7513632984,2.7676705006,2.7838821814,2.8,2.8160255681,2.8319604517,2.8478061732,2.8635642127,2.8792360098,2.8948229652,2.9103264422,2.9257477677,2.941088234,2.9563490998,2.9715315916,2.9866369046,3.001666204,3.0166206258]]">
+<div class="sweephead"><label for="dial">班内任意两人的误差相关系数 <b class="dx">0.2</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>均值标准误的放大倍数</span><strong class="dy">1.6733</strong> 倍</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="均值标准误的放大倍数随班内任意两人的误差相关系数变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="90" value="20" step="1">
+<div class="ticks"><span>0</span><span>拖动或使用方向键</span><span>0.9</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“班内任意两人的误差相关系数”的一个取值，核对两种软件算出的均值标准误的放大倍数。</p><h3>Stata</h3><pre><code class="language-stata">local x = 0.2
+display sqrt((1+(9*(`x'))))</code></pre><h3>Python</h3><pre><code class="language-python">from math import sqrt
+x = 0.2
+y = sqrt(1+9*x)
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>相同条件下，把每班人数增至 20，班数仍为 10。总平均方差变成多少？若保持每班 10 人，改为 20 个独立班呢？</p><details class="solution"><summary>查看答案与推理</summary><p>前者为 [1 + 19 × 0.2]/200 = 0.024。后者为 [1 + 9 × 0.2]/200 = 0.014。同样新增一百名学员，增加独立班级带来的均值精度改善更大。该结论基于题设的等规模和正相关。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p>相关专题　<a href="../v2/modules/M10.html">M10 · 组内相关与聚类层级</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-03.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/03-14.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/03-14.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="03-13.html">← 遗漏变量偏差模拟</a><a href="03-15.html">综合实操与阶段复习 →</a></nav></section>
+</main></body></html>

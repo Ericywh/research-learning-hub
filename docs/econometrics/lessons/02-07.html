@@ -1,42 +1,55 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="course-revision" content="2026-10-27-v2"><meta name="course-status" content="taught"><title>第2章·第7节｜t检验</title><link rel="stylesheet" href="../v2/course.css"><script defer src="../v2/course.js"></script><script defer src="../math-typography.js?v=20261104d"></script></head><body><header><a href="../">← 计量经济学120天课程</a><a href="../v2/">36模块新主线</a></header><main><div class="hero"><span class="badge">已授课</span><h1>第2章·第7节｜t检验</h1><p class="meta">原全课程第14课 / 120 · 原日期：2026-10-20 · 本次实质修订2026-10-27</p><p>本页现采用M06 精确t/F与渐近Wald检验核心讲义，保留原网址、编号及标题。<a href="../archive/2026-10-27/lessons/02-07.html">阅读修订前原稿</a>。</p></div><section class="paper" id="s1"><div class="concept-primer" data-concept-primer="2026-10-28"><h3>先把概念讲清楚，再读公式</h3><p>本课可分两次学习：先读以下解释和例子；能说清含义后，再读原理与公式，代码可以第三次再做。暂时看不懂公式，不必跳过概念直接复制命令。</p><h4>联合检验</h4><p>同时检验多项参数限制，计算时考虑各估计量之间的协方差。</p><p class="concept-example"><strong>具体例子：</strong>“教育和经验系数同时为零”是一个联合命题，不等于分别做两次检验再数显著结果。</p><h4>零假设与p值</h4><p>零假设是待检验的参数限制。p值是在零假设与模型条件成立时，出现同样或更极端统计量的概率。</p><p class="concept-example"><strong>具体例子：</strong>p=0.03不等于零假设为真概率3%，也不等于效应很大；还需效应量、区间与研究设计。</p><h4>置信区间</h4><p>由数据按一个程序构造的区间。95%覆盖率指相同规则重复抽样时，约95%的区间覆盖固定真值。</p><p class="concept-example"><strong>具体例子：</strong>某次区间是否含真值已确定但未知；频率学派不把95%直接说成该固定参数落入本次区间的概率。</p><details><summary>符号查阅（不要求一次学完）</summary><p>n表示样本量，i给观测编号；Σ表示对观测加总，E[·]表示总体期望，竖线“|”表示给定条件。β、θ通常是未知总体参数，b、带帽符号通常是样本估计。撇号′表示矩阵转置，⁻¹表示逆矩阵，√n表示样本量的平方根；→p与→d分别表示概率收敛和依分布收敛，不能当作普通等号。</p></details><p><a href="../v2/concepts.html">打开基础概念讲解册</a>，可查其他术语。<a href="../v2/concepts.html#c32">联合检验</a>　<a href="../v2/concepts.html#c20">零假设与p值</a>　<a href="../v2/concepts.html#c19">置信区间</a>　</p><p><strong>读下面正文时：</strong>先找“研究什么量”，再找“需要什么前提”，最后看“怎样计算”。公式表达的是前面文字的关系；软件命令不能替代这些前提。</p></div><h2>1 · 核心问题与推导</h2><p>经典有限样本t和F分布依赖条件正态、同方差及设计矩阵满秩等条件。换成异方差稳健协方差后，常用检验通常成为渐近近似。Rβ=r包含q条独立约束，Wald统计量以约束偏差的协方差将其标准化，极限为χ²(q)。逐个t检验不能替代联合检验，因为估计系数通常相关。p值是零假设下观测到同样或更极端统计量的概率，不是零假设为真的概率，也不是效应重要程度。</p></section><section class="paper" id="s2"><h2>2 · 公式与统计前提</h2><div class="formula">\begin{equation}
-W=(R\widehat b-r)^\top[R\widehat V(b)R^\top]^{-1}(R\widehat b-r)
-\end{equation}</div><p>少量聚类、弱识别和高杠杆会影响近似；HC1不是有限样本精确保证。</p></section><section class="paper" id="s3"><h2>3 · 图示与研究含义</h2><div class="diagram"><svg viewBox="0 0 680 220" role="img" aria-label="投影与残差正交的示意图"><title>拟合值是投影，残差垂直于列空间</title><path d="M60 180H610M60 180L370 40M370 40V180" stroke="#176f70" stroke-width="3" fill="none"/><path d="M350 180V160H370" stroke="#b98c3b" fill="none"/><g fill="#173e49" font-size="19"><text x="380" y="45">y</text><text x="250" y="205">拟合值 Pₓy</text><text x="388" y="118">残差 Mₓy</text><text x="470" y="174">X的列空间</text></g></svg></div><p>图为概念示意；数值结论以运行代码和明确的数据来源为准。</p></section><section class="paper" id="s4"><h2>4 · 可复现实验：Stata与Python</h2><p>数据性质：固定种子的随机教学模拟，非真实研究数据。两种软件随机流不同，不要求逐行结果相同。Python已运行状态见<a href="../v2/validation.json">核验记录</a>；Stata尚未运行验证。</p><details><summary>Python · 展开代码</summary><p><a download href="../v2/labs/foundation.py">下载完整脚本</a></p><button type="button" data-copy>复制代码</button><pre><code># Teaching experiment, synthetic data unless explicitly stated. Seed 20261027.
-import numpy as np
-import statsmodels.api as sm
-rng=np.random.default_rng(20261027)
-n=800
-z=rng.normal(size=n); x=.6*z+rng.normal(size=n)
-y=1+2*x+.8*z+rng.normal(size=n)
-X=np.column_stack([np.ones(n),x,z])
-b=np.linalg.lstsq(X,y,rcond=None)[0]
-Z=np.column_stack([np.ones(n),z])
-rx=x-Z@np.linalg.lstsq(Z,x,rcond=None)[0]
-ry=y-Z@np.linalg.lstsq(Z,y,rcond=None)[0]
-fwl=rx@ry/(rx@rx)
-P=X@np.linalg.solve(X.T@X,X.T)
-assert abs(fwl-b[1])&lt;1e-10
-assert np.max(np.abs(P@P-P))&lt;1e-10
-assert np.max(np.abs(X.T@(y-X@b)))&lt;1e-8
-fit=sm.OLS(y,X).fit(cov_type=&#x27;HC1&#x27;)
-print(&#x27;OLS&#x27;,b,&#x27;FWL&#x27;,fwl,&#x27;HC1 SE&#x27;,fit.bse)
-print(&#x27;Joint Wald&#x27;,fit.wald_test(np.array([[0,1,0],[0,0,1]]),scalar=True))
-</code></pre></details><details><summary>Stata · 展开代码</summary><p><a download href="../v2/labs/foundation.do">下载完整脚本</a></p><button type="button" data-copy>复制代码</button><pre><code>version 17.0
-clear all
-set more off
-set seed 20261027
-* Synthetic teaching data. Stata and NumPy RNG streams differ.
-set obs 800
-gen double z=rnormal()
-gen double x=.6*z+rnormal()
-gen double y=1+2*x+.8*z+rnormal()
-regress y x z, vce(robust)
-scalar full_b=_b[x]
-test x z
-regress x z
-predict double rx, residuals
-regress y z
-predict double ry, residuals
-regress ry rx, noconstant
-assert abs(_b[rx]-full_b)&lt;1e-8
-* Coefficient identity only: final default SE is not full-model HC1.
-</code></pre></details></section><section class="paper" id="s5"><h2>5 · 专属练习与参考答案</h2><p>两个系数分别不显著，联合检验能显著吗？</p><details><summary>展开答案与依据</summary><p>可以。联合检验取决于完整协方差以及估计向量的方向，不能从单个p值直接推断。</p></details></section><section class="paper" id="s6"><h2>6 · 学习验收</h2><p>独立解释本模块公式中的随机对象、目标量与关键条件；运行实验，改变一个前提并说明结果为何改变。只阅读或运行命令不等于掌握。</p><label><input type="checkbox" data-module-check="M06"> 已完成 M06 的推导、实验与练习</label></section><section class="paper" id="s7"><h2>7 · 原120课映射与资料</h2><p>原课编号、标题与历史授课日期保留。下列为主题映射，合并模块并不表示每节旧课均已独立重写。</p><a class="maplink" href="../v2/../lessons/02-07.html">原课 02-07</a><a class="maplink" href="../v2/../lessons/02-08.html">原课 02-08</a><p><a href="../v2/review.html">评审回应与修订范围</a> · <a href="../v2/mapping.html">完整120课映射</a> · <a href="../v2/sources.html">原始文献与软件文档</a></p></section></main><script defer src="../study-progress.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第2章·第7节｜t检验 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="可以排除零，为什么排除不了 300？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="02-07">
+<main><div class="hero lesson-hero"><h1>第2章·第7节｜t检验</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>可以排除零，为什么排除不了 300？</h2>
+<p>采购部门事先提出一个标准。即使产地和长度相同，车重每多一百磅，对应价差也应超过 300 美元，才值得单独用重量分档。你拿到模型 C 的结果，斜率是 577.47，稳健标准误是 150.17。只看“577 大于 300”，够不够？</p><p class="caption">实作准备　将 <a href="https://www.stata-press.com/data/r19/auto.dta">auto.dta</a> 保存到工作目录。先保存手头数据，在新会话中运行本节代码。</p><details class="setup"><summary>运行汽车示例前，先运行这四行 Stata 命令</summary><pre class="worked"><code class="language-stata">use "auto.dta", clear
+isid make
+assert !missing(price,weight,length,foreign,mpg)
+generate double W = weight/100</code></pre></details></section>
+<section class="paper" id="s2"><h2>从数据到模型</h2>
+<h3>先把待检验的值放回分子</h3>
+<p>设想反复抽取同样大小的样本，每次都重新估计斜率。标准误描述这些估计值会波动多大。要判断估计结果离某个假设值远不远，就把差距换算成标准误的倍数。</p>
+<div class="equation">\begin{equation}t = \frac{b - b_{0}}{SE(b)}\qquad t = \frac{577.47 - 300}{150.17} \approx  1.848\end{equation}</div>
+<p class="caption">b₀ 在这里表示待检验的斜率值。下面先做双侧检验，考察指定值与数据是否相容。Stata 代码按<a href="02-02.html">第2章第2节</a>准备数据。</p>
+<pre class="worked"><code class="language-stata">regress price W i.foreign length, vce(robust)
+test W = 300</code></pre>
+<div class="gridbox" tabindex="0" role="region" aria-label="数据表"><table><thead><tr><th>原假设</th><th>与估计值相差</th><th>t 值</th><th>双侧 p 值</th><th>按 5% 水平判断</th></tr></thead><tbody><tr><td>斜率为 0</td><td>577.47</td><td>3.846</td><td>0.00026</td><td>拒绝</td></tr><tr><td>斜率为 300</td><td>277.47</td><td>1.848</td><td>0.06886</td><td>不拒绝</td></tr></tbody></table></div>
+<p>同一份回归，同一个标准误，换了原假设，结论就会改变。回归表的默认检验针对零。第二行要单独运行 test。对一个限制，它给出 F = 3.414，与未四舍五入的 t 值平方相等。</p>
+<h3>用区间做第二次检查</h3>
+<p>74 款车、4 个参数，剩余自由度为 70。取参考临界值约 1.994，95% 区间是 577.47 加减约 299.50，即 277.98 至 876.97 美元。它不含零，却含 300。没有排除 300 也不等于已经证实斜率就是 300。</p>
+<p class="prompt"><strong>试着反算</strong>　在现有标准误下，若要从上方把 300 排除在双侧 95% 区间外，点估计至少要略高于 300 + 299.50 = 599.50 美元。实际的 577.47 还差约 22 美元。</p></section>
+<section class="paper" id="s3"><h2>双侧 p 值是哪两块面积？</h2>
+<p>暂时把 300 当作真实斜率。若所有推断条件都适用，估计结果落到假设值的任一侧、且至少偏离 1.848 个标准误的机会有多大？下图两块橙色尾部的总面积就是这个问题的近似答案。</p>
+<img class="e-plot" src="../applied/fig-02-05.png" alt="图 5　按自由度 70 的 t 分布计算，左右两尾各约 3.44%。HC1 配合 t 临界值是常用近似，不能据此声称得到了小样本精确分布。" loading="lazy">
+<p class="caption">图 5　按自由度 70 的 t 分布计算，左右两尾各约 3.44%。HC1 配合 t 临界值是常用近似，不能据此声称得到了小样本精确分布。</p>
+<h3>什么时候可以只看右边</h3>
+<p>若事先关心的只有“是否超过 300”，原假设可写为斜率不超过 300，备择为大于 300。在边界值 300 处计算，上尾 p 约为 0.03443。这个方向下，5% 水平可以拒绝原假设。若事先关心的是“是否不同”，就应保留双侧的 0.06886。</p>
+<p>两种问法给右尾分配了不同的误拒概率。双侧检验在两端各留 2.5%，单侧检验把 5% 都放在预定方向。看完数据才挑更有利的一边，会破坏事先承诺的误拒概率。</p>
+<h3>能给采购部门什么建议</h3>
+<p>把估计量、区间和检验方向一起交出去。即使斜率超过 300，某款新车的实际价格仍会在拟合线两侧散布。分档是否有用，还取决于错分损失和新车型的样本外表现。p 值也没有给出“斜率大于 300 的概率”。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 有符号的 t 值</h2>
+<p>用模型 C 的稳健标准误。把假设值从零移到 300，再找出绝对 t 值约为 1.994 的两个位置，和置信区间对照。</p><div class="equation">\begin{equation}t=\frac{577.471169-x}{150.16522}\end{equation}</div><p class="caption">取 x 为待检验的车重斜率。在这个演算中，x = 300 时，有符号的 t 值约为 1.84777 标准误倍数。</p><div class="sweep" data-grid="[0.0,5.0,60,[3.8455720239,3.8122753658,3.7789787076,3.7456820494,3.7123853912,3.6790887331,3.6457920749,3.6124954167,3.5791987585,3.5459021004,3.5126054422,3.479308784,3.4460121258,3.4127154677,3.3794188095,3.3461221513,3.3128254931,3.279528835,3.2462321768,3.2129355186,3.1796388604,3.1463422023,3.1130455441,3.0797488859,3.0464522278,3.0131555696,2.9798589114,2.9465622532,2.9132655951,2.8799689369,2.8466722787,2.8133756205,2.7800789624,2.7467823042,2.713485646,2.6801889878,2.6468923297,2.6135956715,2.5802990133,2.5470023551,2.513705697,2.4804090388,2.4471123806,2.4138157224,2.3805190643,2.3472224061,2.3139257479,2.2806290897,2.2473324316,2.2140357734,2.1807391152,2.147442457,2.1141457989,2.0808491407,2.0475524825,2.0142558244,1.9809591662,1.947662508,1.9143658498,1.8810691917,1.8477725335,1.8144758753,1.7811792171,1.747882559,1.7145859008,1.6812892426,1.6479925844,1.6146959263,1.5813992681,1.5481026099,1.5148059517,1.4815092936,1.4482126354,1.4149159772,1.381619319,1.3483226609,1.3150260027,1.2817293445,1.2484326863,1.2151360282,1.18183937,1.1485427118,1.1152460536,1.0819493955,1.0486527373,1.0153560791,0.9820594209,0.9487627628,0.9154661046,0.8821694464,0.8488727883,0.8155761301,0.7822794719,0.7489828137,0.7156861556,0.6823894974,0.6490928392,0.615796181,0.5824995229,0.5492028647,0.5159062065,0.4826095483,0.4493128902,0.416016232,0.3827195738,0.3494229156,0.3161262575,0.2828295993,0.2495329411,0.2162362829,0.1829396248,0.1496429666,0.1163463084,0.0830496502,0.0497529921,0.0164563339,-0.0168403243,-0.0501369825,-0.0834336406,-0.1167302988,-0.150026957,-0.1833236151,-0.2166202733,-0.2499169315,-0.2832135897,-0.3165102478,-0.349806906,-0.3831035642,-0.4164002224,-0.4496968805,-0.4829935387,-0.5162901969,-0.5495868551,-0.5828835132,-0.6161801714,-0.6494768296,-0.6827734878,-0.7160701459,-0.7493668041,-0.7826634623,-0.8159601205,-0.8492567786,-0.8825534368,-0.915850095,-0.9491467532,-0.9824434113,-1.0157400695,-1.0490367277,-1.0823333859,-1.115630044,-1.1489267022,-1.1822233604,-1.2155200186,-1.2488166767,-1.2821133349,-1.3154099931,-1.3487066512,-1.3820033094,-1.4152999676,-1.4485966258,-1.4818932839,-1.5151899421,-1.5484866003,-1.5817832585,-1.6150799166,-1.6483765748,-1.681673233,-1.7149698912,-1.7482665493,-1.7815632075,-1.8148598657,-1.8481565239,-1.881453182,-1.9147498402,-1.9480464984,-1.9813431566,-2.0146398147,-2.0479364729,-2.0812331311,-2.1145297893,-2.1478264474,-2.1811231056,-2.2144197638,-2.247716422,-2.2810130801,-2.3143097383,-2.3476063965,-2.3809030546,-2.4141997128,-2.447496371,-2.4807930292,-2.5140896873,-2.5473863455,-2.5806830037,-2.6139796619,-2.64727632,-2.6805729782,-2.7138696364,-2.7471662946,-2.7804629527,-2.8137596109]]">
+<div class="sweephead"><label for="dial">待检验的车重斜率 <b class="dx">300</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>有符号的 t 值</span><strong class="dy">1.8478</strong> 标准误倍数</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="有符号的 t 值随待检验的车重斜率变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="200" value="60" step="1">
+<div class="ticks"><span>0</span><span>拖动或使用方向键</span><span>1000</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“待检验的车重斜率”的一个取值，核对两种软件算出的有符号的 t 值。</p><h3>Stata</h3><pre><code class="language-stata">local x = 300
+display (577.471169-(`x'))/150.16522</code></pre><h3>Python</h3><pre><code class="language-python">x = 300
+y = (577.471169-x)/150.16522
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>模型 A 中车重系数为 204.406，稳健标准误为 38.975。检验斜率为 200，t 值约为多少？能否由此认定两者在经济上等价？</p><details class="solution"><summary>查看答案与推理</summary><p>没有排除 200 与证实等价是两件事　t ≈ (204.406 − 200) / 38.975 = 0.113，双侧 p 约为 0.910。数据与 200 相容，也与相距较远的其他斜率相容。若业务上偏离 200 不超过 20 才算等价，应在看结果前明确这条界限，再检验能否排除落在区间外的情形。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p><a href="https://www.stata.com/manuals/rtest.pdf">Stata · 联合检验</a></p><p>相关专题　<a href="../v2/modules/M06.html">M06 · 精确t/F与渐近Wald检验</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-02.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/02-07.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/02-07.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="02-06.html">← 经典线性回归的主要假设</a><a href="02-08.html">F检验与联合假设 →</a></nav></section>
+</main></body></html>

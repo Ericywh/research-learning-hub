@@ -1,20 +1,54 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第3章·第11节｜Python模型诊断进阶 · DAY 33</title><meta name="description" content="Python模型诊断进阶：理论公式、数据、双软件代码和练习答案。"><style>body{margin:0;background:#f6f9fa;color:#243a49;font:16px/1.9 system-ui,"Noto Sans SC",sans-serif}main{max-width:1050px;margin:0 auto;padding:25px}.hero{background:linear-gradient(120deg,#163c50,#236d72);border-radius:15px;padding:33px;color:#fff}.hero h1,.hero p{color:#fff}.hero h1{font-size:clamp(24px,4vw,38px)}.badge{background:#e7f1d5;color:#29484b;border-radius:13px;padding:5px 10px;font-size:12px}.paper{background:#fff;border:1px solid #d9e6e9;border-radius:12px;padding:26px;margin:17px 0}.paper h2{color:#264957;font-size:21px}.equation{padding:15px;background:#f0f6f6;overflow:auto}details{border:1px solid #d0dfe2;border-radius:9px;margin:12px 0;overflow:hidden}summary{cursor:pointer;background:#ebf3f4;padding:12px}pre{overflow:auto;background:#173044;color:#f1f9fc;margin:0;padding:17px;line-height:1.6}pre code{white-space:pre;font:12px/1.7 monospace}a{color:#14717b}@media(max-width:600px){main{padding:12px}.paper,.hero{padding:20px}}</style><meta name="course-status" content="taught"><script defer src="../math-typography.js?v=20261104d"></script></head><body><aside class="archive-note" style="margin:20px auto;padding:18px;max-width:940px;background:#fff8e6;border-left:4px solid #b98c3b"><strong>本课保留原稿，尚未逐课实质重写。</strong><p>历史“已授课”为展示状态，不代表本次审校通过。旧文可能包含评审指出的占位代码或重复练习，请优先学习对应新模块：<a href="../v2/modules/M12.html">M12</a>　</p><a href="../archive/2026-10-27/lessons/03-11.html">未经修改的历史档案</a> · <a href="../v2/review.html">修订范围</a><p><a href="../v2/concepts.html">术语不熟悉？先读基础概念讲解册</a></p></aside><main><p><a href="../index.html">← 返回计量经济学120天课程目录</a></p><div class="hero"><small>DAY 33 / 120 · CHAPTER 3</small><h1>第3章·第11节｜Python模型诊断进阶</h1><span class="badge">已授课</span><p>七模块课程正文 · Stata + Python · 约10—15分钟</p></div><article><section class="paper" id="s1"><h2>一、通俗理解</h2><p>本课研究《Python模型诊断进阶》的核心问题。Python诊断需核对类别变量编码、缺失值和模型设计矩阵，避免把不同样本产生的差异误判为软件算法不同。理解这一问题时，不应从软件命令倒推出研究设计，而应先确定研究对象、估计量和数据提供的变异。识别假设、比较对象和统计推断构成解释结果的共同基础。判断统计关联是否可以上升为因果解释，必须给出额外可辩护的识别条件。</p><p>直觉上先问“相对于哪个对照，改变了什么、未观测因素是否可比”，再写回归方程。即使数据非常多或结果显著，也不能省略这一步。对于方法不匹配的公开示例，宁可明确使用教学模拟，也不能伪装为可信的现实因果证据。</p></section>
-<section class="paper" id="s2"><h2>二、核心理论与公式</h2><p>本节重要的数学表达式如下。Python诊断需核对类别变量编码、缺失值和模型设计矩阵，避免把不同样本产生的差异误判为软件算法不同。式中的下标、参数和条件必须由数据结构与研究目的界定。涉及潜在结果时，要区分可观察结果和反事实；涉及协方差或条件均值时，应明确是总体假设还是样本估计。任何公式只有在相应外生性、满秩、时间结构或连续性条件下才具备预期的识别意义。</p><div class="equation">\begin{equation}
-E(Y_i\mid X_i)=X_i^\top\beta
-\end{equation}</div><p>检验与估计所需的矩条件、概率模型或识别假设要与这里的对象一致：完全共线性影响参数可识别性；异方差主要影响常规协方差估计；内生性则可能破坏OLS的一致性。不要以为使用HC1就能同时解决这些问题。</p></section>
-<section class="paper" id="s3"><h2>三、实证案例与数据</h2><p>使用Stata官方1978年汽车教学数据auto.dta。价格price、重量weight、油耗mpg、进口标记foreign及必要的长度length。原始数据不是随机政策试验，解释以条件关联与诊断为主。教学时先检查观测单位、变量类型、缺失与筛选规则，确保Stata和Python的有效样本一致。公开数据由Stata Press提供，可以在链接下载，其中没有编造真实政策、论文或因果效应估计结果。 <a href="https://www.stata-press.com/data/r19/auto.dta">官方公开数据文件</a>。</p><p>按照预先确定的口径筛选样本。对处理变量，必须说明其赋值规则与时点；对连续自变量，必须说明量纲；对面板数据，必须说明主体、时间与缺失结构。分析没有实际运行，因此本页只给出计算流程，不填写未经验证的回归系数或p值。</p></section>
-<section class="paper" id="s4"><h2>四、Stata与Python实现</h2><p>以下Stata和Python采用相同数据文件或相同透明模拟公式，目的是让估计流程可以复核。不能将未实际执行的程序输出标记为“已运行”。</p><h3>Stata</h3><details><summary>展开 Stata 完整代码</summary><pre><code class="language-stata">use &quot;https://www.stata-press.com/data/r19/auto.dta&quot;, clear
-keep if !missing(price,weight,mpg,foreign)
-regress price weight mpg i.foreign, vce(robust)
-rvfplot, yline(0)
-regress price weight mpg i.foreign
-estat hettest, rhs
-estat vif</code></pre></details><h3>Python</h3><details><summary>展开 Python 完整代码</summary><pre><code class="language-python">import pandas as pd,statsmodels.formula.api as smf
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第3章·第11节｜Python模型诊断进阶 · 计量经济学120天系统课程</title>
+<meta name="course-status" content="taught">
+<meta name="description" content="两个软件都给出 346.47，怎样知道算的是同一件事？">
+<link rel="stylesheet" href="../applied/reader.css?v=1226d">
+<script defer src="../math-typography.js?v=20261104d"></script>
+<script defer src="../applied/reader.js?v=1226d"></script></head>
+<body data-econ-edition="applied-120" data-econ-id="03-11">
+<main><div class="hero lesson-hero"><h1>第3章·第11节｜Python模型诊断进阶</h1></div>
+<nav class="jump" aria-label="本节学习路线"><a href="../#catalog">课程目录</a><a href="#s2">推导与案例</a><a href="#s4">动手实验</a><a href="#s6">先做自测</a><a href="#s7">延伸阅读</a></nav>
+<section class="paper" id="s1"><h2>两个软件都给出 346.47，怎样知道算的是同一件事？</h2>
+<p>同事交回一份 Python 输出，车重系数与 Stata 一致，却把第 12 行标成重点车型。你的 Stata 列表第一行才是它。先不要比较行号。把车型标识、估计样本和诊断量依次对上，才能判断程序有没有错位。</p><p class="caption">数据文件　<a href="https://www.stata-press.com/data/r19/auto.dta">auto.dta</a> 为 Stata Press 的教学数据，保存到当前工作目录即可。</p><h3>每条诊断量都要能回到车型</h3><p>仍用 Stata Press 第 19 版 <a href="https://www.stata-press.com/data/r19/auto.dta">auto.dta</a>。下面代码从空白 Python 会话读入原文件。关闭分类标签自动转换，让 foreign 保持 0 和 1。公式含截距，missing=&quot;raise&quot; 遇到缺失直接报错，避免模型删行后又把结果误贴回原始表。</p>
+<pre class="worked"><code class="language-python">import pandas as pd
+import statsmodels.formula.api as smf
 from statsmodels.stats.diagnostic import het_breuschpagan
-df=pd.read_stata(&quot;https://www.stata-press.com/data/r19/auto.dta&quot;,convert_categoricals=False)
-df=df[[&quot;price&quot;,&quot;weight&quot;,&quot;mpg&quot;,&quot;foreign&quot;]].dropna()
-f=smf.ols(&quot;price ~ weight + mpg + C(foreign)&quot;,df).fit()
-print(&quot;N:&quot;,len(df),&quot;BP/Koenker:&quot;,het_breuschpagan(f.resid,f.model.exog,robust=True)[:2])</code></pre></details><p>Stata het-test与Python Koenker版本不保证p值一致，诊断拒绝只说明对应统计假设受到挑战。若两端自由度、小样本修正或处理变量定义不同，应先核对这些选择，再比较系数和标准误；不能为了获得更小p值而选择软件。</p></section>
-<section class="paper" id="s5"><h2>五、初学者避坑</h2><p>误区一：把“Python模型诊断进阶”当成所有数据都适用的默认模型。Python诊断需核对类别变量编码、缺失值和模型设计矩阵，避免把不同样本产生的差异误判为软件算法不同。误区二：仅根据p值判断假设成立。研究设计的关键条件往往不能由一个显著性检验直接证明。误区三：忽略样本和标准误口径。Stata het-test与Python Koenker版本不保证p值一致，诊断拒绝只说明对应统计假设受到挑战。应逐项记录样本量、变量单位、基准组、模型估计方法以及置信区间的计算约定。</p></section>
-<section class="paper" id="s6"><h2>六、今日练习</h2><p><strong>概念题：</strong>请说明本课《Python模型诊断进阶》针对的核心统计对象，并指出一个不能只依靠显著性结果验证的条件。</p><details><summary>查看概念题答案</summary><p>Python诊断需核对类别变量编码、缺失值和模型设计矩阵，避免把不同样本产生的差异误判为软件算法不同。相应模型还需要关于数据生成机制、可比性或外生性的条件，显著性本身不会验证这些条件。</p></details><p><strong>计算或应用题：</strong>某项教学示例中斜率估计为2、HC1标准误为0.5，求t值并解释局限。</p><details><summary>查看计算题答案</summary><p>t=4；在所用模型下给出零系数的统计检验证据，不证明遗漏变量不存在，也不意味着因果识别成功。</p></details></section>
-<section class="paper" id="s7"><h2>七、学习进度</h2><p><strong>第3章·第11节｜Python模型诊断进阶（全课程第33课 / 共120课）</strong>，课程网站状态：<strong>已授课</strong>。本课正文、公式、Stata与Python示例及练习答案已在GitHub归档。</p><p>下一课：<a href="03-12.html">第3章·第12节｜教育回报案例中的内生性</a>（全课程第34课）。具体软件结果以实际运行核验为准，不补造未经执行的估计数值。</p></section></article></main></body></html>
+a = pd.read_stata("auto.dta", convert_categoricals=False)
+assert a.make.is_unique and a.make.notna().all()
+a["W"] = a.weight / 100
+fit = smf.ols("price ~ W + mpg + foreign", a, missing="raise").fit()
+z = fit.get_influence()
+a["h"] = z.hat_matrix_diag
+a["t"] = z.resid_studentized_external
+a["D"] = z.cooks_distance[0]
+print(a.nlargest(3, "D")[["make", "h", "t", "D"]])
+print(a.h.sum(), fit.df_resid)
+print(het_breuschpagan(fit.resid, fit.model.exog, robust=True)[:2])
+hc = fit.get_robustcov_results(cov_type="HC1", use_t=True)
+print(hc.params, hc.bse)</code></pre>
+<p>这里 a 还保持读取时的行序，h、t、D 分别表示杠杆、外部学生化残差和库克距离。nlargest 只在打印时选出前三行。若先筛选和排序，再将另一次回归的数组按位置赋给原表，数值本身对了也可能贴错车型。</p></section>
+<section class="paper" id="s2"><h2>从恒等式到跨软件核对</h2>
+<p>输出中 h 的和应为 4，剩余自由度为 70。杠杆之和等于设计矩阵的秩。本例三项解释变量再加截距，正好 4 个独立参数。这两项能抓出漏加截距等错误，但不能保证车型对应正确。</p>
+<p>按名称检查输出，Cad. Seville、Plym. Champ、Cad. Eldorado 的库克距离依次约为 0.3614、0.0938、0.0908。前两辆杠杆都约 0.12，外部学生化残差却分别为 3.47 和 1.67，这解释了为何影响力相差很大。</p></section>
+<section class="paper" id="s3"><h2>三个选项各自改变什么</h2>
+<p>异方差检验中的 robust=True 选用学生化版本，得到 6.85925 和 p = 0.07652。后面的 HC1 指回归系数的协方差估计，use_t=True 则指定 t 参考分布。三项名字相近，所处的计算环节不同。</p>
+<p>最后两组数按截距、W、mpg、foreign 排列。车重系数 346.4706 与标准误 77.7617 对应第二个位置。若只比数组首项，很容易把 Python 的截距拿去对照 Stata 的车重斜率。</p></section>
+<section class="paper" id="s4"><h2>动手实验 · 每款车的平均杠杆</h2>
+<p>固定样本为 74 款车，截距也算一个独立参数。比较多加入几项解释变量后，平均杠杆会怎样变化。只看平均数还无法判断哪辆车最影响拟合。</p><div class="equation">\begin{equation}\bar h=\frac{k}{74}\end{equation}</div><p class="caption">取 x 为模型使用的独立参数个数。在这个演算中，x = 4 时，每款车的平均杠杆约为 0.0540541 无量纲。</p><div class="sweep" data-grid="[1.0,1.0,3,[0.0135135135,0.027027027,0.0405405405,0.0540540541,0.0675675676,0.0810810811,0.0945945946,0.1081081081,0.1216216216,0.1351351351,0.1486486486,0.1621621622,0.1756756757,0.1891891892,0.2027027027]]">
+<div class="sweephead"><label for="dial">模型使用的独立参数个数 <b class="dx">4</b></label><button type="button" class="initial">复位</button></div>
+<div class="readout" aria-live="polite"><span>每款车的平均杠杆</span><strong class="dy">0.054054</strong> 无量纲</div>
+<svg viewBox="0 0 520 168" role="img" aria-label="每款车的平均杠杆随模型使用的独立参数个数变化的轨迹"></svg>
+<input type="range" id="dial" min="0" max="14" value="3" step="1">
+<div class="ticks"><span>1</span><span>拖动或使用方向键</span><span>15</span></div></div></section>
+<section class="paper" id="s5"><h2>Stata 与 Python 复算</h2>
+<p>将 x 设为“模型使用的独立参数个数”的一个取值，核对两种软件算出的每款车的平均杠杆。</p><h3>Stata</h3><pre><code class="language-stata">local x = 4
+display (`x')/74</code></pre><h3>Python</h3><pre><code class="language-python">x = 4
+y = x/74
+print(y)</code></pre></section>
+<section class="paper" id="s6"><h2>自测与练习</h2>
+<p>若筛掉一辆缺价格的车，模型仍满秩。杠杆和、平均杠杆和剩余自由度应当各是多少？怎样让诊断量能回填到原表？</p><details class="solution"><summary>查看答案与推理</summary><p>杠杆和仍为 4，平均值改为 4/73，剩余自由度为 69。先保留进入回归的车型标识，按模型使用的顺序生成诊断表，再凭唯一车型标识一对一连接。未入模行保留缺失诊断量，不能填零。</p></details></section>
+<section class="paper" id="s7"><h2>复习与延伸阅读</h2>
+<p><a href="https://www.stata.com/manuals/rregresspostestimation.pdf">Stata · 回归后诊断</a> · <a href="https://www.statsmodels.org/stable/generated/statsmodels.stats.diagnostic.het_breuschpagan.html">statsmodels · Breusch–Pagan 检验</a></p><p>相关专题　<a href="../v2/modules/M12.html">M12 · 共线性、杠杆与HAC</a></p><p class="caption"><a href="../v2/concepts.html">查阅概念</a> · <a href="https://ericywh.github.io/research-learning-hub/econometrics/word/econometrics-chapter-03.docx">下载本章 Word</a> · <a href="https://github.com/Ericywh/research-learning-hub/blob/9ac29f41bcb86819e73276d8624d1a0ad87bbe94/docs/econometrics/lessons/03-11.html">上一版源码</a> · <a href="../archive/2026-10-27/lessons/03-11.html">早期存档</a></p><nav class="directions" aria-label="顺序学习"><a href="03-10.html">← Stata模型诊断进阶</a><a href="03-12.html">教育回报案例中的内生性 →</a></nav></section>
+</main></body></html>
